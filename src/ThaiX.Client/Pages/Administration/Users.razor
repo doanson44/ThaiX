@@ -42,7 +42,7 @@
                                            Placeholder="@L[RK.Users.SearchPlaceholder]"
                                            Change="@(_ => ApplyFiltersAsync())" />
                             <InputGroupSearchButton Click="@ApplyFiltersAsync" />
-                            <RadzenButton Icon="close"
+                            <ThaiXButton Icon="close"
                                           ButtonStyle="ButtonStyle.Light"
                                           Click="@ResetFiltersAsync"
                                           aria-label="@L[RK.Common.Cancel]" />
@@ -334,7 +334,7 @@
     {
         return new DialogOptions
         {
-            Width = "min(680px, 96vw)",
+            Width = "min(900px, 96vw)",
             Resizable = false,
             Draggable = false,
             CloseDialogOnEsc = true,

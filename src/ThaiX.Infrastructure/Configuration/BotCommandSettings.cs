@@ -1,7 +1,17 @@
+using System.Resources;
+
 namespace ThaiX.Infrastructure.Configuration;
 
 public sealed class BotCommandSettings
 {
+    private static readonly ResourceManager PromptResources = new(
+        "ThaiX.Infrastructure.Resources.BotCommandPrompts",
+        typeof(BotCommandSettings).Assembly);
+
+    private static string GetRequiredPrompt(string name) =>
+        PromptResources.GetString(name)
+        ?? throw new InvalidOperationException($"Missing bot command prompt resource '{name}'.");
+
     public const string SectionName = "BotCommands";
 
     public bool AllowGuidPassthroughUserMapping { get; set; }
@@ -10,8 +20,7 @@ public sealed class BotCommandSettings
 
     public int AiNarrationMaxSourceChars { get; set; } = 4000;
 
-    public string AiNarrationSystemPrompt { get; set; } =
-        "You are ThaiX Slack response rewriter. Keep all factual values exact, keep symbols and numbers exact, keep risk wording accurate, and return concise plain text only.";
+    public string AiNarrationSystemPrompt { get; set; } = GetRequiredPrompt(nameof(AiNarrationSystemPrompt));
 
     /// <summary>
     /// When a mention's text doesn't confidently map to any known command, reply with a
@@ -19,11 +28,7 @@ public sealed class BotCommandSettings
     /// </summary>
     public bool EnableConversationalFallback { get; set; } = true;
 
-    public string ConversationalFallbackSystemPrompt { get; set; } =
-        "You are ThaiX, a helpful assistant living inside a trading/market-data Telegram and Slack bot. " +
-        "The user's message did not match any of the bot's price, alert, note, portfolio, or signal commands, " +
-        "so reply conversationally and briefly instead — at most a few sentences. " +
-        "Reply in the same language the user wrote in. If you don't know something, say so plainly.";
+    public string ConversationalFallbackSystemPrompt { get; set; } = GetRequiredPrompt(nameof(ConversationalFallbackSystemPrompt));
 
     private Dictionary<string, Dictionary<string, string>> _userMappings =
         new(StringComparer.OrdinalIgnoreCase);

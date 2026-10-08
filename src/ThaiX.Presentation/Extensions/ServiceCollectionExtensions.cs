@@ -30,7 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddLocalization(options => options.ResourcesPath = "Resources");
 
         var localizationSection = configuration.GetSection("Localization");
-        var defaultCulture = localizationSection.GetValue<string>("DefaultCulture") ?? "en-US";
+        var defaultCulture = localizationSection.GetValue<string>("DefaultCulture") ?? "vi-VN";
         var supportedCultureNames = localizationSection.GetSection("SupportedCultures").Get<string[]>()
             ?? ["en-US", "vi-VN"];
         var supportedCultures = supportedCultureNames
@@ -122,13 +122,19 @@ public static class ServiceCollectionExtensions
 
         // Add Google external login
         var googleConfig = configuration.GetSection("Authentication:Google");
-        if (!string.IsNullOrEmpty(googleConfig["ClientId"]) &&
-            googleConfig["ClientId"] != "YOUR_GOOGLE_CLIENT_ID")
+        var googleClientId = googleConfig["ClientId"];
+        var googleClientSecret = googleConfig["ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(googleClientId) &&
+            !googleClientId.StartsWith("REPLACE_WITH_", StringComparison.OrdinalIgnoreCase) &&
+            googleClientId != "YOUR_GOOGLE_CLIENT_ID" &&
+            !string.IsNullOrWhiteSpace(googleClientSecret) &&
+            !googleClientSecret.StartsWith("REPLACE_WITH_", StringComparison.OrdinalIgnoreCase) &&
+            googleClientSecret != "YOUR_GOOGLE_CLIENT_SECRET")
         {
             authBuilder.AddGoogle(options =>
             {
-                options.ClientId = googleConfig["ClientId"]!;
-                options.ClientSecret = googleConfig["ClientSecret"]!;
+                options.ClientId = googleClientId;
+                options.ClientSecret = googleClientSecret;
                 options.CallbackPath = "/api/account/signin-google";
                 options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             });

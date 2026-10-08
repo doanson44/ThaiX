@@ -30,6 +30,295 @@ public static class ResourceKeys
         public const string Settings = "Sidebar.Settings";
     }
 
+    public static class Games
+    {
+        public const string Title = "Games.Title";
+        public const string Description = "Games.Description";
+        public const string SearchPlaceholder = "Games.SearchPlaceholder";
+        public const string All = "Games.All";
+        public const string Puzzle = "Games.Category.Puzzle";
+        public const string Arcade = "Games.Category.Arcade";
+        public const string WordSkill = "Games.Category.WordSkill";
+        public const string Strategy = "Games.Category.Strategy";
+        public const string Instructions = "Games.Instructions";
+        public const string Score = "Games.Score";
+        public const string TimeSeconds = "Games.TimeSeconds";
+        public const string Moves = "Games.Moves";
+        public const string Wins = "Games.Wins";
+        public const string Guesses = "Games.Guesses";
+        public const string Wpm = "Games.Wpm";
+        public const string Best = "Games.Best";
+        public const string History = "Games.History";
+        public const string Leaderboard = "Games.Leaderboard";
+        public const string NoScores = "Games.NoScores";
+        public const string Play = "Games.Play";
+        public const string Restart = "Games.Restart";
+        public const string Pause = "Games.Pause";
+        public const string Resume = "Games.Resume";
+        public const string GuestPrompt = "Games.GuestPrompt";
+        public const string GuestNickname = "Games.GuestNickname";
+        public const string JoinLeaderboard = "Games.JoinLeaderboard";
+        public const string LocalOnly = "Games.LocalOnly";
+        public const string GuestSaved = "Games.GuestSaved";
+        public const string ScoreSaved = "Games.ScoreSaved";
+        public const string LocalScoreSaved = "Games.LocalScoreSaved";
+        public const string ScoreSyncFailed = "Games.ScoreSyncFailed";
+        public const string RetrySync = "Games.RetrySync";
+        public const string Rank = "Games.Rank";
+        public const string ViewAllHistory = "Games.ViewAllHistory";
+        public const string ShowRecentHistory = "Games.ShowRecentHistory";
+        public const string Loading = "Games.Loading";
+        public const string BackToGames = "Games.BackToGames";
+        public const string Player = "Games.Player";
+        public const string Date = "Games.Date";
+        public const string GameOver = "Games.GameOver";
+        public const string Paused = "Games.Paused";
+        public const string RestartHint = "Games.RestartHint";
+        public const string Flags = "Games.Flags";
+        public const string FlagModeOn = "Games.FlagModeOn";
+        public const string FlagModeOff = "Games.FlagModeOff";
+        public const string KeyDelete = "Games.KeyDelete";
+        public const string KeyEnter = "Games.KeyEnter";
+        public const string KeyRotate = "Games.KeyRotate";
+        public const string KeyDrop = "Games.KeyDrop";
+        public const string NextPiece = "Games.NextPiece";
+        public const string Passed = "Games.Passed";
+        public const string WrongGuesses = "Games.WrongGuesses";
+        public const string Time = "Games.Time";
+        public const string TypingStart = "Games.TypingStart";
+        public const string YouAreX = "Games.YouAreX";
+        public const string YouAreYellow = "Games.YouAreYellow";
+        public const string WordleWords = "Games.WordleWords";
+        public const string HangmanWords = "Games.HangmanWords";
+        public const string TypingPassage = "Games.TypingPassage";
+        public const string TypingDifficulty = "Games.TypingDifficulty";
+        public const string TypingEasy = "Games.TypingEasy";
+        public const string TypingMedium = "Games.TypingMedium";
+        public const string TypingHard = "Games.TypingHard";
+        public const string TypingEasyPassage1 = "Games.TypingEasyPassage1";
+        public const string TypingEasyPassage2 = "Games.TypingEasyPassage2";
+        public const string TypingEasyPassage3 = "Games.TypingEasyPassage3";
+        public const string TypingMediumPassage1 = "Games.TypingMediumPassage1";
+        public const string TypingMediumPassage2 = "Games.TypingMediumPassage2";
+        public const string TypingMediumPassage3 = "Games.TypingMediumPassage3";
+        public const string TypingHardPassage1 = "Games.TypingHardPassage1";
+        public const string TypingHardPassage2 = "Games.TypingHardPassage2";
+        public const string TypingHardPassage3 = "Games.TypingHardPassage3";
+        public const string Name2048 = "Games.2048.Name";
+        public const string Description2048 = "Games.2048.Description";
+        public const string Instructions2048 = "Games.2048.Instructions";
+        public const string NameMinesweeper = "Games.Minesweeper.Name";
+        public const string DescriptionMinesweeper = "Games.Minesweeper.Description";
+        public const string InstructionsMinesweeper = "Games.Minesweeper.Instructions";
+        public const string NameSudoku = "Games.Sudoku.Name";
+        public const string DescriptionSudoku = "Games.Sudoku.Description";
+        public const string InstructionsSudoku = "Games.Sudoku.Instructions";
+        public const string NameMemory = "Games.Memory.Name";
+        public const string DescriptionMemory = "Games.Memory.Description";
+        public const string InstructionsMemory = "Games.Memory.Instructions";
+        public const string Name15Puzzle = "Games.15Puzzle.Name";
+        public const string Description15Puzzle = "Games.15Puzzle.Description";
+        public const string Instructions15Puzzle = "Games.15Puzzle.Instructions";
+        public const string NameLightsOut = "Games.LightsOut.Name";
+        public const string DescriptionLightsOut = "Games.LightsOut.Description";
+        public const string InstructionsLightsOut = "Games.LightsOut.Instructions";
+        public const string NameSnake = "Games.Snake.Name";
+        public const string DescriptionSnake = "Games.Snake.Description";
+        public const string InstructionsSnake = "Games.Snake.Instructions";
+        public const string NameTetris = "Games.Tetris.Name";
+        public const string DescriptionTetris = "Games.Tetris.Description";
+        public const string InstructionsTetris = "Games.Tetris.Instructions";
+        public const string NameFlappy = "Games.Flappy.Name";
+        public const string DescriptionFlappy = "Games.Flappy.Description";
+        public const string InstructionsFlappy = "Games.Flappy.Instructions";
+        public const string NameBreakout = "Games.Breakout.Name";
+        public const string DescriptionBreakout = "Games.Breakout.Description";
+        public const string InstructionsBreakout = "Games.Breakout.Instructions";
+        public const string NamePong = "Games.Pong.Name";
+        public const string DescriptionPong = "Games.Pong.Description";
+        public const string InstructionsPong = "Games.Pong.Instructions";
+        public const string NameWordle = "Games.Wordle.Name";
+        public const string DescriptionWordle = "Games.Wordle.Description";
+        public const string InstructionsWordle = "Games.Wordle.Instructions";
+        public const string NameHangman = "Games.Hangman.Name";
+        public const string DescriptionHangman = "Games.Hangman.Description";
+        public const string InstructionsHangman = "Games.Hangman.Instructions";
+        public const string NameTyping = "Games.Typing.Name";
+        public const string DescriptionTyping = "Games.Typing.Description";
+        public const string InstructionsTyping = "Games.Typing.Instructions";
+        public const string NameTicTacToe = "Games.TicTacToe.Name";
+        public const string DescriptionTicTacToe = "Games.TicTacToe.Description";
+        public const string InstructionsTicTacToe = "Games.TicTacToe.Instructions";
+        public const string NameConnectFour = "Games.ConnectFour.Name";
+        public const string DescriptionConnectFour = "Games.ConnectFour.Description";
+        public const string InstructionsConnectFour = "Games.ConnectFour.Instructions";
+        public const string NameTowerDefense = "Games.TowerDefense.Name";
+        public const string DescriptionTowerDefense = "Games.TowerDefense.Description";
+        public const string InstructionsTowerDefense = "Games.TowerDefense.Instructions";
+        public const string Wave = "Games.Wave";
+        public const string Lives = "Games.Lives";
+        public const string Gold = "Games.Gold";
+        public const string TowerSniper = "Games.TowerSniper";
+        public const string TowerRocket = "Games.TowerRocket";
+        public const string TowerTesla = "Games.TowerTesla";
+        public const string TowerFlame = "Games.TowerFlame";
+        public const string TowerSlow = "Games.TowerSlow";
+        public const string TowerParticleBeam = "Games.TowerParticleBeam";
+        public const string TowerPlasmaCannon = "Games.TowerPlasmaCannon";
+        public const string TowerRadar = "Games.TowerRadar";
+        public const string TowerPowerAmplifier = "Games.TowerPowerAmplifier";
+        public const string TowerFlakCannon = "Games.TowerFlakCannon";
+        public const string TdMission01 = "Games.Td.Mission01";
+        public const string TdMission02 = "Games.Td.Mission02";
+        public const string TdMission03 = "Games.Td.Mission03";
+        public const string TdMission04 = "Games.Td.Mission04";
+        public const string TdMission05 = "Games.Td.Mission05";
+        public const string TdMission06 = "Games.Td.Mission06";
+        public const string TdMission07 = "Games.Td.Mission07";
+        public const string TdMission08 = "Games.Td.Mission08";
+        public const string TdMission09 = "Games.Td.Mission09";
+        public const string TdMission10 = "Games.Td.Mission10";
+        public const string TdMission11 = "Games.Td.Mission11";
+        public const string TdMission12 = "Games.Td.Mission12";
+        public const string TdMission13 = "Games.Td.Mission13";
+        public const string TdMission14 = "Games.Td.Mission14";
+        public const string TdBonusSniper = "Games.Td.BonusSniper";
+        public const string TdBonusEndurance = "Games.Td.BonusEndurance";
+        public const string TdBonusAirDefense = "Games.Td.BonusAirDefense";
+        public const string TdBonusMissions = "Games.Td.BonusMissions";
+        public const string TdBonusLocked = "Games.Td.BonusLocked";
+        public const string TdWarMart = "Games.Td.WarMart";
+        public const string TdWarMartCredits = "Games.Td.WarMartCredits";
+        public const string TdProgressSyncFailed = "Games.Td.ProgressSyncFailed";
+        public const string TdBuy = "Games.Td.Buy";
+        public const string TdUnlocked = "Games.Td.Unlocked";
+        public const string TdMove = "Games.Td.Move";
+        public const string TdMoveHint = "Games.Td.MoveHint";
+        public const string TdStartFunds = "Games.Td.StartFunds";
+        public const string TdStartFundsOwned = "Games.Td.StartFundsOwned";
+        public const string TdSupportRange = "Games.Td.SupportRange";
+        public const string TdSupportDamage = "Games.Td.SupportDamage";
+        public const string EnemySoldier = "Games.EnemySoldier";
+        public const string EnemyArmored = "Games.EnemyArmored";
+        public const string EnemyJeep = "Games.EnemyJeep";
+        public const string EnemyHelicopter = "Games.EnemyHelicopter";
+        public const string EnemyTank = "Games.EnemyTank";
+        public const string EnemyBoss = "Games.EnemyBoss";
+        public const string MapJungle = "Games.MapJungle";
+        public const string MapSwitchback = "Games.MapSwitchback";
+        public const string MapCrossfire = "Games.MapCrossfire";
+        public const string DifficultyEasy = "Games.DifficultyEasy";
+        public const string DifficultyNormal = "Games.DifficultyNormal";
+        public const string DifficultyHard = "Games.DifficultyHard";
+        public const string TdModeCampaign = "Games.Td.ModeCampaign";
+        public const string TdModeEndless = "Games.Td.ModeEndless";
+        public const string TdMenuTitle = "Games.Td.MenuTitle";
+        public const string TdMap = "Games.Td.Map";
+        public const string TdDifficulty = "Games.Td.Difficulty";
+        public const string TdMode = "Games.Td.Mode";
+        public const string TdStartMission = "Games.Td.StartMission";
+        public const string TdMapLocked = "Games.Td.MapLocked";
+        public const string TdReplayMission = "Games.Td.ReplayMission";
+        public const string TdNextMission = "Games.Td.NextMission";
+        public const string TdStartWave = "Games.Td.StartWave";
+        public const string TdWaveOf = "Games.Td.WaveOf";
+        public const string TdWaveEndless = "Games.Td.WaveEndless";
+        public const string TdNextWave = "Games.Td.NextWave";
+        public const string TdNextWaveIn = "Games.Td.NextWaveIn";
+        public const string TdAirstrike = "Games.Td.Airstrike";
+        public const string TdAirstrikeArmed = "Games.Td.AirstrikeArmed";
+        public const string TdAirstrikeCharging = "Games.Td.AirstrikeCharging";
+        public const string TdSpeed = "Games.Td.Speed";
+        public const string TdSell = "Games.Td.Sell";
+        public const string TdUpgradeDamage = "Games.Td.UpgradeDamage";
+        public const string TdUpgradeRange = "Games.Td.UpgradeRange";
+        public const string TdUpgradeFireRate = "Games.Td.UpgradeFireRate";
+        public const string TdDps = "Games.Td.Dps";
+        public const string TdKills = "Games.Td.Kills";
+        public const string TdMaxed = "Games.Td.Maxed";
+        public const string TdLevel = "Games.Td.Level";
+        public const string TdTargeting = "Games.Td.Targeting";
+        public const string TdTargetFirst = "Games.Td.TargetFirst";
+        public const string TdTargetStrongest = "Games.Td.TargetStrongest";
+        public const string TdTargetClosest = "Games.Td.TargetClosest";
+        public const string TdGroundOnly = "Games.Td.GroundOnly";
+        public const string TdAirAndGround = "Games.Td.AirAndGround";
+        public const string TdAirOnly = "Games.Td.AirOnly";
+        public const string TdSelectHint = "Games.Td.SelectHint";
+        public const string Victory = "Games.Victory";
+        public const string TowerGun = "Games.TowerGun";
+
+        public const string NameMilitaryTowerDefense = "Games.MilitaryTowerDefense.Name";
+        public const string DescriptionMilitaryTowerDefense = "Games.MilitaryTowerDefense.Description";
+        public const string InstructionsMilitaryTowerDefense = "Games.MilitaryTowerDefense.Instructions";
+        public const string MilitaryGridCell = "Games.MilitaryTowerDefense.GridCell";
+        public const string MilitarySelectTower = "Games.MilitaryTowerDefense.SelectTower";
+        public const string MilitaryEnemy = "Games.MilitaryTowerDefense.Enemy";
+        public const string MilitaryBoard = "Games.MilitaryTowerDefense.Board";
+        public const string MilitaryFunds = "Games.MilitaryTowerDefense.Funds";
+        public const string MilitaryLevelHealth = "Games.MilitaryTowerDefense.LevelHealth";
+        public const string MilitaryStartWave = "Games.MilitaryTowerDefense.StartWave";
+        public const string MilitaryUpgradeDamage = "Games.MilitaryTowerDefense.UpgradeDamage";
+        public const string MilitaryUpgradeRange = "Games.MilitaryTowerDefense.UpgradeRange";
+        public const string MilitaryUpgradeRateOfFire = "Games.MilitaryTowerDefense.UpgradeRateOfFire";
+        public const string MilitaryVictory = "Games.MilitaryTowerDefense.Victory";
+        public const string MilitaryDefeat = "Games.MilitaryTowerDefense.Defeat";
+        public const string MilitaryRouteUnavailable = "Games.MilitaryTowerDefense.RouteUnavailable";
+        public const string MilitaryLevelLocked = "Games.MilitaryTowerDefense.LevelLocked";
+        public const string MilitaryWarMart = "Games.MilitaryTowerDefense.WarMart";
+        public const string MilitaryBuy = "Games.MilitaryTowerDefense.Buy";
+        public const string MilitaryStartingFundsBonus = "Games.MilitaryTowerDefense.StartingFundsBonus";
+        public const string MilitaryNapalmStrike = "Games.MilitaryTowerDefense.NapalmStrike";
+        public const string MilitaryCreditsEarned = "Games.MilitaryTowerDefense.CreditsEarned";
+        public const string MilitarySniperMission1 = "Games.MilitaryTowerDefense.SniperMission1";
+        public const string MilitarySniperMission2 = "Games.MilitaryTowerDefense.SniperMission2";
+        public const string MilitarySniperMission3 = "Games.MilitaryTowerDefense.SniperMission3";
+        public const string MilitarySniperMission4 = "Games.MilitaryTowerDefense.SniperMission4";
+        public const string MilitaryCampaign = "Games.MilitaryTowerDefense.Campaign";
+        public const string MilitaryMission = "Games.MilitaryTowerDefense.Mission";
+        public const string MilitaryBackToMissions = "Games.MilitaryTowerDefense.BackToMissions";
+        public const string MilitaryPlay = "Games.MilitaryTowerDefense.Play";
+        public const string MilitarySupportStrike = "Games.MilitaryTowerDefense.SupportStrike";
+        public const string MilitarySupportShotsRemaining = "Games.MilitaryTowerDefense.SupportShotsRemaining";
+        public const string MilitaryProgressSaveFailed = "Games.MilitaryTowerDefense.ProgressSaveFailed";
+        public const string MilitaryRetrySave = "Games.MilitaryTowerDefense.RetrySave";
+        public const string MilitaryTowerMissileLauncher = "Games.MilitaryTowerDefense.Tower.MissileLauncher";
+        public const string MilitaryTowerRifle = "Games.MilitaryTowerDefense.Tower.Rifle";
+        public const string MilitaryTowerSniper = "Games.MilitaryTowerDefense.Tower.Sniper";
+        public const string MilitaryTowerElectro = "Games.MilitaryTowerDefense.Tower.Electro";
+        public const string MilitaryTowerShotgun = "Games.MilitaryTowerDefense.Tower.Shotgun";
+        public const string MilitaryTowerParticleBeam = "Games.MilitaryTowerDefense.Tower.ParticleBeam";
+        public const string MilitaryTowerBioMortar = "Games.MilitaryTowerDefense.Tower.BioMortar";
+        public const string MilitaryTowerBioCannon = "Games.MilitaryTowerDefense.Tower.BioCannon";
+        public const string MilitaryTowerFlameThrower = "Games.MilitaryTowerDefense.Tower.FlameThrower";
+        public const string MilitaryTowerMountedMachineGun = "Games.MilitaryTowerDefense.Tower.MountedMachineGun";
+        public const string MilitaryTowerPlasmaCannon = "Games.MilitaryTowerDefense.Tower.PlasmaCannon";
+        public const string MilitaryContinue = "Games.MilitaryTowerDefense.Continue";
+        public const string MilitaryQuit = "Games.MilitaryTowerDefense.Quit";
+        public const string MilitaryRetry = "Games.MilitaryTowerDefense.Retry";
+        public const string MilitaryFastForward = "Games.MilitaryTowerDefense.FastForward";
+        public const string MilitaryNormalSpeed = "Games.MilitaryTowerDefense.NormalSpeed";
+        public const string MilitaryCreditsPage = "Games.MilitaryTowerDefense.CreditsPage";
+        public const string MilitaryMainMenu = "Games.MilitaryTowerDefense.MainMenu";
+        public const string MilitaryMute = "Games.MilitaryTowerDefense.Mute";
+        public const string MilitaryUnmute = "Games.MilitaryTowerDefense.Unmute";
+        public const string MilitaryOk = "Games.MilitaryTowerDefense.Ok";
+        public const string MilitaryTutorial1Text1 = "Games.MilitaryTowerDefense.Tutorial1.Text1";
+        public const string MilitaryTutorial1Text2 = "Games.MilitaryTowerDefense.Tutorial1.Text2";
+        public const string MilitaryTutorial2Text1 = "Games.MilitaryTowerDefense.Tutorial2.Text1";
+        public const string MilitaryTutorial2Text2 = "Games.MilitaryTowerDefense.Tutorial2.Text2";
+        public const string MilitaryTutorial3Text1 = "Games.MilitaryTowerDefense.Tutorial3.Text1";
+        public const string MilitaryTutorial3Text2 = "Games.MilitaryTowerDefense.Tutorial3.Text2";
+        public const string MilitaryTutorial4Text1 = "Games.MilitaryTowerDefense.Tutorial4.Text1";
+        public const string MilitaryTutorial4Text2 = "Games.MilitaryTowerDefense.Tutorial4.Text2";
+        public const string MilitaryTutorial5Text1 = "Games.MilitaryTowerDefense.Tutorial5.Text1";
+        public const string MilitaryTutorial5Text2 = "Games.MilitaryTowerDefense.Tutorial5.Text2";
+        public const string MilitaryTutorial6Text1 = "Games.MilitaryTowerDefense.Tutorial6.Text1";
+        public const string MilitaryTutorial6Text2 = "Games.MilitaryTowerDefense.Tutorial6.Text2";
+        public const string MilitaryMoveTower = "Games.MilitaryTowerDefense.MoveTower";
+        public const string MilitarySellTower = "Games.MilitaryTowerDefense.SellTower";
+        public const string MilitaryBioChemicalStrike = "Games.MilitaryTowerDefense.BioChemicalStrike";
+    }
     public static class Menu
     {
         public const string Home = "Menu.Home";
@@ -58,6 +347,7 @@ public static class ResourceKeys
         public const string CommandTester = "Menu.CommandTester";
         public const string NotificationSender = "Menu.NotificationSender";
         public const string AiTester = "Menu.AiTester";
+        public const string CmsxProxyTester = "Menu.CmsxProxyTester";
         public const string Portfolios = "Menu.Portfolios";
         public const string ExpenseTracker = "Menu.ExpenseTracker";
         public const string ApiClients = "Menu.ApiClients";
@@ -71,7 +361,87 @@ public static class ResourceKeys
         public const string BlogCategories = "Menu.BlogCategories";
         public const string BlogTags = "Menu.BlogTags";
         public const string JsonBins = "Menu.JsonBins";
+        public const string PublicHtmlPages = "Menu.PublicHtmlPages";
+        public const string SystemLogs = "Menu.SystemLogs";
         public const string Tools = "Menu.Tools";
+    }
+
+
+    public static class SystemLogs
+    {
+        public const string Title = "SystemLogs.Title";
+        public const string Description = "SystemLogs.Description";
+        public const string FileName = "SystemLogs.FileName";
+        public const string Size = "SystemLogs.Size";
+        public const string LastModified = "SystemLogs.LastModified";
+        public const string Preview = "SystemLogs.Preview";
+        public const string Download = "SystemLogs.Download";
+        public const string ClosePreview = "SystemLogs.ClosePreview";
+        public const string Empty = "SystemLogs.Empty";
+        public const string LoadFailed = "SystemLogs.LoadFailed";
+        public const string PreviewFailed = "SystemLogs.PreviewFailed";
+        public const string DownloadFailed = "SystemLogs.DownloadFailed";
+        public const string PreviewTruncated = "SystemLogs.PreviewTruncated";
+    }
+
+    public static class CmsxProxyTester
+    {
+        public const string Description = "CmsxProxyTester.Description";
+        public const string SecurityNotice = "CmsxProxyTester.SecurityNotice";
+        public const string Method = "CmsxProxyTester.Method";
+        public const string TargetUrl = "CmsxProxyTester.TargetUrl";
+        public const string HeadersJson = "CmsxProxyTester.HeadersJson";
+        public const string QueryJson = "CmsxProxyTester.QueryJson";
+        public const string RequestBody = "CmsxProxyTester.RequestBody";
+        public const string TimeoutSeconds = "CmsxProxyTester.TimeoutSeconds";
+        public const string Send = "CmsxProxyTester.Send";
+        public const string Response = "CmsxProxyTester.Response";
+        public const string InvalidJson = "CmsxProxyTester.InvalidJson";
+        public const string InvalidJsonDetails = "CmsxProxyTester.InvalidJsonDetails";
+        public const string RequestFailed = "CmsxProxyTester.RequestFailed";
+    }
+
+    public static class PublicHtmlPages
+    {
+        public const string Title = "PublicHtmlPages.Title";
+        public const string Description = "PublicHtmlPages.Description";
+        public const string Upload = "PublicHtmlPages.Upload";
+        public const string File = "PublicHtmlPages.File";
+        public const string PageTitle = "PublicHtmlPages.PageTitle";
+        public const string Slug = "PublicHtmlPages.Slug";
+        public const string Publish = "PublicHtmlPages.Publish";
+        public const string Unpublish = "PublicHtmlPages.Unpublish";
+        public const string Published = "PublicHtmlPages.Published";
+        public const string Unpublished = "PublicHtmlPages.Unpublished";
+        public const string Created = "PublicHtmlPages.Created";
+        public const string Size = "PublicHtmlPages.Size";
+        public const string Bytes = "PublicHtmlPages.Bytes";
+        public const string PreviousSlugs = "PublicHtmlPages.PreviousSlugs";
+        public const string Actions = "PublicHtmlPages.Actions";
+        public const string Rename = "PublicHtmlPages.Rename";
+        public const string Delete = "PublicHtmlPages.Delete";
+        public const string View = "PublicHtmlPages.View";
+        public const string LoadFailed = "PublicHtmlPages.LoadFailed";
+        public const string UploadSuccess = "PublicHtmlPages.UploadSuccess";
+        public const string UploadFailed = "PublicHtmlPages.UploadFailed";
+        public const string RenameSuccess = "PublicHtmlPages.RenameSuccess";
+        public const string RenameFailed = "PublicHtmlPages.RenameFailed";
+        public const string PublishFailed = "PublicHtmlPages.PublishFailed";
+        public const string DeleteSuccess = "PublicHtmlPages.DeleteSuccess";
+        public const string DeleteFailed = "PublicHtmlPages.DeleteFailed";
+        public const string DeleteConfirm = "PublicHtmlPages.DeleteConfirm";
+        public const string SelectFile = "PublicHtmlPages.SelectFile";
+        public const string InvalidFile = "PublicHtmlPages.InvalidFile";
+        public const string SlugRequired = "PublicHtmlPages.SlugRequired";
+        public const string TitleRequired = "PublicHtmlPages.TitleRequired";
+        public const string TotalPages = "PublicHtmlPages.TotalPages";
+        public const string PublishedCount = "PublicHtmlPages.PublishedCount";
+        public const string UnpublishedCount = "PublicHtmlPages.UnpublishedCount";
+        public const string SearchPlaceholder = "PublicHtmlPages.SearchPlaceholder";
+        public const string Status = "PublicHtmlPages.Status";
+        public const string AllStatuses = "PublicHtmlPages.AllStatuses";
+        public const string NoFilteredPages = "PublicHtmlPages.NoFilteredPages";
+        public const string NoPages = "PublicHtmlPages.NoPages";
     }
 
     public static class HomePage
@@ -80,6 +450,81 @@ public static class ResourceKeys
         public const string Description = "Home.Description";
         public const string AuthenticatedAs = "Home.AuthenticatedAs";
         public const string NotAuthenticated = "Home.NotAuthenticated";
+    }
+
+    public static class GoldMarket
+    {
+        public const string Title = "GoldMarket.Title";
+        public const string LastPrice = "GoldMarket.LastPrice";
+        public const string Open = "GoldMarket.Open";
+        public const string High = "GoldMarket.High";
+        public const string Low = "GoldMarket.Low";
+        public const string Volume = "GoldMarket.Volume";
+        public const string LastUpdated = "GoldMarket.LastUpdated";
+        public const string LoadFailed = "GoldMarket.LoadFailed";
+        public const string Pair = "GoldMarket.Pair";
+        public const string Currency = "GoldMarket.Currency";
+        public const string QuoteVolume = "GoldMarket.QuoteVolume";
+        public const string PreviousClose = "GoldMarket.PreviousClose";
+        public const string HistoryTitle = "GoldMarket.HistoryTitle";
+        public const string HistoryCount = "GoldMarket.HistoryCount";
+        public const string Ema9 = "GoldMarket.Ema9";
+        public const string Ema21 = "GoldMarket.Ema21";
+        public const string Ema50 = "GoldMarket.Ema50";
+        public const string Rsi14 = "GoldMarket.Rsi14";
+        public const string Atr14 = "GoldMarket.Atr14";
+        public const string AverageVolume20 = "GoldMarket.AverageVolume20";
+        public const string HighestHigh20 = "GoldMarket.HighestHigh20";
+        public const string LowestLow20 = "GoldMarket.LowestLow20";
+        public const string Trend = "GoldMarket.Trend";
+        public const string Momentum = "GoldMarket.Momentum";
+        public const string Setup = "GoldMarket.Setup";
+        public const string Signal = "GoldMarket.Signal";
+        public const string Confidence = "GoldMarket.Confidence";
+        public const string Entry = "GoldMarket.Entry";
+        public const string StopLoss = "GoldMarket.StopLoss";
+        public const string TakeProfit1 = "GoldMarket.TakeProfit1";
+        public const string TakeProfit2 = "GoldMarket.TakeProfit2";
+    }
+
+    public static class MarketDashboard
+    {
+        public const string LoadFailed = "MarketDashboard.LoadFailed";
+    }
+
+    public static class BitcoinMarket
+    {
+        public const string Title = "BitcoinMarket.Title";
+        public const string Pair = "BitcoinMarket.Pair";
+        public const string Currency = "BitcoinMarket.Currency";
+        public const string LastPrice = "BitcoinMarket.LastPrice";
+        public const string PreviousClose = "BitcoinMarket.PreviousClose";
+        public const string Open = "BitcoinMarket.Open";
+        public const string High = "BitcoinMarket.High";
+        public const string Low = "BitcoinMarket.Low";
+        public const string Volume = "BitcoinMarket.Volume";
+        public const string QuoteVolume = "BitcoinMarket.QuoteVolume";
+        public const string HistoryTitle = "BitcoinMarket.HistoryTitle";
+        public const string HistoryCount = "BitcoinMarket.HistoryCount";
+        public const string Ema9 = "BitcoinMarket.Ema9";
+        public const string Ema21 = "BitcoinMarket.Ema21";
+        public const string Ema50 = "BitcoinMarket.Ema50";
+        public const string Rsi14 = "BitcoinMarket.Rsi14";
+        public const string Atr14 = "BitcoinMarket.Atr14";
+        public const string AverageVolume20 = "BitcoinMarket.AverageVolume20";
+        public const string HighestHigh20 = "BitcoinMarket.HighestHigh20";
+        public const string LowestLow20 = "BitcoinMarket.LowestLow20";
+        public const string Trend = "BitcoinMarket.Trend";
+        public const string Momentum = "BitcoinMarket.Momentum";
+        public const string Setup = "BitcoinMarket.Setup";
+        public const string Signal = "BitcoinMarket.Signal";
+        public const string Confidence = "BitcoinMarket.Confidence";
+        public const string Entry = "BitcoinMarket.Entry";
+        public const string StopLoss = "BitcoinMarket.StopLoss";
+        public const string TakeProfit1 = "BitcoinMarket.TakeProfit1";
+        public const string TakeProfit2 = "BitcoinMarket.TakeProfit2";
+        public const string LastUpdated = "BitcoinMarket.LastUpdated";
+        public const string LoadFailed = "BitcoinMarket.LoadFailed";
     }
 
     public static class Breadcrumb
@@ -109,6 +554,14 @@ public static class ResourceKeys
         public const string LoginSuccess = "Auth.Login.Success";
         public const string LoginSuccessDetail = "Auth.Login.Success.Detail";
         public const string LoginFailed = "Auth.Login.Failed";
+        public const string LoginWithPassword = "Auth.Login.WithPassword";
+        public const string LoginWithEmailOtp = "Auth.Login.WithEmailOtp";
+        public const string EmailOtpCode = "Auth.EmailOtp.Code";
+        public const string EmailOtpRequest = "Auth.EmailOtp.Request";
+        public const string EmailOtpResend = "Auth.EmailOtp.Resend";
+        public const string EmailOtpVerify = "Auth.EmailOtp.Verify";
+        public const string EmailOtpRequested = "Auth.EmailOtp.Requested";
+        public const string EmailOtpExpiresAt = "Auth.EmailOtp.ExpiresAt";
 
         public const string UsernameOrEmail = "Auth.UsernameOrEmail";
         public const string UsernameOrEmailPlaceholder = "Auth.UsernameOrEmail.Placeholder";
@@ -208,6 +661,9 @@ public static class ResourceKeys
         public const string ExternalLoginsHasPassword = "Account.ExternalLogins.HasPassword";
         public const string ExternalLoginsRemoveSuccess = "Account.ExternalLogins.RemoveSuccess";
         public const string ExternalLoginsRemoveFailed = "Account.ExternalLogins.RemoveFailed";
+        public const string ExternalLoginsLinkGoogle = "Account.ExternalLogins.LinkGoogle";
+        public const string ExternalLoginsLinkSuccess = "Account.ExternalLogins.LinkSuccess";
+        public const string ExternalLoginsLinkFailed = "Account.ExternalLogins.LinkFailed";
 
         public const string TwoFactorTitle = "Account.TwoFactor.Title";
         public const string TwoFactorStatus = "Account.TwoFactor.Status";
@@ -266,7 +722,13 @@ public static class ResourceKeys
         public const string Email = "Profile.Email";
         public const string EmailConfirmed = "Profile.EmailConfirmed";
         public const string Permissions = "Profile.Permissions";
+        public const string PermissionsGranted = "Profile.Permissions.Granted";
         public const string NoPermissions = "Profile.NoPermissions";
+        public const string LoginSettings = "Profile.LoginSettings";
+        public const string EmailOtpLoginEnabled = "Profile.EmailOtpLoginEnabled";
+        public const string EmailOtpLoginDescription = "Profile.EmailOtpLoginDescription";
+        public const string LoginSettingsSaved = "Profile.LoginSettingsSaved";
+        public const string LoginSettingsSaveFailed = "Profile.LoginSettingsSaveFailed";
     }
 
     public static class Common
@@ -313,6 +775,16 @@ public static class ResourceKeys
         public const string Email = "Validation.Email";
         public const string PasswordMismatch = "Validation.PasswordMismatch";
         public const string MustBeGreaterThanZero = "Validation.MustBeGreaterThanZero";
+    }
+
+    public static class PermissionExplorer
+    {
+        public const string SearchPlaceholder = "PermissionExplorer.Search.Placeholder";
+        public const string All = "PermissionExplorer.All";
+        public const string Granted = "PermissionExplorer.Granted";
+        public const string Missing = "PermissionExplorer.Missing";
+        public const string Summary = "PermissionExplorer.Summary";
+        public const string NoResults = "PermissionExplorer.NoResults";
     }
 
     public static class Users
@@ -501,11 +973,13 @@ public static class ResourceKeys
     public static class BankInterestRates
     {
         public const string Title = "BankInterestRates";
+        public const string Subtitle = "BankInterestRates.Subtitle";
         public const string Month1 = "1Month";
         public const string Month3 = "3Months";
         public const string Month6 = "6Months";
         public const string Month9 = "9Months";
         public const string Month12 = "12Months";
+        public const string Month18 = "18Months";
         public const string Month24 = "24Months";
         public const string ShowBig4Only = "BankInterestRates.ShowBig4Only";
         public const string Toolkit = "BankInterestRates.Toolkit";
@@ -627,6 +1101,48 @@ public static class ResourceKeys
         public const string PageOf = "VnDirect.ChangePrices.PageOf";
     }
 
+    public static class VnIndexAnalysis
+    {
+        public const string Title = "VnIndexAnalysis.Title";
+        public const string LoadFailed = "VnIndexAnalysis.LoadFailed";
+        public const string Trend = "VnIndexAnalysis.Trend";
+        public const string TrendUp = "VnIndexAnalysis.TrendUp";
+        public const string TrendDown = "VnIndexAnalysis.TrendDown";
+        public const string TrendSideways = "VnIndexAnalysis.TrendSideways";
+        public const string Momentum = "VnIndexAnalysis.Momentum";
+        public const string MomentumWeak = "VnIndexAnalysis.MomentumWeak";
+        public const string MomentumNeutral = "VnIndexAnalysis.MomentumNeutral";
+        public const string MomentumStrong = "VnIndexAnalysis.MomentumStrong";
+        public const string Setup = "VnIndexAnalysis.Setup";
+        public const string SetupNone = "VnIndexAnalysis.SetupNone";
+        public const string SetupPullback = "VnIndexAnalysis.SetupPullback";
+        public const string SetupBreakout = "VnIndexAnalysis.SetupBreakout";
+        public const string Signal = "VnIndexAnalysis.Signal";
+        public const string SignalNone = "VnIndexAnalysis.SignalNone";
+        public const string SignalLong = "VnIndexAnalysis.SignalLong";
+        public const string SignalShort = "VnIndexAnalysis.SignalShort";
+        public const string Confidence = "VnIndexAnalysis.Confidence";
+        public const string HistoryCount = "VnIndexAnalysis.HistoryCount";
+        public const string LatestTime = "VnIndexAnalysis.LatestTime";
+        public const string Ema9 = "VnIndexAnalysis.Ema9";
+        public const string Ema21 = "VnIndexAnalysis.Ema21";
+        public const string Ema50 = "VnIndexAnalysis.Ema50";
+        public const string Rsi14 = "VnIndexAnalysis.Rsi14";
+        public const string Atr14 = "VnIndexAnalysis.Atr14";
+        public const string AverageVolume20 = "VnIndexAnalysis.AverageVolume20";
+        public const string HighestHigh20 = "VnIndexAnalysis.HighestHigh20";
+        public const string LowestLow20 = "VnIndexAnalysis.LowestLow20";
+        public const string TradePlan = "VnIndexAnalysis.TradePlan";
+        public const string Entry = "VnIndexAnalysis.Entry";
+        public const string StopLoss = "VnIndexAnalysis.StopLoss";
+        public const string TakeProfit1 = "VnIndexAnalysis.TakeProfit1";
+        public const string TakeProfit2 = "VnIndexAnalysis.TakeProfit2";
+        public const string NeutralNote = "VnIndexAnalysis.NeutralNote";
+        public const string AiAssessmentTitle = "VnIndexAnalysis.AiAssessmentTitle";
+        public const string GetAiAssessment = "VnIndexAnalysis.GetAiAssessment";
+        public const string AiAssessmentLoadFailed = "VnIndexAnalysis.AiAssessmentLoadFailed";
+    }
+
     public static class VnDirectTopStocks
     {
         public const string Title = "VnDirect.TopStocks.Title";
@@ -696,6 +1212,48 @@ public static class ResourceKeys
         public const string Disabled = "Mexc.SocketPriceMoveAlert.Disabled";
     }
 
+    public static class MexcDemoTrading
+    {
+        public const string Title = "Mexc.DemoTrading.Title";
+        public const string Settings = "Mexc.DemoTrading.Settings";
+        public const string Reset = "Mexc.DemoTrading.Reset";
+        public const string ResetConfirm = "Mexc.DemoTrading.ResetConfirm";
+        public const string ResetSuccess = "Mexc.DemoTrading.ResetSuccess";
+        public const string InitialCapital = "Mexc.DemoTrading.InitialCapital";
+        public const string FeePercent = "Mexc.DemoTrading.FeePercent";
+        public const string CapitalPerTradePercent = "Mexc.DemoTrading.CapitalPerTradePercent";
+        public const string Leverage = "Mexc.DemoTrading.Leverage";
+        public const string CurrentCapital = "Mexc.DemoTrading.CurrentCapital";
+        public const string AvailableCapital = "Mexc.DemoTrading.AvailableCapital";
+        public const string UnrealizedPnl = "Mexc.DemoTrading.UnrealizedPnl";
+        public const string RealizedPnl = "Mexc.DemoTrading.RealizedPnl";
+        public const string DemoDisclaimer = "Mexc.DemoTrading.DemoDisclaimer";
+        public const string OpenPositions = "Mexc.DemoTrading.OpenPositions";
+        public const string NoOpenPositions = "Mexc.DemoTrading.NoOpenPositions";
+        public const string Side = "Mexc.DemoTrading.Side";
+        public const string Long = "Mexc.DemoTrading.Long";
+        public const string Short = "Mexc.DemoTrading.Short";
+        public const string EntryPrice = "Mexc.DemoTrading.EntryPrice";
+        public const string MarkPrice = "Mexc.DemoTrading.MarkPrice";
+        public const string EstimatedLiquidationPrice = "Mexc.DemoTrading.EstimatedLiquidationPrice";
+        public const string OpenedAt = "Mexc.DemoTrading.OpenedAt";
+        public const string HoldingDuration = "Mexc.DemoTrading.HoldingDuration";
+        public const string FundingPnl = "Mexc.DemoTrading.FundingPnl";
+        public const string FundingSettlements = "Mexc.DemoTrading.FundingSettlements";
+        public const string LiquidationStatus = "Mexc.DemoTrading.LiquidationStatus";
+        public const string PositionAnalysisLoading = "Mexc.DemoTrading.PositionAnalysisLoading";
+        public const string LiquidationTouched = "Mexc.DemoTrading.LiquidationTouched";
+        public const string LiquidationNotTouched = "Mexc.DemoTrading.LiquidationNotTouched";
+        public const string AnalysisUnavailable = "Mexc.DemoTrading.AnalysisUnavailable";
+        public const string FundingEstimateDisclaimer = "Mexc.DemoTrading.FundingEstimateDisclaimer";
+        public const string Quantity = "Mexc.DemoTrading.Quantity";
+        public const string ClosePosition = "Mexc.DemoTrading.ClosePosition";
+        public const string InvalidSettings = "Mexc.DemoTrading.InvalidSettings";
+        public const string InsufficientCapital = "Mexc.DemoTrading.InsufficientCapital";
+        public const string Buy = "Mexc.DemoTrading.Buy";
+        public const string Sell = "Mexc.DemoTrading.Sell";
+    }
+
     public static class MexcContractTickers
     {
         public const string Title = "Mexc.ContractTickers.Title";
@@ -721,7 +1279,47 @@ public static class ResourceKeys
         public const string RiseFallRate = "Mexc.ContractTickers.RiseFallRate";
         public const string RiseFallValue = "Mexc.ContractTickers.RiseFallValue";
         public const string Timestamp = "Mexc.ContractTickers.Timestamp";
+        public const string Pin = "Mexc.ContractTickers.Pin";
+        public const string Unpin = "Mexc.ContractTickers.Unpin";
         public const string CompositeScore = "Mexc.ContractTickers.CompositeScore";
+        public const string FutureOnly = "Mexc.ContractTickers.FutureOnly";
+    }
+
+    public static class BinanceContractTickers
+    {
+        public const string Title = "Binance.ContractTickers.Title";
+        public const string SearchPlaceholder = "Binance.ContractTickers.SearchPlaceholder";
+        public const string NoDataFound = "Binance.ContractTickers.NoDataFound";
+        public const string Symbol = "Binance.ContractTickers.Symbol";
+        public const string LastPrice = "Binance.ContractTickers.LastPrice";
+        public const string PriceChange = "Binance.ContractTickers.PriceChange";
+        public const string PriceChangePercent = "Binance.ContractTickers.PriceChangePercent";
+        public const string WeightedAvgPrice = "Binance.ContractTickers.WeightedAvgPrice";
+        public const string OpenPrice = "Binance.ContractTickers.OpenPrice";
+        public const string HighPrice = "Binance.ContractTickers.HighPrice";
+        public const string LowPrice = "Binance.ContractTickers.LowPrice";
+        public const string Volume = "Binance.ContractTickers.Volume";
+        public const string QuoteVolume = "Binance.ContractTickers.QuoteVolume";
+        public const string TradeCount = "Binance.ContractTickers.TradeCount";
+    }
+
+    public static class BybitContractTickers
+    {
+        public const string Title = "Bybit.ContractTickers.Title";
+        public const string SearchPlaceholder = "Bybit.ContractTickers.SearchPlaceholder";
+        public const string NoDataFound = "Bybit.ContractTickers.NoDataFound";
+        public const string Symbol = "Bybit.ContractTickers.Symbol";
+        public const string LastPrice = "Bybit.ContractTickers.LastPrice";
+        public const string PriceChangePercent = "Bybit.ContractTickers.PriceChangePercent";
+        public const string IndexPrice = "Bybit.ContractTickers.IndexPrice";
+        public const string MarkPrice = "Bybit.ContractTickers.MarkPrice";
+        public const string HighPrice24h = "Bybit.ContractTickers.HighPrice24h";
+        public const string LowPrice24h = "Bybit.ContractTickers.LowPrice24h";
+        public const string Volume24h = "Bybit.ContractTickers.Volume24h";
+        public const string Turnover24h = "Bybit.ContractTickers.Turnover24h";
+        public const string OpenInterest = "Bybit.ContractTickers.OpenInterest";
+        public const string FundingRate = "Bybit.ContractTickers.FundingRate";
+        public const string NextFundingTime = "Bybit.ContractTickers.NextFundingTime";
     }
 
     public static class MexcSpotTicker24Hr
@@ -900,6 +1498,19 @@ public static class ResourceKeys
         public const string ImageYtdPerformance = "TcbsTop10.ImageYtdPerformance";
         public const string Images = "TcbsTop10.Images";
         public const string SyncButton = "TcbsTop10.SyncButton";
+        public const string ManualSyncButton = "TcbsTop10.ManualSyncButton";
+        public const string OpenPotentialStocksPage = "TcbsTop10.OpenPotentialStocksPage";
+        public const string ManualSyncTitle = "TcbsTop10.ManualSyncTitle";
+        public const string ManualSyncDescription = "TcbsTop10.ManualSyncDescription";
+        public const string ManualSyncHtmlLabel = "TcbsTop10.ManualSyncHtmlLabel";
+        public const string ManualSyncHtmlPlaceholder = "TcbsTop10.ManualSyncHtmlPlaceholder";
+        public const string ManualSyncPreview = "TcbsTop10.ManualSyncPreview";
+        public const string ManualSyncConfirm = "TcbsTop10.ManualSyncConfirm";
+        public const string ManualSyncCancel = "TcbsTop10.ManualSyncCancel";
+        public const string ManualSyncPreviewResult = "TcbsTop10.ManualSyncPreviewResult";
+        public const string ManualSyncSuccess = "TcbsTop10.ManualSyncSuccess";
+        public const string ManualSyncUnchanged = "TcbsTop10.ManualSyncUnchanged";
+        public const string ManualSyncFailed = "TcbsTop10.ManualSyncFailed";
         public const string SyncSuccess = "TcbsTop10.SyncSuccess";
         public const string SyncFailed = "TcbsTop10.SyncFailed";
         public const string SyncConfirmTitle = "TcbsTop10.SyncConfirmTitle";
@@ -1098,6 +1709,10 @@ public static class ResourceKeys
         public const string DeleteSuccess = "MarketScanner.Delete.Success";
         public const string DeleteFailed = "MarketScanner.Delete.Failed";
         public const string ConfirmDelete = "MarketScanner.ConfirmDelete";
+        public const string RequiredBybit = "MarketScanner.RequiredBybit";
+        public const string RequiredBinance = "MarketScanner.RequiredBinance";
+        public const string ExchangeSettingsSaved = "MarketScanner.ExchangeSettings.Saved";
+        public const string ExchangeSettingsSaveFailed = "MarketScanner.ExchangeSettings.SaveFailed";
     }
 
     public static class PriceAlerts
@@ -1624,6 +2239,7 @@ public static class ResourceKeys
         public static class Public
         {
             public const string ListTitle = "Blog.Public.ListTitle";
+            public const string EmptyEyebrow = "Blog.Public.EmptyEyebrow";
             public const string ReadMore = "Blog.Public.ReadMore";
             public const string NoPostsFound = "Blog.Public.NoPostsFound";
             public const string EmptyTitle = "Blog.Public.EmptyTitle";
@@ -2169,4 +2785,3 @@ public static class ResourceKeys
         }
     }
 }
-

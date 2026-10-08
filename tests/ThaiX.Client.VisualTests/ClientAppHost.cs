@@ -1,7 +1,7 @@
-using System.Net.Sockets;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
+using System.Net.Sockets;
 
 namespace ThaiX.Client.VisualTests;
 
@@ -28,17 +28,17 @@ internal sealed class ClientAppHost : IAsyncDisposable
         if (!string.IsNullOrWhiteSpace(overrideUrl))
         {
             BaseUrl = overrideUrl.TrimEnd('/');
-            if (!await IsReachableAsync(BaseUrl, cancellationToken))
+            if (!await IsHttpReadyAsync(BaseUrl, cancellationToken))
             {
                 throw new InvalidOperationException(
-                    $"APP_BASE_URL is set to {BaseUrl} but the app is not reachable. " +
+                    $"APP_BASE_URL is set to {BaseUrl}, but GET / did not return HTTP 2xx. " +
                     "Start the client container, or unset APP_BASE_URL so the fixture builds and starts Docker.");
             }
 
             return;
         }
 
-        var repoRoot = ResolveRepoRoot();
+        var repoRoot = RepoRoot.Resolve();
         // Testcontainers 4.0: Dockerfile directory = build context; Dockerfile path is relative to it.
         // Docker Engine expects forward slashes even on Windows.
         _image = new ImageFromDockerfileBuilder()
@@ -70,11 +70,11 @@ internal sealed class ClientAppHost : IAsyncDisposable
         var hostPort = _container.GetMappedPublicPort(AppPort);
         BaseUrl = $"http://127.0.0.1:{hostPort}";
 
-        if (!await IsReachableAsync(BaseUrl, cancellationToken))
+        if (!await IsHttpReadyAsync(BaseUrl, cancellationToken))
         {
             var logs = await _container.GetLogsAsync(timestampsEnabled: false);
             throw new InvalidOperationException(
-                $"Docker client container started but {BaseUrl} is not reachable.\n{logs.Stdout}\n{logs.Stderr}");
+                $"Docker client container started, but GET {BaseUrl}/ did not return HTTP 2xx.\n{logs.Stdout}\n{logs.Stderr}");
         }
     }
 
@@ -83,7 +83,8 @@ internal sealed class ClientAppHost : IAsyncDisposable
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "ThaiX.sln")) &&
+            if ((File.Exists(Path.Combine(dir.FullName, "ThaiX.sln")) ||
+                 File.Exists(Path.Combine(dir.FullName, "ThaiX.slnx"))) &&
                 File.Exists(Path.Combine(dir.FullName, "src", "ThaiX.Client", "ThaiX.Client.csproj")))
             {
                 return dir.FullName;
@@ -93,10 +94,10 @@ internal sealed class ClientAppHost : IAsyncDisposable
         }
 
         throw new InvalidOperationException(
-            "Could not locate repo root (ThaiX.sln + src/ThaiX.Client) from the test output directory.");
+            "Could not locate repo root (ThaiX.sln/ThaiX.slnx + src/ThaiX.Client) from the test output directory.");
     }
 
-    private static async Task<bool> IsReachableAsync(string baseUrl, CancellationToken cancellationToken = default)
+    private static async Task<bool> IsHttpReadyAsync(string baseUrl, CancellationToken cancellationToken = default)
     {
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
         {
@@ -107,14 +108,18 @@ internal sealed class ClientAppHost : IAsyncDisposable
         {
             using var client = new HttpClient(new HttpClientHandler
             {
+                AllowAutoRedirect = false,
                 ServerCertificateCustomValidationCallback = static (_, _, _, _) => true
             })
             {
                 Timeout = TimeSpan.FromSeconds(5)
             };
 
-            using var response = await client.GetAsync(uri, cancellationToken);
-            return response.IsSuccessStatusCode || (int)response.StatusCode is >= 300 and < 500;
+            using var response = await client.GetAsync(
+                uri,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+            return response.IsSuccessStatusCode;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or SocketException)
         {

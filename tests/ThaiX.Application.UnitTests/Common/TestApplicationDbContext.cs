@@ -65,7 +65,7 @@ public sealed class TestApplicationDbContext : DbContext, IApplicationDbContext
     DbSet<ChainBrokerFund> IApplicationDbContext.ChainBrokerFunds => Set<ChainBrokerFund>();
     DbSet<TcbsTop10Portfolio> IApplicationDbContext.TcbsTop10Portfolios => Set<TcbsTop10Portfolio>();
     DbSet<TcbsTop10Ticker> IApplicationDbContext.TcbsTop10Tickers => Set<TcbsTop10Ticker>();
-    DbSet<TcbsTop10Image> IApplicationDbContext.TcbsTop10Images => Set<TcbsTop10Image>();
+    DbSet<TcbsTop10Attachment> IApplicationDbContext.TcbsTop10Attachments => Set<TcbsTop10Attachment>();
     DbSet<WeeklySuggestionReport> IApplicationDbContext.WeeklySuggestionReports => Set<WeeklySuggestionReport>();
     DbSet<WeeklySuggestionReportItem> IApplicationDbContext.WeeklySuggestionReportItems => Set<WeeklySuggestionReportItem>();
     DbSet<TwentyFourHMoneyTransaction> IApplicationDbContext.TwentyFourHMoneyTransactions => Set<TwentyFourHMoneyTransaction>();
@@ -79,6 +79,7 @@ public sealed class TestApplicationDbContext : DbContext, IApplicationDbContext
     DbSet<SavingPosition> IApplicationDbContext.SavingPositions => Set<SavingPosition>();
     DbSet<PositionTransaction> IApplicationDbContext.PositionTransactions => Set<PositionTransaction>();
     DbSet<Note> IApplicationDbContext.Notes => Set<Note>();
+    DbSet<ThaiX.Domain.Aggregates.PublicHtml.PublicHtmlPage> IApplicationDbContext.PublicHtmlPages => Set<ThaiX.Domain.Aggregates.PublicHtml.PublicHtmlPage>();
     DbSet<ResumeProfile> IApplicationDbContext.ResumeProfiles => Set<ResumeProfile>();
     DbSet<Post> IApplicationDbContext.Posts => Set<Post>();
     DbSet<ThaiX.Domain.Aggregates.Blog.Category> IApplicationDbContext.Categories => Set<ThaiX.Domain.Aggregates.Blog.Category>();

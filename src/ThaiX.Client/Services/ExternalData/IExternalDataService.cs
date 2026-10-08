@@ -18,14 +18,31 @@ public interface IExternalDataService
     Task<ApiResponse<CoinGeckoCoinsListResponseDto>> GetCoinGeckoCoinsListAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<CoinGeckoCoinMarketResponseDto>> GetCoinGeckoCoinMarketByIdAsync(string coinId, CancellationToken cancellationToken = default);
     Task<ApiResponse<VixResponseDto>> GetYahooFinanceVixAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<MarketDashboardResponseDto>> GetMarketDashboardAsync(CancellationToken cancellationToken = default);
     Task<VixVerdictDto> GetVixVerdictAsync(GetVixVerdictRequest request, CancellationToken cancellationToken = default);
     Task<ApiResponse<VnDirectChangePricesResponseDto>> GetVnDirectChangePricesAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<MexcGoldAnalysisResponseDto>> GetMexcGoldAnalysisAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<MexcBitcoinAnalysisResponseDto>> GetMexcBitcoinAnalysisAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<VnIndexAnalysisResponseDto>> GetInvestingVnIndexAnalysisAsync(CancellationToken cancellationToken = default);
+    Task<VnIndexVerdictResponseDto> GetInvestingVnIndexVerdictAsync(GetVnIndexVerdictRequestDto request, CancellationToken cancellationToken = default);
+    Task<CombinedMarketAssessmentResponseDto> GetCombinedMarketAssessmentAsync(CombinedMarketAssessmentRequestDto request, CancellationToken cancellationToken = default);
     Task<ApiResponse<VnDirectTopStocksResponseDto>> GetVnDirectTopStocksAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<MexcContractTickersResponseDto>> GetMexcContractTickersAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<MexcSpotTicker24HrResponseDto>> GetMexcSpotTicker24HrAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<OrderBookDepthResponseDto>> GetMexcContractDepthAsync(string symbol, CancellationToken cancellationToken = default);
     Task<ApiResponse<KlineSeriesResponseDto>> GetMexcContractKlineAsync(string symbol, string? interval = null, CancellationToken cancellationToken = default);
     Task<ApiResponse<FundingRatesResponseDto>> GetMexcFundingRatesAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<MexcContractFundingRateHistoryResponseDto>> GetMexcContractFundingRateHistoryAsync(
+        string symbol,
+        long startTimeMilliseconds,
+        long endTimeMilliseconds,
+        CancellationToken cancellationToken = default);
+    Task<ApiResponse<MexcContractKlineResponseDto>> GetMexcContractKlineRangeAsync(
+        string symbol,
+        string interval,
+        long startTimeSeconds,
+        long endTimeSeconds,
+        CancellationToken cancellationToken = default);
     Task<ApiResponse<OrderBookDepthResponseDto>> GetMexcSpotDepthAsync(string symbol, CancellationToken cancellationToken = default);
     Task<ApiResponse<KlineSeriesResponseDto>> GetMexcSpotKlinesAsync(string symbol, string? interval = null, CancellationToken cancellationToken = default);
 
@@ -35,6 +52,8 @@ public interface IExternalDataService
     Task<ApiResponse<OrderBookDepthResponseDto>> GetBinanceSpotDepthAsync(string symbol, CancellationToken cancellationToken = default);
     Task<ApiResponse<ExchangeTicker24HrResponseDto>> GetBinanceSpotTicker24HrAsync(string? symbol = null, CancellationToken cancellationToken = default);
 
+    Task<ApiResponse<BinanceFuturesTicker24HrResponseDto>> GetBinanceFuturesContractTickersAsync(CancellationToken cancellationToken = default);
+    Task<ApiResponse<BybitLinearTickersResponseDto>> GetBybitLinearContractTickersAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<ExchangeTicker24HrResponseDto>> GetBybitLinearTickersAsync(CancellationToken cancellationToken = default);
     Task<ApiResponse<ExchangeTicker24HrResponseDto>> GetBybitSpotTickersAsync(CancellationToken cancellationToken = default);
 
@@ -62,8 +81,10 @@ public interface IExternalDataService
     Task TriggerChainBrokerFundsSyncAsync(CancellationToken cancellationToken = default);
     Task TriggerChainBrokerProjectsSyncAsync(CancellationToken cancellationToken = default);
     Task TriggerChainBrokerUnlocksSyncAsync(CancellationToken cancellationToken = default);
+    Task<string> GetTcbsPotentialStocksPageUrlAsync(CancellationToken cancellationToken = default);
     Task<TcbsTop10PortfoliosResult> GetTcbsTop10PortfoliosAsync(CancellationToken cancellationToken = default);
     Task TriggerTcbsTop10SyncAsync(CancellationToken cancellationToken = default);
+    Task<ManualSyncPotentialStocksResultDto> ManualSyncTcbsPotentialStocksAsync(string html, bool previewOnly, CancellationToken cancellationToken = default);
     Task<DragonCapitalFundPortfolioDto> GetDragonCapitalFundPortfolioAsync(string fundCode, CancellationToken cancellationToken = default);
     Task<TradeSuggestionDto> GetTradeSuggestionAsync(GetTradeSuggestionRequest request, CancellationToken cancellationToken = default);
     Task<TradeVerdictDto> GetTradeVerdictAsync(GetTradeVerdictRequest request, CancellationToken cancellationToken = default);

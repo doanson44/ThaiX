@@ -1,13 +1,29 @@
 @page "/market-data/mexc/contract-ticker-socket"
+@attribute [Authorize]
 @using ThaiX.Client.Components
+@using ThaiX.Client.Components.MarketData.Mexc
 @using RK = ThaiX.Client.Constants.ResourceKeys
 @using ThaiX.Client.Localization
 @using ThaiX.Client.Models.ExternalData
 @using ThaiX.Client.Services.MarketData
+@using ThaiX.Client.Services.ExternalData
 @using Microsoft.Extensions.Localization
+@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Text.Json
+@using Microsoft.Extensions.Logging
+@using ThaiX.Client.Models.JsonBins
+@using ThaiX.Client.Services.JsonBins
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJsonBinService JsonBinService
+@inject ThaiX.Client.Services.Http.Demo.ApiConnectivityState ConnectivityState
+@inject ILogger<MexcContractTickerSocket> Logger
 @inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
 @inject NotificationService NotificationService
+@inject DialogService DialogService
 @inject IMexcContractTickerSocketService ContractSocketService
+@inject IExternalDataService ExternalDataService
 @inherits ThaiXPageBase
 
 <RadzenCard>
@@ -17,35 +33,244 @@
                  Gap="0.75rem"
                  Wrap="FlexWrap.Wrap"
                  Class="mb-3">
-        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" Class="mb-0">
+        <RadzenText TextStyle="@(Viewport.IsMobile ? TextStyle.H6 : TextStyle.H4)" TagName="TagName.H1" Class="mb-0">
             @L[RK.MexcContractTickers.SocketTitle]
         </RadzenText>
     </RadzenStack>
 
+    <RadzenCard Class="mb-3">
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem" Wrap="FlexWrap.Wrap">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                <RadzenSwitch Value="@_requireBybit" ValueChanged="OnRequireBybitChangedAsync" />
+                <RadzenLabel Text="@L[RK.MarketScanner.RequiredBybit]" Class="mb-0" />
+            </RadzenStack>
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                <RadzenSwitch Value="@_requireBinance" ValueChanged="OnRequireBinanceChangedAsync" />
+                <RadzenLabel Text="@L[RK.MarketScanner.RequiredBinance]" Class="mb-0" />
+            </RadzenStack>
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                <RadzenSwitch Value="@_futureOnly" ValueChanged="OnFutureOnlyChanged" />
+                <RadzenLabel Text="@L[RK.MexcContractTickers.FutureOnly]" Class="mb-0" />
+            </RadzenStack>
+        </RadzenStack>
+    </RadzenCard>
+
+    <RadzenCard Class="mb-3">
+        <RadzenStack Gap="0.75rem">
+            <RadzenText TextStyle="TextStyle.H6">@L[RK.MexcDemoTrading.OpenPositions]</RadzenText>
+            @if (_portfolio.Positions.Count == 0)
+            {
+                <ThaiXAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter">@L[RK.MexcDemoTrading.NoOpenPositions]</ThaiXAlert>
+            }
+            else
+            {
+                @if (Viewport.IsMobile)
+                {
+                    @foreach (var position in OpenPositionsWithPrices)
+                    {
+                        var positionPnl = GetPositionPnl(position);
+                        <RadzenCard Class="p-3 mb-2">
+                            <RadzenStack Gap="0.75rem">
+                                <RadzenStack Orientation="Orientation.Horizontal"
+                                             AlignItems="AlignItems.Center"
+                                             JustifyContent="JustifyContent.SpaceBetween"
+                                             Gap="0.5rem"
+                                             Wrap="FlexWrap.Wrap">
+                                    <RadzenText TextStyle="TextStyle.Subtitle1" Class="mb-0">
+                                        <strong>@position.Symbol</strong>
+                                    </RadzenText>
+                                    <RadzenBadge BadgeStyle="@(position.Side == DemoPositionSide.Long ? BadgeStyle.Success : BadgeStyle.Danger)"
+                                                 Text="@L[position.Side == DemoPositionSide.Long ? RK.MexcDemoTrading.Long : RK.MexcDemoTrading.Short]"
+                                                 IsPill="true" />
+                                </RadzenStack>
+                                <RadzenRow Gap="0.75rem">
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.EntryPrice]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@position.EntryPrice.ToString("0.########")</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.MarkPrice]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@GetMarkPrice(position).ToString("0.########")</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.EstimatedLiquidationPrice]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@(GetEstimatedLiquidationPrice(position)?.ToString("0.########") ?? "-")</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.Quantity]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@position.Quantity.ToString("0.########")</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.Calc.Field.Margin]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@GetPositionMargin(position).ToString("N2") USDT</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.Calc.Field.Notional]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@GetPositionNotional(position).ToString("N2") USDT</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.Leverage]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@position.Leverage x</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="12">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.OpenedAt]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@FormatOpenedAt(position)</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.HoldingDuration]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@GetHoldingDuration(position)</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.FundingPnl]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0" Style="@PnlStyle(GetPositionFundingPnl(position))">@GetPositionFundingPnl(position).ToString("+0.00;-0.00;0.00") USDT</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.FundingSettlements]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0">@GetFundingSettlementCount(position)</RadzenText>
+                                    </RadzenColumn>
+                                    <RadzenColumn Size="6">
+                                        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.LiquidationStatus]</RadzenText>
+                                        <RadzenText TextStyle="TextStyle.Body2" Class="mb-0" Style="@GetLiquidationStatusStyle(position)">@GetLiquidationStatusText(position)</RadzenText>
+                                    </RadzenColumn>
+                                </RadzenRow>
+                                @if (!string.IsNullOrWhiteSpace(GetPositionAnalysisStatus(position)))
+                                {
+                                    <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@GetPositionAnalysisStatus(position)</RadzenText>
+                                }
+                                <RadzenStack Orientation="Orientation.Horizontal"
+                                             AlignItems="AlignItems.Center"
+                                             JustifyContent="JustifyContent.SpaceBetween"
+                                             Gap="0.5rem"
+                                             Wrap="FlexWrap.Wrap">
+                                    <RadzenText TextStyle="TextStyle.Caption" Class="text-muted mb-0">@L[RK.MexcDemoTrading.UnrealizedPnl]</RadzenText>
+                                    <RadzenText TextStyle="TextStyle.Subtitle1" Class="mb-0" Style="@PnlStyle(positionPnl)">
+                                        @positionPnl.ToString("+0.00;-0.00;0.00") USDT
+                                    </RadzenText>
+                                </RadzenStack>
+                                <ThaiXButton Text="@L[RK.MexcDemoTrading.ClosePosition]"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Size="ButtonSize.Medium"
+                                              Class="w-100"
+                                              Click="@(() => ClosePositionAsync(position.Id))" />
+                            </RadzenStack>
+                        </RadzenCard>
+                    }
+                }
+                else
+                {
+                    <div class="w-100 overflow-auto">
+                        <RadzenDataGrid TItem="DemoFuturesPosition" Data="@OpenPositionsWithPrices" AllowPaging="true" PageSize="5" Class="responsive-grid">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Property="Symbol" Title="@L[RK.MexcContractTickers.Symbol]" />
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.Side]"><Template Context="position">@L[position.Side == DemoPositionSide.Long ? RK.MexcDemoTrading.Long : RK.MexcDemoTrading.Short]</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.EntryPrice]"><Template Context="position">@position.EntryPrice.ToString("0.########")</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.MarkPrice]"><Template Context="position">@GetMarkPrice(position).ToString("0.########")</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.EstimatedLiquidationPrice]"><Template Context="position">@(GetEstimatedLiquidationPrice(position)?.ToString("0.########") ?? "-")</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.Quantity]"><Template Context="position">@position.Quantity.ToString("0.########")</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.Calc.Field.Margin]"><Template Context="position">@GetPositionMargin(position).ToString("N2") USDT</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.Calc.Field.Notional]"><Template Context="position">@GetPositionNotional(position).ToString("N2") USDT</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.Leverage]"><Template Context="position">@position.Leverage x</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.OpenedAt]"><Template Context="position">@FormatOpenedAt(position)</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.HoldingDuration]"><Template Context="position">@GetHoldingDuration(position)</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.FundingPnl]"><Template Context="position"><span style="@PnlStyle(GetPositionFundingPnl(position))">@GetPositionFundingPnl(position).ToString("+0.00;-0.00;0.00")</span></Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.FundingSettlements]"><Template Context="position">@GetFundingSettlementCount(position)</Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.LiquidationStatus]"><Template Context="position"><span style="@GetLiquidationStatusStyle(position)">@GetLiquidationStatusText(position)</span></Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title="@L[RK.MexcDemoTrading.UnrealizedPnl]"><Template Context="position"><span style="@PnlStyle(GetPositionPnl(position))">@GetPositionPnl(position).ToString("+0.00;-0.00;0.00")</span></Template></RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DemoFuturesPosition" Title=""><Template Context="position"><ThaiXButton Text="@L[RK.MexcDemoTrading.ClosePosition]" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => ClosePositionAsync(position.Id))" /></Template></RadzenDataGridColumn>
+                            </Columns>
+                        </RadzenDataGrid>
+                    </div>
+                }
+            }
+        </RadzenStack>
+        <RadzenText TextStyle="TextStyle.Caption" Class="text-muted">@L[RK.MexcDemoTrading.FundingEstimateDisclaimer]</RadzenText>
+    </RadzenCard>
+
     <RadzenStack Gap="1rem" Class="mb-3">
-        <MexcSocketPriceMoveAlertBar @ref="_priceMoveAlertBar"
-                                     StorageKey="@MexcSocketPriceMoveAlertStore.ContractStorageKey"
-                                     MarketLabel="@L[RK.MexcContractTickers.SocketTitle]" />
+        <RadzenCard Class="mb-0">
+            <RadzenStack Gap="0.75rem">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Wrap="FlexWrap.Wrap">
+                    <RadzenText TextStyle="TextStyle.H6" Class="mb-0">@L[RK.MexcDemoTrading.Title]</RadzenText>
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" Wrap="FlexWrap.Wrap">
+                        <ThaiXButton Icon="restart_alt" Text="@L[RK.MexcDemoTrading.Reset]" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined" Size="ButtonSize.Small" Disabled="@(!_portfolioLoaded)" Click="@ResetDemoPortfolioAsync" />
+                        <ThaiXButton Icon="settings" Text="@L[RK.MexcDemoTrading.Settings]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@OpenSettingsAsync" />
+                    </RadzenStack>
+                </RadzenStack>
+                <RadzenRow Gap="0.75rem">
+                    <RadzenColumn Size="6" SizeMD="3"><RadzenLabel Text="@L[RK.MexcDemoTrading.InitialCapital]" /><RadzenNumeric TValue="decimal" Value="@_portfolio.InitialCapital" Disabled="true" Format="N2" Class="w-100" /></RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3"><RadzenLabel Text="@L[RK.MexcDemoTrading.FeePercent]" /><RadzenNumeric TValue="decimal" Value="@_portfolio.FeePercent" Disabled="true" Format="0.####'%'" Class="w-100" /></RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3"><RadzenLabel Text="@L[RK.MexcDemoTrading.CapitalPerTradePercent]" /><RadzenNumeric TValue="decimal" Value="@_portfolio.CapitalPerTradePercent" Disabled="true" Format="0.##'%'" Class="w-100" /></RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3"><RadzenLabel Text="@L[RK.MexcDemoTrading.Leverage]" /><RadzenNumeric TValue="int" Value="@_portfolio.Leverage" Disabled="true" Format="0'x'" Class="w-100" /></RadzenColumn>
+                </RadzenRow>
+                <RadzenRow Gap="0.75rem">
+                    <RadzenColumn Size="6" SizeMD="3">
+                        <RadzenCard Class="p-2">
+                            <RadzenText TextStyle="TextStyle.Caption">@L[RK.MexcDemoTrading.CurrentCapital]</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H6" Class="mb-0">@string.Format("{0:N2} USDT", CurrentEquity)</RadzenText>
+                        </RadzenCard>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3">
+                        <RadzenCard Class="p-2">
+                            <RadzenText TextStyle="TextStyle.Caption">@L[RK.MexcDemoTrading.AvailableCapital]</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H6" Class="mb-0">@string.Format("{0:N2} USDT", AvailableCapital)</RadzenText>
+                        </RadzenCard>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3">
+                        <RadzenCard Class="p-2">
+                            <RadzenText TextStyle="TextStyle.Caption">@L[RK.MexcDemoTrading.UnrealizedPnl]</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H6" Class="mb-0" Style="@PnlStyle(UnrealizedPnl)">@string.Format("{0:+0.00;-0.00;0.00} USDT", UnrealizedPnl)</RadzenText>
+                        </RadzenCard>
+                    </RadzenColumn>
+                    <RadzenColumn Size="6" SizeMD="3">
+                        <RadzenCard Class="p-2">
+                            <RadzenText TextStyle="TextStyle.Caption">@L[RK.MexcDemoTrading.RealizedPnl]</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H6" Class="mb-0" Style="@PnlStyle(_portfolio.RealizedPnl)">@string.Format("{0:+0.00;-0.00;0.00} USDT", _portfolio.RealizedPnl)</RadzenText>
+                        </RadzenCard>
+                    </RadzenColumn>
+                </RadzenRow>
+                <RadzenText TextStyle="TextStyle.Caption" Class="text-muted mb-0">@L[RK.MexcDemoTrading.DemoDisclaimer]</RadzenText>
+            </RadzenStack>
+        </RadzenCard>
 
         @if (_isLoading)
         {
             <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" Class="w-100" />
         }
-        else if (!_allTickers.Any())
+        else if (!FilteredTickers.Any())
         {
-            <RadzenAlert AlertStyle="AlertStyle.Info" ShowIcon="true" Variant="Variant.Flat" Shade="Shade.Lighter">
+            <ThaiXAlert AlertStyle="AlertStyle.Info" ShowIcon="true" Variant="Variant.Flat" Shade="Shade.Lighter">
                 @L[RK.MexcContractTickers.NoDataFound]
-            </RadzenAlert>
+            </ThaiXAlert>
         }
     </RadzenStack>
 
-    @if (!Viewport.IsMobile && !_isLoading && _allTickers.Any())
+    @if (!_isLoading && FilteredTickers.Any())
+    {
+        <div class="mb-3">
+            <label class="rz-label mb-1">@L[RK.MexcContractTickers.SearchPlaceholder]</label>
+            <AsyncSearchSelect TItem="MexcContractTickerDto"
+                               Value="@_selectedSymbol"
+                               ValueChanged="OnSelectedSymbolChanged"
+                               LoadDataAsync="LoadSymbolsAsync"
+                               GetText="@(x => x.Symbol)"
+                               GetValue="@(x => x.Symbol)"
+                               Placeholder="@L[RK.MexcContractTickers.SearchPlaceholder]"
+                               SearchPlaceholder="@L[RK.Common.Search]"
+                               LoadingText="@L[RK.Common.Loading]"
+                               EmptyText="@L[RK.Common.NoDataFound]"
+                               MoreHint="@L[RK.MasterData.SelectScrollMore]"
+                               AllowClear="true"
+                               Class="w-100" />
+        </div>
+    }
+
+    @if (!Viewport.IsMobile && !_isLoading && FilteredTickers.Any())
     {
         <div class="w-100 overflow-auto">
             <RadzenDataGrid @ref="_dataGrid"
                             TItem="MexcContractTickerDto"
-                            Data="@_allTickers"
-                            Count="@_allTickers.Count"
+                            Data="@DisplayTickers"
+                            Count="@DisplayTickers.Count"
                             AllowFiltering="true"
                             FilterMode="FilterMode.Advanced"
                             AllowSorting="true"
@@ -56,9 +281,30 @@
                             PagingSummaryFormat="@L[RK.Grid.PagingSummaryFormat]"
                             Class="responsive-grid">
                 <Columns>
+                    <RadzenDataGridColumn TItem="MexcContractTickerDto" Title="" Sortable="false" Filterable="false" Width="10rem">
+                        <Template Context="ticker">
+                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.25rem">
+                                <ThaiXButton Icon="push_pin"
+                                              ButtonStyle="@(IsPinned(ticker.Symbol) ? ButtonStyle.Primary : ButtonStyle.Light)"
+                                              Variant="Variant.Text"
+                                              Size="ButtonSize.Small"
+                                              title="@L[IsPinned(ticker.Symbol) ? RK.MexcContractTickers.Unpin : RK.MexcContractTickers.Pin]"
+                                              Click="@(() => TogglePinnedAsync(ticker.Symbol))" />
+                                <ThaiXButton Text="@L[RK.MexcDemoTrading.Buy]"
+                                              ButtonStyle="ButtonStyle.Success"
+                                              Size="ButtonSize.Small"
+                                              Click="@(() => OpenPositionAsync(ticker, DemoPositionSide.Long))" />
+                                <ThaiXButton Text="@L[RK.MexcDemoTrading.Sell]"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Size="ButtonSize.Small"
+                                              Click="@(() => OpenPositionAsync(ticker, DemoPositionSide.Short))" />
+                            </RadzenStack>
+                        </Template>
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="Symbol" Title="@L[RK.MexcContractTickers.Symbol]" />
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="LastPrice" Title="@L[RK.MexcContractTickers.LastPrice]" />
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="RiseFallRate" Title="@L[RK.MexcContractTickers.RiseFallRate]" />
+                    <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Title="@L[RK.MexcContractTickers.FundingRate]" Sortable="false" Filterable="false"><Template Context="ticker">@GetFundingRateText(ticker.Symbol)</Template></RadzenDataGridColumn>
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="Bid1" Title="@L[RK.MexcContractTickers.Bid1]" />
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="Ask1" Title="@L[RK.MexcContractTickers.Ask1]" />
                     <RadzenDataGridColumn MinWidth="12.5rem" TItem="MexcContractTickerDto" Property="Volume24" Title="@L[RK.MexcContractTickers.Volume24]" />
@@ -77,26 +323,10 @@
         </div>
     }
 
-    @if (Viewport.IsMobile && !_isLoading && _allTickers.Any())
+
+    @if (Viewport.IsMobile && !_isLoading && FilteredTickers.Any())
     {
         <RadzenStack Gap="1rem">
-            <div>
-                <label class="rz-label mb-1">@L[RK.MexcContractTickers.SearchPlaceholder]</label>
-                <AsyncSearchSelect TItem="MexcContractTickerDto"
-                                   Value="@_selectedSymbol"
-                                   ValueChanged="OnSelectedSymbolChanged"
-                                   LoadDataAsync="LoadSymbolsAsync"
-                                   GetText="@(x => x.Symbol)"
-                                   GetValue="@(x => x.Symbol)"
-                                   Placeholder="@L[RK.MexcContractTickers.SearchPlaceholder]"
-                                   SearchPlaceholder="@L[RK.Common.Search]"
-                                   LoadingText="@L[RK.Common.Loading]"
-                                   EmptyText="@L[RK.Common.NoDataFound]"
-                                   MoreHint="@L[RK.MasterData.SelectScrollMore]"
-                                   AllowClear="true"
-                                   Class="w-100" />
-            </div>
-
             <ClientSortBar TItem="MexcContractTickerDto"
                            Options="@SortOptions"
                            SortKey="@_sortKey"
@@ -111,9 +341,28 @@
             <Virtualize Items="@_mobileViewTickers" Context="ticker" OverscanCount="5">
                 <RadzenCard Class="p-3 mb-3">
                     <RadzenStack Gap="0.4rem">
-                        <RadzenText TextStyle="TextStyle.Subtitle1"><strong>@ticker.Symbol</strong></RadzenText>
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Wrap="FlexWrap.Wrap" Gap="0.5rem">
+                            <RadzenText TextStyle="TextStyle.Subtitle1"><strong>@ticker.Symbol</strong></RadzenText>
+                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.25rem">
+                                <ThaiXButton Icon="push_pin"
+                                              ButtonStyle="@(IsPinned(ticker.Symbol) ? ButtonStyle.Primary : ButtonStyle.Light)"
+                                              Variant="Variant.Text"
+                                              Size="ButtonSize.Small"
+                                              title="@L[IsPinned(ticker.Symbol) ? RK.MexcContractTickers.Unpin : RK.MexcContractTickers.Pin]"
+                                              Click="@(() => TogglePinnedAsync(ticker.Symbol))" />
+                                <ThaiXButton Text="@L[RK.MexcDemoTrading.Buy]"
+                                              ButtonStyle="ButtonStyle.Success"
+                                              Size="ButtonSize.Small"
+                                              Click="@(() => OpenPositionAsync(ticker, DemoPositionSide.Long))" />
+                                <ThaiXButton Text="@L[RK.MexcDemoTrading.Sell]"
+                                              ButtonStyle="ButtonStyle.Danger"
+                                              Size="ButtonSize.Small"
+                                              Click="@(() => OpenPositionAsync(ticker, DemoPositionSide.Short))" />
+                            </RadzenStack>
+                        </RadzenStack>
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.LastPrice]: @(ticker.LastPrice?.ToString() ?? "-")</RadzenText>
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.RiseFallRate]: @(ticker.RiseFallRate?.ToString() ?? "-")</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.FundingRate]: @GetFundingRateText(ticker.Symbol)</RadzenText>
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.Bid1]: @(ticker.Bid1?.ToString() ?? "-")</RadzenText>
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.Ask1]: @(ticker.Ask1?.ToString() ?? "-")</RadzenText>
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.MexcContractTickers.Volume24]: @(ticker.Volume24?.ToString() ?? "-")</RadzenText>
@@ -131,15 +380,431 @@
 </RadzenCard>
 
 @code {
+    private const string PinnedStorageKey = "ThaiX:mexc:contract-ticker:pinned";
+    private const string PinnedJsonBinName = "MEXC Contract Pinned Tickers";
+    private const string PinnedJsonBinCodeSuffix = "MEXC_CONTRACT_PINNED";
+    private string _activePinnedStorageKey = PinnedStorageKey;
+    private Guid? _authenticatedUserId;
+    private Guid? _pinnedJsonBinId;
+    private bool _canSyncPinnedSymbols;
+    private bool _cloudSyncRunning;
+    private bool _cloudSyncRequested;
     private readonly Dictionary<string, MexcContractTickerDto> _tickerMap = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, FundingRateDto> _fundingRateMap = new(StringComparer.OrdinalIgnoreCase);
+    private List<string> _pinnedSymbols = [];
     private List<MexcContractTickerDto> _allTickers = [];
+    private readonly List<MexcContractTickerDto> _displayTickers = [];
     private List<MexcContractTickerDto> _mobileViewTickers = [];
     private RadzenDataGrid<MexcContractTickerDto>? _dataGrid;
-    private MexcSocketPriceMoveAlertBar? _priceMoveAlertBar;
     private bool _isLoading = true;
+    private const string DemoPortfolioStorageKey = "ThaiX:mexc:contract-futures-demo:v1";
+    private const string DemoPortfolioJsonBinName = "MEXC Contract Futures Demo Portfolio";
+    private const string DemoPortfolioJsonBinCodeSuffix = "MEXC_CONTRACT_FUTURES_DEMO";
+    private DemoFuturesPortfolio _portfolio = new();
+    private bool _portfolioLoaded;
+    private Guid? _demoPortfolioJsonBinId;
+    private bool _canSyncDemoPortfolio;
+    private bool _demoCloudSyncRunning;
+    private bool _demoCloudSyncRequested;
+    private bool _positionAnalyticsLoading;
+    private readonly Dictionary<Guid, DemoPositionAnalytics> _positionAnalytics = [];
+    private decimal UnrealizedPnl => _portfolio.Positions.Sum(GetPositionPnl);
+    private decimal CurrentEquity => _portfolio.InitialCapital + _portfolio.RealizedPnl + UnrealizedPnl;
+    private decimal UsedMargin => _portfolio.Positions.Sum(GetPositionMargin);
+    private decimal AvailableCapital => Math.Max(0m, CurrentEquity - UsedMargin);
+    private IReadOnlyList<DemoFuturesPosition> OpenPositionsWithPrices => _portfolio.Positions.ToList();
+    private static string PnlStyle(decimal value) => value > 0m ? "color: var(--rz-success);" : value < 0m ? "color: var(--rz-danger);" : string.Empty;
     private string? _selectedSymbol;
     private string? _sortKey;
     private bool _sortAscending = true;
+    private bool _requireBybit;
+    private bool _requireBinance;
+    private bool _futureOnly = true;
+    private HashSet<string>? _bybitSymbols;
+    private HashSet<string>? _binanceSymbols;
+
+    private IReadOnlyList<MexcContractTickerDto> DisplayTickers => _displayTickers;
+
+    private IEnumerable<MexcContractTickerDto> FilteredTickers => _allTickers.Where(ticker =>
+        (!_futureOnly || IsFutureOnlySymbol(ticker.Symbol))
+        && (!_requireBybit || _bybitSymbols is not { Count: > 0 }
+            || _bybitSymbols.Contains(NormalizeExchangeSymbol(ticker.Symbol)))
+        && (!_requireBinance || _binanceSymbols is not { Count: > 0 }
+            || _binanceSymbols.Contains(NormalizeExchangeSymbol(ticker.Symbol))));
+
+    private static string NormalizeExchangeSymbol(string? symbol) =>
+        (symbol ?? string.Empty).Trim().Replace("_", string.Empty).ToUpperInvariant();
+
+    private static bool IsFutureOnlySymbol(string? symbol)
+    {
+        var normalized = NormalizeExchangeSymbol(symbol);
+        return normalized.EndsWith("USDT", StringComparison.Ordinal)
+            && !normalized.Contains("STOCKUSDT", StringComparison.Ordinal);
+    }
+
+    private async Task OnRequireBybitChangedAsync(bool value)
+    {
+        _requireBybit = value;
+        if (value && _bybitSymbols is null)
+        {
+            _bybitSymbols = await LoadBybitSymbolsAsync();
+        }
+
+        await RefreshFilteredTickersAsync();
+    }
+
+    private async Task OnRequireBinanceChangedAsync(bool value)
+    {
+        _requireBinance = value;
+        if (value && _binanceSymbols is null)
+        {
+            _binanceSymbols = await LoadBinanceSymbolsAsync();
+        }
+
+        await RefreshFilteredTickersAsync();
+    }
+
+    private Task OnFutureOnlyChanged(bool value)
+    {
+        _futureOnly = value;
+        RefreshDisplayTickers();
+        ApplyMobileView();
+        return ReloadTickerGridAsync();
+    }
+
+    private async Task<HashSet<string>?> LoadBybitSymbolsAsync()
+    {
+        try
+        {
+            var response = await ExternalDataService.GetBybitLinearTickersAsync();
+            if (!response.Success || response.Data is null || !response.Data.Success || response.Data.Data is null)
+            {
+                Logger.LogWarning(
+                    "Could not load Bybit linear symbols for MEXC ticker filtering: {Message}",
+                    response.Error?.Message ?? response.Metadata.Message ?? response.Data?.Message);
+                return null;
+            }
+
+            return response.Data.Data
+                .Select(ticker => NormalizeExchangeSymbol(ticker.Symbol))
+                .Where(symbol => symbol.Length > 0)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not load Bybit linear symbols for MEXC ticker filtering.");
+            return null;
+        }
+    }
+
+    private async Task<HashSet<string>?> LoadBinanceSymbolsAsync()
+    {
+        try
+        {
+            var response = await ExternalDataService.GetBinanceFuturesTicker24HrAsync();
+            if (!response.Success || response.Data is null || !response.Data.Success || response.Data.Data is null)
+            {
+                Logger.LogWarning(
+                    "Could not load Binance futures symbols for MEXC ticker filtering: {Message}",
+                    response.Error?.Message ?? response.Metadata.Message ?? response.Data?.Message);
+                return null;
+            }
+
+            return response.Data.Data
+                .Select(ticker => NormalizeExchangeSymbol(ticker.Symbol))
+                .Where(symbol => symbol.Length > 0)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not load Binance futures symbols for MEXC ticker filtering.");
+            return null;
+        }
+    }
+
+    private async Task RefreshFilteredTickersAsync()
+    {
+        RefreshDisplayTickers();
+        ApplyMobileView();
+        await ReloadTickerGridAsync();
+    }
+
+    private async Task ReloadTickerGridAsync()
+    {
+        if (_dataGrid is not null)
+        {
+            await _dataGrid.Reload();
+        }
+    }
+
+    private void RefreshDisplayTickers()
+    {
+        var tickers = FilteredTickers
+            .Where(ticker => string.IsNullOrWhiteSpace(_selectedSymbol)
+                || ticker.Symbol.Equals(_selectedSymbol, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(ticker => GetPinnedOrder(ticker.Symbol))
+            .ToList();
+
+        _displayTickers.Clear();
+        _displayTickers.AddRange(tickers);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdClaim = user.FindFirst("sub")?.Value;
+
+        if (user.Identity?.IsAuthenticated == true
+            && Guid.TryParse(userIdClaim, out var userId))
+        {
+            _authenticatedUserId = userId;
+            _activePinnedStorageKey = $"{PinnedStorageKey}:{userId:N}";
+        }
+        else
+        {
+            _activePinnedStorageKey = $"{PinnedStorageKey}:anonymous";
+        }
+
+        await LoadPinnedSymbolsFromLocalAsync();
+        await LoadDemoPortfolioAsync();
+
+        if (_authenticatedUserId.HasValue && !ConnectivityState.IsDemoMode)
+        {
+            await InitializePinnedSymbolsCloudSyncAsync();
+            await InitializeDemoPortfolioCloudSyncAsync();
+        }
+
+        await LoadOpenPositionAnalyticsAsync();
+        RefreshDisplayTickers();
+        ApplyMobileView();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private bool IsPinned(string symbol) =>
+        _pinnedSymbols.Contains(symbol, StringComparer.OrdinalIgnoreCase);
+
+    private int GetPinnedOrder(string symbol)
+    {
+        var index = _pinnedSymbols.FindIndex(pinned => pinned.Equals(symbol, StringComparison.OrdinalIgnoreCase));
+        return index >= 0 ? index : int.MaxValue;
+    }
+
+    private async Task TogglePinnedAsync(string symbol)
+    {
+        var index = _pinnedSymbols.FindIndex(pinned => pinned.Equals(symbol, StringComparison.OrdinalIgnoreCase));
+        if (index >= 0)
+        {
+            _pinnedSymbols.RemoveAt(index);
+        }
+        else
+        {
+            _pinnedSymbols.Add(symbol);
+        }
+
+        await SavePinnedSymbolsToLocalAsync();
+        await SyncPinnedSymbolsToCloudAsync();
+
+        RefreshDisplayTickers();
+        ApplyMobileView();
+        if (_dataGrid is not null)
+        {
+            await _dataGrid.Reload();
+        }
+    }
+
+    private async Task LoadPinnedSymbolsFromLocalAsync()
+    {
+        try
+        {
+            var savedSymbols = await JS.InvokeAsync<string?>("localStorage.getItem", _activePinnedStorageKey);
+            _pinnedSymbols = DeserializePinnedSymbols(savedSymbols) ?? [];
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Could not read pinned tickers from local storage.");
+            _pinnedSymbols = [];
+        }
+    }
+
+    private async Task SavePinnedSymbolsToLocalAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", _activePinnedStorageKey,
+                JsonSerializer.Serialize(new PinnedTickerConfiguration(1, _pinnedSymbols)));
+        }
+        catch (JSException ex)
+        {
+            Logger.LogWarning(ex, "Could not save pinned tickers to local storage.");
+            NotificationService.NotifyError(L[RK.MexcContractTickers.LoadFailed]);
+        }
+    }
+
+    private async Task InitializePinnedSymbolsCloudSyncAsync()
+    {
+        if (!_authenticatedUserId.HasValue)
+        {
+            return;
+        }
+
+        var code = GetPinnedJsonBinCode(_authenticatedUserId.Value);
+
+        try
+        {
+            var bin = await JsonBinService.GetByCodeAsync(code);
+            if (bin is null)
+            {
+                var createModel = new CreateJsonBinModel
+                {
+                    Code = code,
+                    Name = PinnedJsonBinName,
+                    Category = JsonBinCategories.Config,
+                    ContentType = "application/json",
+                    ContentJson = JsonSerializer.Serialize(new PinnedTickerConfiguration(1, _pinnedSymbols)),
+                    Tags = "user-preference,mexc,contract,pinned"
+                };
+
+                try
+                {
+                    await JsonBinService.CreateAsync(createModel);
+                }
+                catch (Exception createException)
+                {
+                    bin = await JsonBinService.GetByCodeAsync(code);
+                    if (bin is null)
+                    {
+                        throw new InvalidOperationException("Could not create or load the pinned ticker JsonBin.", createException);
+                    }
+                }
+
+                bin ??= await JsonBinService.GetByCodeAsync(code);
+            }
+
+            if (bin is null)
+            {
+                return;
+            }
+
+            _pinnedJsonBinId = bin.Id;
+            var cloudSymbols = DeserializePinnedSymbols(bin.ContentJson);
+            if (cloudSymbols is not null)
+            {
+                _pinnedSymbols = cloudSymbols;
+                await SavePinnedSymbolsToLocalAsync();
+            }
+            else
+            {
+                Logger.LogWarning("Pinned ticker JsonBin {Code} has an unsupported payload; preserving local data.", code);
+            }
+
+            _canSyncPinnedSymbols = true;
+        }
+        catch (Exception ex)
+        {
+            _canSyncPinnedSymbols = false;
+            Logger.LogWarning(ex, "Could not initialize pinned ticker cloud sync.");
+        }
+    }
+
+    private async Task SyncPinnedSymbolsToCloudAsync()
+    {
+        if (!_authenticatedUserId.HasValue || ConnectivityState.IsDemoMode || !_canSyncPinnedSymbols || !_pinnedJsonBinId.HasValue)
+        {
+            return;
+        }
+
+        _cloudSyncRequested = true;
+        if (_cloudSyncRunning)
+        {
+            return;
+        }
+
+        _cloudSyncRunning = true;
+        try
+        {
+            while (_cloudSyncRequested)
+            {
+                _cloudSyncRequested = false;
+                var payload = JsonSerializer.Serialize(new PinnedTickerConfiguration(1, _pinnedSymbols.ToList()));
+                var update = new UpdateJsonBinModel
+                {
+                    Name = PinnedJsonBinName,
+                    Category = JsonBinCategories.Config,
+                    ContentType = "application/json",
+                    ContentJson = payload,
+                    Compress = false,
+                    Tags = "user-preference,mexc,contract,pinned"
+                };
+
+                try
+                {
+                    await JsonBinService.UpdateAsync(_pinnedJsonBinId.Value, update);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Could not sync pinned tickers to JsonBin; local data was retained.");
+                }
+            }
+        }
+        finally
+        {
+            _cloudSyncRunning = false;
+            if (_cloudSyncRequested)
+            {
+                _ = SyncPinnedSymbolsToCloudAsync();
+            }
+        }
+    }
+
+    private static string GetPinnedJsonBinCode(Guid userId) =>
+        $"USERPREF_{userId:N}_{PinnedJsonBinCodeSuffix}";
+
+    private static List<string>? DeserializePinnedSymbols(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                return JsonSerializer.Deserialize<List<string>>(json)?
+                    .Where(symbol => !string.IsNullOrWhiteSpace(symbol))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+
+            var configuration = JsonSerializer.Deserialize<PinnedTickerConfiguration>(
+                json,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+            if (configuration?.Version != 1 || configuration.PinnedSymbols is null)
+            {
+                return null;
+            }
+
+            return configuration.PinnedSymbols
+                .Where(symbol => !string.IsNullOrWhiteSpace(symbol))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private sealed record PinnedTickerConfiguration(int Version, List<string> PinnedSymbols);
 
     private IReadOnlyList<SortOption<MexcContractTickerDto>> SortOptions =>
     [
@@ -158,6 +823,7 @@
         base.OnInitialized();
         ContractSocketService.TickersUpdated += OnTickersUpdated;
         ContractSocketService.StreamError += OnStreamError;
+        _ = LoadFundingRatesAsync();
         _ = ContractSocketService.StartAsync();
     }
 
@@ -170,11 +836,11 @@
         }
 
         var hasChanges = false;
+        var hasNewTickers = false;
 
         foreach (var ticker in tickers)
         {
             if (string.IsNullOrWhiteSpace(ticker.Symbol)
-                || !ticker.Symbol.EndsWith("_USDT", StringComparison.OrdinalIgnoreCase)
                 || !HasValidPrice(ticker.LastPrice))
             {
                 continue;
@@ -186,10 +852,6 @@
                 {
                     UpdateTickerInPlace(existingTicker, ticker);
                     hasChanges = true;
-                    if (ticker.LastPrice is decimal price)
-                    {
-                        _priceMoveAlertBar?.Observe(ticker.Symbol, price);
-                    }
                 }
             }
             else
@@ -197,16 +859,18 @@
                 _tickerMap[ticker.Symbol] = ticker;
                 _allTickers.Add(ticker);
                 hasChanges = true;
-                if (ticker.LastPrice is decimal price)
-                {
-                    _priceMoveAlertBar?.Observe(ticker.Symbol, price);
-                }
+                hasNewTickers = true;
             }
         }
 
         if (!hasChanges && !_isLoading)
         {
             return;
+        }
+
+        if (hasNewTickers)
+        {
+            RefreshDisplayTickers();
         }
 
         _isLoading = false;
@@ -219,7 +883,11 @@
         }
         else
         {
-            await InvokeAsync(async () => await _dataGrid.Reload());
+            await InvokeAsync(async () =>
+            {
+                StateHasChanged();
+                await _dataGrid.Reload();
+            });
         }
     }
 
@@ -238,11 +906,647 @@
             || existing.Timestamp != incoming.Timestamp;
     }
 
+    private async Task LoadFundingRatesAsync()
+    {
+        try
+        {
+            var response = await ExternalDataService.GetMexcFundingRatesAsync();
+            if (!response.Success || response.Data?.Data is null)
+            {
+                return;
+            }
+
+            _fundingRateMap.Clear();
+            foreach (var item in response.Data.Data)
+            {
+                var symbol = NormalizeFundingSymbol(item.Symbol);
+                if (!string.IsNullOrWhiteSpace(symbol))
+                {
+                    _fundingRateMap[symbol] = item;
+                }
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not load MEXC contract funding rates.");
+        }
+    }
+
+    private string GetFundingRateText(string symbol) =>
+        _fundingRateMap.TryGetValue(NormalizeFundingSymbol(symbol), out var fundingRate)
+            ? fundingRate.FundingRate.ToString("P4")
+            : "-";
+
+    private static string NormalizeFundingSymbol(string? symbol)
+    {
+        var normalized = symbol?.Trim().ToUpperInvariant() ?? string.Empty;
+        if (normalized.EndsWith("_USDT", StringComparison.Ordinal))
+        {
+            return normalized;
+        }
+
+        return normalized.EndsWith("USDT", StringComparison.Ordinal) && normalized.Length > 4
+            ? $"{normalized[..^4]}_USDT"
+            : normalized;
+    }
+
     private static bool HasValidPrice(decimal? price) => price.HasValue && price.Value > 0m;
+
+    private async Task LoadDemoPortfolioAsync()
+    {
+        try
+        {
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", DemoPortfolioStorageKey);
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                var saved = DeserializeDemoPortfolio(json);
+                if (saved is not null)
+                    _portfolio = saved;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not load futures demo portfolio from local storage.");
+        }
+
+        _portfolioLoaded = true;
+    }
+
+    private async Task PersistDemoPortfolioAsync()
+    {
+        if (!_portfolioLoaded)
+        {
+            return;
+        }
+
+        try
+        {
+            var payload = JsonSerializer.Serialize(_portfolio, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            await JS.InvokeVoidAsync("localStorage.setItem", DemoPortfolioStorageKey, payload);
+            _ = SyncDemoPortfolioToCloudAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not save futures demo portfolio to local storage.");
+            NotificationService.NotifyError(L[RK.MexcContractTickers.LoadFailed]);
+        }
+    }
+
+    private async Task InitializeDemoPortfolioCloudSyncAsync()
+    {
+        if (!_authenticatedUserId.HasValue)
+        {
+            return;
+        }
+
+        var code = GetDemoPortfolioJsonBinCode(_authenticatedUserId.Value);
+
+        try
+        {
+            var bin = await JsonBinService.GetByCodeAsync(code);
+            if (bin is null)
+            {
+                var createModel = new CreateJsonBinModel
+                {
+                    Code = code,
+                    Name = DemoPortfolioJsonBinName,
+                    Category = JsonBinCategories.Config,
+                    ContentType = "application/json",
+                    ContentJson = JsonSerializer.Serialize(_portfolio, new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+                    Tags = "user-preference,mexc,contract,futures,demo"
+                };
+
+                try
+                {
+                    await JsonBinService.CreateAsync(createModel);
+                }
+                catch (Exception createException)
+                {
+                    bin = await JsonBinService.GetByCodeAsync(code);
+                    if (bin is null)
+                    {
+                        throw new InvalidOperationException("Could not create or load the futures demo portfolio JsonBin.", createException);
+                    }
+                }
+
+                bin ??= await JsonBinService.GetByCodeAsync(code);
+            }
+
+            if (bin is null)
+            {
+                return;
+            }
+
+            _demoPortfolioJsonBinId = bin.Id;
+            var cloudPortfolio = DeserializeDemoPortfolio(bin.ContentJson);
+            if (cloudPortfolio is not null)
+            {
+                _portfolio = cloudPortfolio;
+                await SaveDemoPortfolioToLocalAsync();
+            }
+            else
+            {
+                Logger.LogWarning("Futures demo portfolio JsonBin {Code} has an unsupported payload; preserving local data.", code);
+            }
+
+            _canSyncDemoPortfolio = true;
+            if (cloudPortfolio is not null)
+            {
+                await SyncDemoPortfolioToCloudAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _canSyncDemoPortfolio = false;
+            Logger.LogWarning(ex, "Could not initialize futures demo portfolio cloud sync.");
+        }
+    }
+
+    private async Task SyncDemoPortfolioToCloudAsync()
+    {
+        if (!_authenticatedUserId.HasValue
+            || ConnectivityState.IsDemoMode
+            || !_canSyncDemoPortfolio
+            || !_demoPortfolioJsonBinId.HasValue)
+        {
+            return;
+        }
+
+        _demoCloudSyncRequested = true;
+        if (_demoCloudSyncRunning)
+        {
+            return;
+        }
+
+        _demoCloudSyncRunning = true;
+        try
+        {
+            while (_demoCloudSyncRequested)
+            {
+                _demoCloudSyncRequested = false;
+                var payload = JsonSerializer.Serialize(_portfolio, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                var update = new UpdateJsonBinModel
+                {
+                    Name = DemoPortfolioJsonBinName,
+                    Category = JsonBinCategories.Config,
+                    ContentType = "application/json",
+                    ContentJson = payload,
+                    Compress = false,
+                    Tags = "user-preference,mexc,contract,futures,demo"
+                };
+
+                try
+                {
+                    await JsonBinService.UpdateAsync(_demoPortfolioJsonBinId.Value, update);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Could not sync futures demo portfolio to JsonBin; local data was retained.");
+                }
+            }
+        }
+        finally
+        {
+            _demoCloudSyncRunning = false;
+            if (_demoCloudSyncRequested)
+            {
+                _ = SyncDemoPortfolioToCloudAsync();
+            }
+        }
+    }
+
+    private async Task SaveDemoPortfolioToLocalAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "localStorage.setItem",
+                DemoPortfolioStorageKey,
+                JsonSerializer.Serialize(_portfolio, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not save futures demo portfolio loaded from JsonBin to local storage.");
+        }
+    }
+
+    private static string GetDemoPortfolioJsonBinCode(Guid userId) =>
+        $"USERPREF_{userId:N}_{DemoPortfolioJsonBinCodeSuffix}";
+
+    private static DemoFuturesPortfolio? DeserializeDemoPortfolio(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            var portfolio = JsonSerializer.Deserialize<DemoFuturesPortfolio>(
+                json,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+            if (portfolio is null
+                || portfolio.InitialCapital <= 0m
+                || portfolio.FeePercent < 0m
+                || portfolio.FeePercent > 5m
+                || portfolio.CapitalPerTradePercent < 1m
+                || portfolio.CapitalPerTradePercent > 100m
+                || portfolio.Leverage <= 0
+                || portfolio.Positions is null)
+            {
+                return null;
+            }
+
+            if (portfolio.CapitalPerTradePercent == 10m)
+            {
+                portfolio.CapitalPerTradePercent = 100m;
+            }
+
+            return portfolio;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task LoadOpenPositionAnalyticsAsync()
+    {
+        _positionAnalytics.Clear();
+        if (_portfolio.Positions.Count == 0)
+        {
+            _positionAnalyticsLoading = false;
+            return;
+        }
+
+        _positionAnalyticsLoading = true;
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var nowMilliseconds = now.ToUnixTimeMilliseconds();
+            var nowSeconds = now.ToUnixTimeSeconds();
+
+            foreach (var group in _portfolio.Positions
+                         .Where(position => !string.IsNullOrWhiteSpace(position.Symbol))
+                         .GroupBy(position => position.Symbol, StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    var earliestOpen = group.Min(position => position.OpenedAtUtc);
+                    var startMilliseconds = earliestOpen.ToUnixTimeMilliseconds();
+                    var startSeconds = earliestOpen.ToUnixTimeSeconds();
+                    var interval = SelectKlineInterval(now - earliestOpen);
+
+                    var fundingTask = ExternalDataService.GetMexcContractFundingRateHistoryAsync(
+                        group.Key, startMilliseconds, nowMilliseconds);
+                    var klineTask = ExternalDataService.GetMexcContractKlineRangeAsync(
+                        group.Key, interval, startSeconds, nowSeconds);
+                    await Task.WhenAll(fundingTask, klineTask);
+
+                    var fundingResponse = await fundingTask;
+                    var klineResponse = await klineTask;
+                    var fundingLoaded = fundingResponse.Success && fundingResponse.Data?.Success == true;
+                    List<MexcContractFundingRateHistoryItemDto> fundingItems = fundingLoaded
+                        ? fundingResponse.Data!.Data.OrderBy(item => item.SettleTime).ToList()
+                        : [];
+                    var klineData = klineResponse.Success && klineResponse.Data?.Success == true
+                        ? klineResponse.Data.Data
+                        : null;
+                    var klineCount = klineData is null
+                        ? 0
+                        : new[] { klineData.Time.Count, klineData.High.Count, klineData.Low.Count, klineData.Close.Count }.Min();
+
+                    foreach (var position in group)
+                    {
+                        var openedAtMilliseconds = position.OpenedAtUtc.ToUnixTimeMilliseconds();
+                        var openedAtSeconds = position.OpenedAtUtc.ToUnixTimeSeconds();
+                        var settlements = fundingItems
+                            .Where(item => item.SettleTime >= openedAtMilliseconds && item.SettleTime <= nowMilliseconds)
+                            .ToList();
+                        decimal fundingPnl = 0m;
+
+                        if (fundingLoaded)
+                        {
+                            foreach (var settlement in settlements)
+                            {
+                                var settlementSeconds = settlement.SettleTime / 1000;
+                                var settlementPrice = position.EntryPrice;
+                                for (var i = 0; i < klineCount; i++)
+                                {
+                                    if (klineData!.Time[i] > settlementSeconds)
+                                    {
+                                        break;
+                                    }
+
+                                    if (klineData.Time[i] >= openedAtSeconds && klineData.Close[i] > 0m)
+                                    {
+                                        settlementPrice = klineData.Close[i];
+                                    }
+                                }
+
+                                var direction = position.Side == DemoPositionSide.Long ? -1m : 1m;
+                                fundingPnl += direction * settlement.FundingRate * settlementPrice * position.Quantity;
+                            }
+                        }
+
+                        decimal? lowestPrice = null;
+                        decimal? highestPrice = null;
+                        for (var i = 0; i < klineCount; i++)
+                        {
+                            if (klineData!.Time[i] < openedAtSeconds)
+                            {
+                                continue;
+                            }
+
+                            lowestPrice = !lowestPrice.HasValue || klineData.Low[i] < lowestPrice.Value
+                                ? klineData.Low[i]
+                                : lowestPrice;
+                            highestPrice = !highestPrice.HasValue || klineData.High[i] > highestPrice.Value
+                                ? klineData.High[i]
+                                : highestPrice;
+                        }
+
+                        _positionAnalytics[position.Id] = new DemoPositionAnalytics(
+                            fundingLoaded,
+                            klineCount > 0,
+                            settlements.Count,
+                            fundingPnl,
+                            lowestPrice,
+                            highestPrice);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Could not load MEXC demo analytics for symbol {Symbol}.", group.Key);
+                    foreach (var position in group)
+                    {
+                        _positionAnalytics[position.Id] = new DemoPositionAnalytics(false, false, 0, 0m, null, null);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            _positionAnalyticsLoading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private static string SelectKlineInterval(TimeSpan holdingDuration)
+    {
+        var minutes = Math.Max(1d, holdingDuration.TotalMinutes);
+        return minutes <= 2000d ? "Min1"
+            : minutes <= 10000d ? "Min5"
+            : minutes <= 30000d ? "Min15"
+            : minutes <= 60000d ? "Min30"
+            : minutes <= 120000d ? "Min60"
+            : minutes <= 480000d ? "Hour4"
+            : "Day1";
+    }
+
+    private decimal GetPositionFundingPnl(DemoFuturesPosition position) =>
+        _positionAnalytics.TryGetValue(position.Id, out var analytics) && analytics.FundingLoaded
+            ? analytics.EstimatedFundingPnl
+            : 0m;
+
+    private int GetFundingSettlementCount(DemoFuturesPosition position) =>
+        _positionAnalytics.TryGetValue(position.Id, out var analytics) && analytics.FundingLoaded
+            ? analytics.FundingSettlementCount
+            : 0;
+
+    private string FormatOpenedAt(DemoFuturesPosition position) =>
+        position.OpenedAtUtc.ToLocalTime().ToString("g");
+
+    private static string GetHoldingDuration(DemoFuturesPosition position)
+    {
+        var duration = DateTimeOffset.UtcNow - position.OpenedAtUtc;
+        if (duration.TotalDays >= 1d)
+        {
+            return $"{(int)duration.TotalDays}d {duration.Hours}h";
+        }
+
+        return duration.TotalHours >= 1d
+            ? $"{(int)duration.TotalHours}h {duration.Minutes}m"
+            : $"{Math.Max(0, duration.Minutes)}m";
+    }
+
+    private string GetPositionAnalysisStatus(DemoFuturesPosition position)
+    {
+        if (_positionAnalyticsLoading)
+        {
+            return L[RK.MexcDemoTrading.PositionAnalysisLoading];
+        }
+
+        if (!_positionAnalytics.TryGetValue(position.Id, out var analytics)
+            || !analytics.FundingLoaded
+            || !analytics.PriceHistoryLoaded
+            || !analytics.LowestPrice.HasValue
+            || !analytics.HighestPrice.HasValue)
+        {
+            return L[RK.MexcDemoTrading.AnalysisUnavailable];
+        }
+
+        return string.Empty;
+    }
+
+    private string GetLiquidationStatusText(DemoFuturesPosition position)
+    {
+        if (_positionAnalyticsLoading)
+        {
+            return L[RK.MexcDemoTrading.PositionAnalysisLoading];
+        }
+
+        if (!_positionAnalytics.TryGetValue(position.Id, out var analytics)
+            || !analytics.PriceHistoryLoaded
+            || !analytics.LowestPrice.HasValue
+            || !analytics.HighestPrice.HasValue)
+        {
+            return L[RK.MexcDemoTrading.AnalysisUnavailable];
+        }
+
+        var liquidationPrice = GetEstimatedLiquidationPrice(position);
+        if (!liquidationPrice.HasValue)
+        {
+            return L[RK.MexcDemoTrading.AnalysisUnavailable];
+        }
+
+        var touched = position.Side == DemoPositionSide.Long
+            ? analytics.LowestPrice.Value <= liquidationPrice.Value
+            : analytics.HighestPrice.Value >= liquidationPrice.Value;
+        return L[touched ? RK.MexcDemoTrading.LiquidationTouched : RK.MexcDemoTrading.LiquidationNotTouched];
+    }
+
+    private string GetLiquidationStatusStyle(DemoFuturesPosition position)
+    {
+        var status = GetLiquidationStatusText(position);
+        if (status == L[RK.MexcDemoTrading.LiquidationTouched].Value)
+        {
+            return "color: var(--rz-warning);";
+        }
+
+        if (status == L[RK.MexcDemoTrading.LiquidationNotTouched].Value)
+        {
+            return "color: var(--rz-success);";
+        }
+
+        return "color: var(--rz-text-secondary-color);";
+    }
+
+    private sealed record DemoPositionAnalytics(
+        bool FundingLoaded,
+        bool PriceHistoryLoaded,
+        int FundingSettlementCount,
+        decimal EstimatedFundingPnl,
+        decimal? LowestPrice,
+        decimal? HighestPrice);
+
+    private async Task ResetDemoPortfolioAsync()
+    {
+        var confirmed = await DialogService.Confirm(
+            L[RK.MexcDemoTrading.ResetConfirm],
+            L[RK.MexcDemoTrading.Title]);
+
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        _portfolio = new DemoFuturesPortfolio();
+        _positionAnalytics.Clear();
+        await PersistDemoPortfolioAsync();
+        await SyncDemoPortfolioToCloudAsync();
+        NotificationService.NotifySuccess(L[RK.MexcDemoTrading.ResetSuccess]);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OpenSettingsAsync()
+    {
+        var result = await DialogService.OpenAsync<MexcDemoSettingsDialog>(
+            L[RK.MexcDemoTrading.Settings],
+            new Dictionary<string, object>
+            {
+                [nameof(MexcDemoSettingsDialog.InitialCapital)] = _portfolio.InitialCapital,
+                [nameof(MexcDemoSettingsDialog.FeePercent)] = _portfolio.FeePercent,
+                [nameof(MexcDemoSettingsDialog.CapitalPerTradePercent)] = _portfolio.CapitalPerTradePercent,
+                [nameof(MexcDemoSettingsDialog.Leverage)] = _portfolio.Leverage
+            },
+            new DialogOptions
+            {
+                Width = "min(640px, calc(100vw - 2rem))",
+                CloseDialogOnOverlayClick = false
+            });
+
+        if (result is not MexcDemoSettings settings)
+        {
+            return;
+        }
+
+        _portfolio.InitialCapital = settings.InitialCapital;
+        _portfolio.FeePercent = settings.FeePercent;
+        _portfolio.CapitalPerTradePercent = settings.CapitalPerTradePercent;
+        _portfolio.Leverage = settings.Leverage;
+        await PersistDemoPortfolioAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OpenPositionAsync(MexcContractTickerDto ticker, DemoPositionSide side)
+    {
+        if (!HasValidPrice(ticker.LastPrice)) return;
+        var equity = CurrentEquity;
+        var margin = Math.Min(equity * _portfolio.CapitalPerTradePercent / 100m, AvailableCapital);
+        var notional = margin * _portfolio.Leverage;
+        if (margin <= 0m || notional <= 0m || ticker.LastPrice!.Value <= 0m)
+        {
+            NotificationService.NotifyError(L[RK.MexcDemoTrading.InsufficientCapital]);
+            return;
+        }
+
+        var quantity = notional / ticker.LastPrice.Value;
+        var entryFee = notional * _portfolio.FeePercent / 100m;
+        var position = new DemoFuturesPosition
+        {
+            Id = Guid.NewGuid(), Symbol = ticker.Symbol, Side = side, EntryPrice = ticker.LastPrice.Value,
+            Quantity = quantity, Leverage = _portfolio.Leverage, EntryFee = entryFee, OpenedAtUtc = DateTimeOffset.UtcNow
+        };
+        _portfolio.Positions.Add(position);
+        await PersistDemoPortfolioAsync();
+        await LoadOpenPositionAnalyticsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ClosePositionAsync(Guid positionId)
+    {
+        var position = _portfolio.Positions.FirstOrDefault(item => item.Id == positionId);
+        if (position is null) return;
+        var markPrice = GetMarkPrice(position);
+        if (markPrice <= 0m) return;
+        var direction = position.Side == DemoPositionSide.Long ? 1m : -1m;
+        var grossPnl = (markPrice - position.EntryPrice) * position.Quantity * direction;
+        var exitFee = markPrice * position.Quantity * _portfolio.FeePercent / 100m;
+        _portfolio.RealizedPnl += grossPnl - position.EntryFee - exitFee + GetPositionFundingPnl(position);
+        _portfolio.Positions.Remove(position);
+        _positionAnalytics.Remove(position.Id);
+        await PersistDemoPortfolioAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private const decimal EstimatedMaintenanceMarginRate = 0.005m;
+
+    private decimal? GetEstimatedLiquidationPrice(DemoFuturesPosition position)
+    {
+        var sameSymbolPositions = _portfolio.Positions
+            .Where(item => item.Symbol.Equals(position.Symbol, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        var sameSymbolNetExposure = sameSymbolPositions.Sum(item =>
+            item.Quantity * (item.Side == DemoPositionSide.Long ? 1m : -1m));
+        var sameSymbolMaintenanceQuantity = sameSymbolPositions.Sum(item => item.Quantity);
+        var otherSymbolsNotional = _portfolio.Positions
+            .Where(item => !item.Symbol.Equals(position.Symbol, StringComparison.OrdinalIgnoreCase))
+            .Sum(item => GetMarkPrice(item) * item.Quantity);
+        var sameSymbolCurrentExposureValue = sameSymbolPositions.Sum(item =>
+            item.Quantity
+            * (item.Side == DemoPositionSide.Long ? 1m : -1m)
+            * GetMarkPrice(item));
+        var denominator = sameSymbolNetExposure - (EstimatedMaintenanceMarginRate * sameSymbolMaintenanceQuantity);
+
+        if (sameSymbolMaintenanceQuantity <= 0m || denominator == 0m)
+        {
+            return null;
+        }
+
+        var numerator = (EstimatedMaintenanceMarginRate * otherSymbolsNotional)
+            - CurrentEquity
+            + sameSymbolCurrentExposureValue;
+        var liquidationPrice = numerator / denominator;
+
+        return liquidationPrice > 0m ? liquidationPrice : null;
+    }
+
+    private decimal GetMarkPrice(DemoFuturesPosition position) =>
+        _tickerMap.TryGetValue(position.Symbol, out var ticker) && HasValidPrice(ticker.LastPrice) ? ticker.LastPrice!.Value : position.EntryPrice;
+
+    private static decimal GetPositionNotional(DemoFuturesPosition position) =>
+        position.EntryPrice * position.Quantity;
+
+    private static decimal GetPositionMargin(DemoFuturesPosition position) =>
+        GetPositionNotional(position) / Math.Max(position.Leverage, 1);
+
+    private decimal GetPositionPnl(DemoFuturesPosition position)
+    {
+        var direction = position.Side == DemoPositionSide.Long ? 1m : -1m;
+        var markPrice = GetMarkPrice(position);
+        var grossPnl = (markPrice - position.EntryPrice) * position.Quantity * direction;
+        var estimatedExitFee = markPrice * position.Quantity * _portfolio.FeePercent / 100m;
+        return grossPnl - position.EntryFee - estimatedExitFee + GetPositionFundingPnl(position);
+    }
 
     private Task OnSelectedSymbolChanged(string? value)
     {
         _selectedSymbol = value;
+        RefreshDisplayTickers();
         ApplyMobileView();
         return Task.CompletedTask;
     }
@@ -261,9 +1565,10 @@
 
     private void ApplyMobileView()
     {
+        IEnumerable<MexcContractTickerDto> filteredTickers = FilteredTickers;
         IEnumerable<MexcContractTickerDto> result = string.IsNullOrWhiteSpace(_selectedSymbol)
-            ? _allTickers
-            : _allTickers.Where(x => x.Symbol.Equals(_selectedSymbol, StringComparison.OrdinalIgnoreCase));
+            ? filteredTickers
+            : filteredTickers.Where(x => x.Symbol.Equals(_selectedSymbol, StringComparison.OrdinalIgnoreCase));
 
         if (!string.IsNullOrEmpty(_sortKey))
         {
@@ -271,9 +1576,13 @@
             if (opt is not null)
             {
                 result = _sortAscending
-                    ? result.OrderBy(opt.KeySelector)
-                    : result.OrderByDescending(opt.KeySelector);
+                    ? result.OrderBy(ticker => GetPinnedOrder(ticker.Symbol)).ThenBy(opt.KeySelector)
+                    : result.OrderBy(ticker => GetPinnedOrder(ticker.Symbol)).ThenByDescending(opt.KeySelector);
             }
+        }
+        else
+        {
+            result = result.OrderBy(ticker => GetPinnedOrder(ticker.Symbol));
         }
 
         _mobileViewTickers = result.ToList();
@@ -281,7 +1590,7 @@
 
     private Task<(IReadOnlyList<MexcContractTickerDto>, int)> LoadSymbolsAsync(int page, int pageSize, string? search, CancellationToken cancellationToken)
     {
-        IEnumerable<MexcContractTickerDto> query = _allTickers;
+        IEnumerable<MexcContractTickerDto> query = FilteredTickers;
         if (!string.IsNullOrWhiteSpace(search))
         {
             query = query.Where(x => x.Symbol.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -317,6 +1626,35 @@
             _ = ContractSocketService.StopAsync();
         }
         base.Dispose(disposing);
+    }
+
+    private sealed record LeverageOption(string Text, int Value);
+    private enum DemoPositionSide { Long, Short }
+
+    private sealed class DemoFuturesPortfolio
+    {
+        public DemoFuturesPortfolio() { }
+
+        public decimal InitialCapital { get; set; } = 1000m;
+        public decimal FeePercent { get; set; } = 0.05m;
+        public decimal CapitalPerTradePercent { get; set; } = 100m;
+        public int Leverage { get; set; } = 10;
+        public decimal RealizedPnl { get; set; }
+        public List<DemoFuturesPosition> Positions { get; set; } = [];
+    }
+
+    private sealed class DemoFuturesPosition
+    {
+        public DemoFuturesPosition() { }
+
+        public Guid Id { get; set; }
+        public string Symbol { get; set; } = string.Empty;
+        public DemoPositionSide Side { get; set; }
+        public decimal EntryPrice { get; set; }
+        public decimal Quantity { get; set; }
+        public int Leverage { get; set; }
+        public decimal EntryFee { get; set; }
+        public DateTimeOffset OpenedAtUtc { get; set; }
     }
 
     private static void UpdateTickerInPlace(MexcContractTickerDto existing, MexcContractTickerDto updated)

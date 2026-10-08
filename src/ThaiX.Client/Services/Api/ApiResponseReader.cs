@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using ThaiX.Client.Models.Api;
 
 namespace ThaiX.Client.Services.Api;
@@ -11,7 +10,8 @@ public static class ApiResponseReader
 {
     public static async Task<TData> ReadSuccessDataAsync<TData>(
         HttpResponseMessage response,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool allowNull = false)
     {
         // Check for non-success status codes first
         if (!response.IsSuccessStatusCode)
@@ -47,7 +47,7 @@ public static class ApiResponseReader
             ThrowApiException(response.StatusCode, envelope.Error);
         }
 
-        if (envelope.Data is null)
+        if (envelope.Data is null && !allowNull)
         {
             throw new ApiException(
                 code: "CLIENT_EMPTY_DATA",
@@ -55,7 +55,7 @@ public static class ApiResponseReader
                 statusCode: response.StatusCode);
         }
 
-        return envelope.Data;
+        return envelope.Data!;
     }
 
     public static async Task ReadSuccessAsync(

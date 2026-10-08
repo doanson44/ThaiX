@@ -1,6 +1,7 @@
 using System.Text;
 using ThaiX.Application.Common.Interfaces;
 using ThaiX.Application.Features.BotCommands.Common;
+using ThaiX.Application.Resources;
 
 namespace ThaiX.Application.Features.BotCommands.Services;
 
@@ -28,18 +29,8 @@ public sealed class BotCommandIntentResolver : IBotCommandIntentResolver
         }
 
         var catalog = BuildCommandCatalog();
-        var systemPrompt =
-            "You are a command intent resolver for ThaiX bot. " +
-            "Map user message to exactly one command from the catalog. " +
-            "Return ONLY one line with command text, starting with '/' and arguments if needed. " +
-            "If no confident mapping, return exactly: NONE.\n\n" +
-            "RULES for price queries (giá/lấy giá/price/get price):\n" +
-            "- If user says 'coin', 'crypto' before symbol → use /pc (crypto price).\n" +
-            "- If user says 'chứng', 'stock', 'cổ phiếu', 'chứng khoán' before symbol → use /ps (stock price).\n" +
-            "- If NO market prefix, use /p (auto-detects Vietnam stock or crypto).\n" +
-            "- Examples: 'lấy giá coin btc' → /pc btc; 'giá chứng VNM' → /ps VNM; 'lấy giá btc' → /p btc; 'giá vnm' → /p VNM; 'giá eth' → /p eth.";
-
-        var prompt = $"Command catalog:\n{catalog}\n\nUser message:\n{mentionText.Trim()}\n\nReturn command:";
+        var systemPrompt = BotCommandAiPromptResources.Get("Intent.System");
+        var prompt = BotCommandAiPromptResources.Format("Intent.User", catalog, mentionText.Trim());
 
         var aiResult = await _aiTextGenerationService.GenerateAsync(prompt, systemPrompt, cancellationToken);
         var candidate = NormalizeCandidate(aiResult.Text);
@@ -84,7 +75,7 @@ public sealed class BotCommandIntentResolver : IBotCommandIntentResolver
                 ? "-"
                 : string.Join(", ", metadata.Aliases);
 
-            builder.AppendLine($"/{metadata.Name} | syntax: {metadata.Syntax} | aliases: {aliases} | description: {metadata.Description}");
+            builder.AppendLine(BotCommandAiPromptResources.Format("Intent.CatalogItem", metadata.Name, metadata.Syntax, aliases, metadata.Description));
         }
 
         return builder.ToString().Trim();

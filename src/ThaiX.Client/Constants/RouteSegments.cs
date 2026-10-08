@@ -41,6 +41,8 @@ public static class RouteSegments
     public const string CoinGecko = "market-research/coingecko";
     public const string VnDirectTopStocks = "market-research/vndirect/top-stocks";
     public const string MexcContractTicker = "market-research/mexc/contract-ticker";
+    public const string BinanceContractTicker = "market-research/binance/contract-ticker";
+    public const string BybitContractTicker = "market-research/bybit/contract-ticker";
     public const string MexcSpotTicker = "market-research/mexc/spot-ticker";
     public const string DragonCapitalFunds = "market-research/dragon-capital";
     public const string ChainBroker = "market-research/chainbroker";
@@ -78,11 +80,15 @@ public static class RouteSegments
     public const string ApiClients = "security/api-clients";
     public const string CredentialAccounts = "security/credential-accounts";
 
+    // Games
+    public const string Games = "games";
+
     // Administration
     public const string Admin = "admin";
     public const string Users = "admin/users";
     public const string SlackCommands = "admin/command-tester";
     public const string AiTester = "admin/ai-tester";
+    public const string SystemLogs = "admin/system-logs";
     public const string JsonBins = "admin/json-bins";
     public const string JsonBinCreate = "admin/json-bins/create";
     public const string JsonBinEdit = "admin/json-bins/{Id:guid}";

@@ -1,0 +1,162 @@
+﻿.military-game-view {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.military-stage {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 800 / 480;
+    margin-inline: auto;
+    overflow: hidden;
+    background: #000;
+    container-type: inline-size;
+}
+
+.military-hud {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.military-hud__panel {
+    position: absolute;
+    left: 82.125%;
+    top: 0;
+    width: 18%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.military-hud__sprite {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 0.15rem;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.military-hud__sprite img {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+}
+
+.military-hud__sprite:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.military-hud__sprite--unaffordable {
+    opacity: 0.2;
+}
+
+.military-hud__sprite--selected {
+    outline: 2px solid var(--rz-primary, #0d6efd);
+    outline-offset: 1px;
+}
+
+.military-hud__selected {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.military-hud__selected .military-hud__sprite {
+    pointer-events: auto;
+}
+
+.military-hud__upgrade-bar {
+    position: absolute;
+    width: 12.625%;
+    height: 4.583%;
+    pointer-events: none;
+}
+
+.military-hud__upgrade-bar img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.military-hud__support-hint {
+    position: absolute;
+    left: 1%;
+    top: 88%;
+    margin: 0;
+    color: #fff;
+    font-size: 1.5cqw;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+}
+
+.military-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.military-pause {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 1) 100%);
+}
+
+.military-pause__button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.military-pause__button img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.military-pause__button:hover,
+.military-pause__button:focus-visible {
+    filter: brightness(1.15);
+}
+
+.military-hotspot {
+    position: absolute;
+    z-index: 40;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.military-tutorial__ok {
+    position: absolute;
+    z-index: 31;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.military-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

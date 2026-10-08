@@ -1,4 +1,3 @@
-using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,7 +16,6 @@ namespace ThaiX.Infrastructure.BackgroundJobs;
 /// Fetches all pages (following "next" until null) and performs an upsert
 /// using batches of 200 items, each with its own DbContext scope.
 /// </summary>
-[DisableConcurrentExecution(timeoutInSeconds: 0)]
 public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
 {
     private const int BatchSize = 200;
@@ -50,14 +48,23 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
     {
         if (!CanExecute(HangfireJobIds.ChainBrokerUnlocksWeeklySyncJob)) return;
 
+        using var _ = await AcquireJobLockAsync("sync:chainbroker", cancellationToken);
+
         _logger.LogInformation("ChainBrokerUnlocksSyncJob started");
         var started = DateTime.UtcNow;
 
         try
         {
-            var count = await SyncUnlocksAsync(cancellationToken);
+            var (count, isComplete) = await SyncUnlocksAsync(cancellationToken);
             var elapsed = (int)(DateTime.UtcNow - started).TotalSeconds;
-            _logger.LogInformation("ChainBrokerUnlocksSyncJob completed in {Elapsed}s: {Count} records", elapsed, count);
+            if (isComplete)
+            {
+                _logger.LogInformation("ChainBrokerUnlocksSyncJob completed in {Elapsed}s: {Count} records", elapsed, count);
+            }
+            else
+            {
+                _logger.LogWarning("ChainBrokerUnlocksSyncJob partially completed in {Elapsed}s: {Count} records; failed pages were skipped", elapsed, count);
+            }
 
             await _notificationRouter.DispatchAsync(new NotificationMessage
             {
@@ -67,10 +74,10 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
                     Category = "Data Sync",
                     Title = "ChainBroker Unlocks Sync",
                     Type = NotificationCardType.Summary,
-                    Severity = NotificationSeverity.Info,
+                    Severity = isComplete ? NotificationSeverity.Info : NotificationSeverity.Warning,
                     Metrics =
                     [
-                        new() { Label = "Status", Value = "Success" },
+                        new() { Label = "Status", Value = isComplete ? "Success" : "Partial" },
                         new() { Label = "Duration", Value = $"{elapsed}s" },
                         new() { Label = "Records", Value = count.ToString("N0") }
                     ]
@@ -109,15 +116,13 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Unlocks
-    // -------------------------------------------------------------------------
-
-    private async Task<int> SyncUnlocksAsync(CancellationToken ct)
+    private async Task<(int Count, bool IsComplete)> SyncUnlocksAsync(CancellationToken ct)
     {
         _logger.LogInformation("ChainBroker: fetching all unlocks pages from API");
         var apiItems = new List<InternalUnlockItem>();
+        var isComplete = true;
         int page = 1;
+        int? totalPages = null;
         string? nextUrl;
         do
         {
@@ -135,26 +140,71 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ChainBroker unlocks: request failed on page {Page}. Url={Url} — aborting fetch", page, requestUrl);
-                break;
+                _logger.LogWarning(
+                    ex,
+                    "ChainBroker unlocks: request failed on page {Page}. Url={Url}; skipping failed page",
+                    page,
+                    requestUrl);
+                isComplete = false;
+                nextUrl = null;
+
+                if (!totalPages.HasValue)
+                {
+                    _logger.LogWarning(
+                        "ChainBroker unlocks: cannot determine remaining pages after page {Page} failed because total_pages was not available; stopping fetch",
+                        page);
+                    break;
+                }
+
+                page++;
+                continue;
             }
 
             var list = response?.Data?.List;
-            if (list?.Results is null or { Count: 0 })
+            if (list is null || list.Results is null)
             {
-                _logger.LogWarning("ChainBroker unlocks: empty or null results on page {Page}. Url={Url}", page, requestUrl);
-                break;
+                isComplete = false;
+                _logger.LogWarning(
+                    "ChainBroker unlocks: missing page data or results on page {Page}. Url={Url}; skipping page",
+                    page,
+                    requestUrl);
+                nextUrl = null;
+
+                if (!totalPages.HasValue)
+                    break;
+
+                page++;
+                continue;
             }
+
+            totalPages = list.TotalPages ?? totalPages;
             nextUrl = list.Next;
+
+            if (list.Results.Count == 0)
+            {
+                isComplete = false;
+                _logger.LogWarning(
+                    "ChainBroker unlocks: empty results on page {Page}. Url={Url}; skipping page",
+                    page,
+                    requestUrl);
+                nextUrl = null;
+
+                if (!totalPages.HasValue)
+                    break;
+
+                page++;
+                continue;
+            }
+
             apiItems.AddRange(list.Results);
             _logger.LogDebug("ChainBroker unlocks: fetched page {Page} ({Count} records)", page, list.Results.Count);
             page++;
-        } while (!string.IsNullOrEmpty(nextUrl));
+        } while (!string.IsNullOrEmpty(nextUrl) || (totalPages.HasValue && page <= totalPages.Value));
 
         if (apiItems.Count == 0)
         {
             _logger.LogWarning("ChainBroker unlocks: API returned no data — preserving existing data");
-            return 0;
+            return (0, false);
         }
 
         // --- Upsert in batches of BatchSize ---
@@ -165,6 +215,7 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
             .ToArray();
 
         int upserted = 0;
+        var skipped = 0;
         foreach (var batch in validItems.Chunk(BatchSize))
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
@@ -208,9 +259,40 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
                     db.ChainBrokerUnlocks.Add(ChainBrokerUnlock.Create(snapshot));
             }
 
-            await db.SaveChangesAsync(ct);
-            upserted += batch.Length;
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                upserted += batch.Length;
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                // An overlapping sync run changed the same row; the next sync reconciles this batch,
+                // so skip it instead of failing the entire sync.
+                isComplete = false;
+                skipped += batch.Length;
+                _logger.LogWarning(
+                    ex,
+                    "ChainBroker unlocks: skipped batch of {Count} records after a concurrency conflict",
+                    batch.Length);
+            }
+
             _logger.LogDebug("ChainBroker unlocks: upserted batch ({Done}/{Total})", upserted, validItems.Length);
+        }
+
+        if (skipped > 0)
+        {
+            _logger.LogWarning("ChainBroker unlocks: {Skipped} records skipped due to concurrency conflicts", skipped);
+        }
+
+        // Only a complete API snapshot is safe for stale-record deletion.
+        if (!isComplete)
+        {
+            _logger.LogWarning(
+                "ChainBroker unlocks: skipping stale-record deletion because the API fetch was incomplete");
+            _logger.LogInformation(
+                "ChainBroker unlocks upsert complete: {Total} from API; partial snapshot",
+                validItems.Length);
+            return (validItems.Length, false);
         }
 
         // --- Remove stale unlocks ---
@@ -233,24 +315,28 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
 
             if (staleIds.Count > 0)
             {
-                foreach (var staleBatch in staleIds.Chunk(BatchSize))
+                try
                 {
-                    await db.ChainBrokerUnlocks
-                        .Where(u => staleBatch.Contains(u.Id))
-                        .ExecuteDeleteAsync(ct);
+                    foreach (var staleBatch in staleIds.Chunk(BatchSize))
+                    {
+                        await db.ChainBrokerUnlocks
+                            .Where(u => staleBatch.Contains(u.Id))
+                            .ExecuteDeleteAsync(ct);
 
-                    _logger.LogDebug("ChainBroker unlocks: removed {Count} stale records", staleBatch.Length);
+                        _logger.LogDebug("ChainBroker unlocks: removed {Count} stale records", staleBatch.Length);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Stale-record cleanup is best-effort; the next sync re-diffs and retries deletion.
+                    _logger.LogWarning(ex, "ChainBroker unlocks: stale-record deletion failed; will retry on next sync");
                 }
             }
         }
 
         _logger.LogInformation("ChainBroker unlocks upsert complete: {Total} from API", validItems.Length);
-        return validItems.Length;
+        return (validItems.Length, true);
     }
-
-    // =========================================================================
-    // Helpers
-    // =========================================================================
 
     private static DateOnly? ParseUnlockDate(string? raw)
     {
@@ -264,10 +350,6 @@ public sealed class ChainBrokerUnlocksSyncJob : HangfireJobBase
             return unlockFmt;
         return null;
     }
-
-    // =========================================================================
-    // Internal deserialization models — scoped to this job only
-    // =========================================================================
 
     private sealed record InternalPagedList<T>
     {

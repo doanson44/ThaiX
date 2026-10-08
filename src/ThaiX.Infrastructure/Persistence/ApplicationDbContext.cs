@@ -19,11 +19,13 @@ using ThaiX.Domain.Aggregates.Notes;
 using ThaiX.Domain.Aggregates.Notifications;
 using ThaiX.Domain.Aggregates.Portfolios;
 using ThaiX.Domain.Aggregates.PriceAlerts;
+using ThaiX.Domain.Aggregates.PublicHtml;
 using ThaiX.Domain.Aggregates.Resumes;
 using ThaiX.Domain.Aggregates.TcbsTop10;
 using ThaiX.Domain.Aggregates.TradingSuggestions;
 using ThaiX.Domain.Common.Entities;
 using ThaiX.Domain.Identity;
+using ThaiX.Infrastructure.Persistence.Entities;
 using FileAttachment = ThaiX.Domain.Common.Entities.FileAttachment;
 
 namespace ThaiX.Infrastructure.Persistence;
@@ -51,6 +53,7 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
 
     public DbSet<Domain.Aggregates.ApiClient.ApiClient> ApiClients => Set<Domain.Aggregates.ApiClient.ApiClient>();
     public DbSet<Domain.Aggregates.Outbox.OutboxMessage> OutboxMessages => Set<Domain.Aggregates.Outbox.OutboxMessage>();
+    public DbSet<EmailOtpChallenge> EmailOtpChallenges => Set<EmailOtpChallenge>();
 
     // Contacts
     public DbSet<Contact> Contacts => Set<Contact>();
@@ -89,7 +92,7 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
     // TCBS Top 10 portfolio data
     public DbSet<TcbsTop10Portfolio> TcbsTop10Portfolios => Set<TcbsTop10Portfolio>();
     public DbSet<TcbsTop10Ticker> TcbsTop10Tickers => Set<TcbsTop10Ticker>();
-    public DbSet<TcbsTop10Image> TcbsTop10Images => Set<TcbsTop10Image>();
+    public DbSet<TcbsTop10Attachment> TcbsTop10Attachments => Set<TcbsTop10Attachment>();
     public DbSet<WeeklySuggestionReport> WeeklySuggestionReports => Set<WeeklySuggestionReport>();
     public DbSet<WeeklySuggestionReportItem> WeeklySuggestionReportItems => Set<WeeklySuggestionReportItem>();
 
@@ -115,6 +118,9 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
 
     // Notes
     public DbSet<Note> Notes => Set<Note>();
+
+    // Public HTML pages
+    public DbSet<PublicHtmlPage> PublicHtmlPages => Set<PublicHtmlPage>();
 
     // Resumes
     public DbSet<ResumeProfile> ResumeProfiles => Set<ResumeProfile>();
@@ -168,11 +174,12 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
             // Configure BaseEntity properties
             if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
             {
-                // RowVersion for optimistic concurrency
+                // RowVersion for optimistic concurrency: DB-generated timestamp, not app-managed.
                 builder.Entity(entityType.ClrType)
-                    .Property<byte[]>("RowVersion")
-                    .IsConcurrencyToken()
-                    .IsRequired();
+                    .Property<DateTime>("RowVersion")
+                    .HasColumnType("timestamp(6)")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)")
+                    .IsRowVersion();
 
                 // CreatedAt is required
                 builder.Entity(entityType.ClrType)
@@ -226,14 +233,11 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        EnsureRowVersion();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        EnsureRowVersion();
-
         try
         {
             return await base.SaveChangesAsync(cancellationToken);
@@ -285,21 +289,6 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
             }
 
             throw;
-        }
-    }
-
-    private void EnsureRowVersion()
-    {
-        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
-        {
-            if (entry.State == EntityState.Added || entry.State == EntityState.Modified)
-            {
-                var prop = entry.Property(nameof(BaseEntity.RowVersion));
-                if (prop.CurrentValue is null || entry.State == EntityState.Modified)
-                {
-                    prop.CurrentValue = Guid.NewGuid().ToByteArray();
-                }
-            }
         }
     }
 }

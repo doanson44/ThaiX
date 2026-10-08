@@ -1,30 +1,4 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-using ThaiX.Client.Models.Ai;
-using ThaiX.Client.Models.ApiClients;
-using ThaiX.Client.Models.AssetPositions;
-using ThaiX.Client.Models.Auth;
-using ThaiX.Client.Models.Blog;
-using ThaiX.Client.Models.Contacts;
-using ThaiX.Client.Models.CredentialAccounts;
-using ThaiX.Client.Models.ExpenseTracker;
-using ThaiX.Client.Models.ExternalData;
-using ThaiX.Client.Models.JsonBins;
-using ThaiX.Client.Models.Lottery;
 using ThaiX.Client.Models.MasterData;
-using ThaiX.Client.Models.MarketScanner;
-using ThaiX.Client.Models.Notes;
-using ThaiX.Client.Models.Notifications;
-using ThaiX.Client.Models.Portfolios;
-using ThaiX.Client.Models.PriceAlerts;
-using ThaiX.Client.Models.Resumes;
-using ThaiX.Client.Models.Slack;
-using ThaiX.Client.Models.Trading;
-using ThaiX.Client.Models.Users;
-using ThaiX.Client.Services.Api;
-using ThaiX.Client.Services.Notifications;
 
 
 namespace ThaiX.Client.Services.Http.Demo;
@@ -104,9 +78,10 @@ public sealed partial class DemoResponseFactory
             "cities" => await HandleCityCrudAsync(method, hasId, entityId, pageNumber, pageSize, parentCode, searchTerm, request, cancellationToken),
             "districts" => await HandleDistrictCrudAsync(method, hasId, entityId, pageNumber, pageSize, parentCode, searchTerm, request, cancellationToken),
             "banks" => await HandleBankCrudAsync(method, hasId, entityId, pageNumber, pageSize, parentCode, searchTerm, request, cancellationToken),
-            _ => method == "GET"
-                ? DemoEnvelope.EmptyPaged(pageNumber, pageSize)
-                : DemoEnvelope.SuccessData(Guid.NewGuid())
+            _ => DemoEnvelope.Failure(
+                "DEMO_MASTER_DATA_ENDPOINT_NOT_MAPPED",
+                $"No demo response is configured for {method} {path}.",
+                System.Net.HttpStatusCode.NotImplemented)
         };
     }
 

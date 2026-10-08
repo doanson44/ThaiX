@@ -51,12 +51,15 @@ public static class DependencyInjection
         services.AddScoped<IBotCommandIntentResolver, BotCommandIntentResolver>();
         services.AddScoped<IBotCommandResponseNarrator, BotCommandResponseNarrator>();
         services.AddScoped<IBotConversationalResponder, BotConversationalResponder>();
+        services.AddScoped<ITelegramConversationHistoryService, TelegramConversationHistoryService>();
+        services.AddScoped<ISlackConversationHistoryService, SlackConversationHistoryService>();
         services.AddScoped<IBotCommandModule, HelpBotCommandModule>();
         services.AddScoped<IBotCommandModule, PriceCryptoBotCommandModule>();
         services.AddScoped<IBotCommandModule, PriceBotCommandModule>();
         services.AddScoped<IBotCommandModule, PriceStockBotCommandModule>();
         services.AddScoped<IBotCommandModule, PriceCryptoIndicatorsBotCommandModule>();
         services.AddScoped<IBotCommandModule, PriceStockIndicatorsBotCommandModule>();
+        services.AddScoped<IBotCommandModule, MarketSummaryBotCommandModule>();
         services.AddScoped<IBotCommandModule, SignalBotCommandModule>();
         services.AddScoped<IBotCommandModule, PortfolioBotCommandModule>();
         services.AddScoped<IBotCommandModule, AlertBotCommandModule>();

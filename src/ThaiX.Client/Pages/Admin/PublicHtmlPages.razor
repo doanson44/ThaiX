@@ -1,0 +1,305 @@
+@page "/admin/public-html"
+@attribute [Authorize(Policy = PermissionNames.FileRead)]
+@using ThaiX.Client.Constants
+@using ThaiX.Client.Models.PublicHtml
+@using ThaiX.Client.Services.PublicHtml
+@using ThaiX.Client.Services.Http.Demo
+@using RK = ThaiX.Client.Constants.ResourceKeys
+@inherits ThaiXPageBase
+@inject IPublicHtmlPageService PublicHtmlService
+@inject ApiConnectivityState ApiConnectivityState
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L[RK.PublicHtmlPages.Title] - ThaiX</PageTitle>
+
+<div class="container-fluid py-3">
+    <section class="public-html-shell">
+        <div class="public-html-header">
+            <div>
+                <RadzenText TextStyle="@(Viewport.IsMobile ? TextStyle.H5 : TextStyle.H3)" TagName="TagName.H1" Class="mb-1">
+                    @L[RK.PublicHtmlPages.Title]
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" Class="text-muted mb-0">@L[RK.PublicHtmlPages.Description]</RadzenText>
+            </div>
+            @if (_canWrite)
+            {
+                <ThaiXButton Text="@L[RK.PublicHtmlPages.Upload]" Icon="upload_file" ButtonStyle="ButtonStyle.Primary"
+                              Click="@OpenUploadDialogAsync" />
+            }
+        </div>
+
+        @if (!_isLoading || _pages.Count > 0)
+        {
+            <div class="public-html-stats mt-3">
+                <div class="public-html-stat">
+                    <div class="public-html-stat-label">@L[RK.PublicHtmlPages.TotalPages]</div>
+                    <div class="public-html-stat-value">@_pages.Count</div>
+                </div>
+                <div class="public-html-stat">
+                    <div class="public-html-stat-label">@L[RK.PublicHtmlPages.PublishedCount]</div>
+                    <div class="public-html-stat-value">@_pages.Count(page => page.IsPublished)</div>
+                </div>
+                <div class="public-html-stat">
+                    <div class="public-html-stat-label">@L[RK.PublicHtmlPages.UnpublishedCount]</div>
+                    <div class="public-html-stat-value">@_pages.Count(page => !page.IsPublished)</div>
+                </div>
+            </div>
+        }
+
+        @if (_isLoading)
+        {
+            <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" Class="w-100 mt-3" />
+        }
+        else
+        {
+            <div class="public-html-filters mt-3">
+                <RadzenFormField Text="@L[RK.Common.Search]" Class="w-100">
+                    <RadzenTextBox @bind-Value="_searchTerm" Placeholder="@L[RK.PublicHtmlPages.SearchPlaceholder]" Class="w-100" />
+                </RadzenFormField>
+                <RadzenFormField Text="@L[RK.PublicHtmlPages.Status]" Class="w-100">
+                    <RadzenDropDown TValue="string" Data="@StatusFilterOptions" TextProperty="Text" ValueProperty="Value"
+                                    @bind-Value="_statusFilter" Class="w-100" />
+                </RadzenFormField>
+            </div>
+
+            <div class="public-html-items mt-2">
+                @if (_pages.Count == 0)
+                {
+                    <div class="py-4 text-center">
+                        <ThaiXIcon Icon="description" Style="font-size: 2.5rem; opacity: 0.7;" />
+                        <RadzenText TextStyle="TextStyle.Body1" Class="mt-2 mb-0">@L[RK.PublicHtmlPages.NoPages]</RadzenText>
+                    </div>
+                }
+                else if (!FilteredPages.Any())
+                {
+                    <div class="py-4 text-center">
+                        <ThaiXIcon Icon="search_off" Style="font-size: 2.5rem; opacity: 0.7;" />
+                        <RadzenText TextStyle="TextStyle.Body1" Class="mt-2 mb-0">@L[RK.PublicHtmlPages.NoFilteredPages]</RadzenText>
+                    </div>
+                }
+                else
+                {
+                    <Virtualize Items="@FilteredPages.ToList()" Context="item" OverscanCount="5">
+                        <article class="public-html-item">
+                            <div class="public-html-item-main">
+                                <div class="public-html-code-icon" aria-hidden="true">
+                                    <ThaiXIcon Icon="code" />
+                                </div>
+                                <div class="public-html-item-details">
+                                    <div class="public-html-item-title">@item.Title</div>
+                                    @if (_editingSlugId == item.Id && _canWrite)
+                                    {
+                                        <RadzenTextBox @bind-Value="item.EditSlug" Class="w-100 mt-1" MaxLength="80" />
+                                        <div class="d-flex gap-2 mt-1">
+                                            <ThaiXButton Icon="check" Text="@L[RK.PublicHtmlPages.Rename]" Size="ButtonSize.Small"
+                                                          ButtonStyle="ButtonStyle.Primary"
+                                                          Disabled="@(_busyPageIds.Contains(item.Id) || string.IsNullOrWhiteSpace(item.EditSlug) || item.EditSlug == item.Slug)"
+                                                          Click="@(() => RenameAsync(item))" />
+                                            <ThaiXButton Icon="close" Text="@L[RK.Common.Cancel]" Size="ButtonSize.Small"
+                                                          ButtonStyle="ButtonStyle.Light" Disabled="@_busyPageIds.Contains(item.Id)"
+                                                          Click="@(() => CancelRename(item))" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="public-html-item-slug">/html/@item.Slug</div>
+                                    }
+                                    <div class="public-html-item-meta">
+                                        @((item.SizeBytes / 1024d).ToString("N1")) KB | @item.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="public-html-item-side">
+                                <span class="public-html-status @(item.IsPublished ? "public-html-status-published" : "public-html-status-unpublished")">
+                                    @(item.IsPublished ? L[RK.PublicHtmlPages.Published].Value : L[RK.PublicHtmlPages.Unpublished].Value)
+                                </span>
+                                @if (item.IsPublished && !ApiConnectivityState.IsDemoMode)
+                                {
+                                    <ThaiXButton Icon="open_in_new" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                                  title="@L[RK.PublicHtmlPages.View].Value"
+                                                  Click="@(() => Navigation.NavigateTo($"/html/{Uri.EscapeDataString(item.Slug)}", true))" />
+                                }
+                                @if (_canWrite)
+                                {
+                                    <ThaiXButton Icon="edit" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                                  title="@L[RK.PublicHtmlPages.Rename].Value"
+                                                  Disabled="@_busyPageIds.Contains(item.Id)" Click="@(() => BeginRename(item))" />
+                                    <ThaiXButton Icon="@(item.IsPublished ? "visibility_off" : "publish")" Size="ButtonSize.Small"
+                                                  ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                                  title="@(item.IsPublished ? L[RK.PublicHtmlPages.Unpublish].Value : L[RK.PublicHtmlPages.Publish].Value)"
+                                                  Disabled="@_busyPageIds.Contains(item.Id)" Click="@(() => TogglePublishedAsync(item))" />
+                                }
+                                @if (_canDelete)
+                                {
+                                    <ThaiXButton Icon="delete" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Variant="Variant.Text"
+                                                  title="@L[RK.PublicHtmlPages.Delete].Value"
+                                                  Disabled="@_busyPageIds.Contains(item.Id)" Click="@(() => DeleteAsync(item))" />
+                                }
+                            </div>
+                        </article>
+                    </Virtualize>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private static readonly int[] _pageSizeOptions = [10, 20, 50];
+
+    private List<PublicHtmlPageModel> _pages = [];
+    private string _searchTerm = string.Empty;
+    private string _statusFilter = "all";
+    private Guid? _editingSlugId;
+    private bool _isLoading = true;
+    private bool _canWrite;
+    private bool _canDelete;
+    private readonly HashSet<Guid> _busyPageIds = [];
+
+    private IEnumerable<PublicHtmlPageModel> FilteredPages =>
+        _pages.Where(page =>
+            (string.IsNullOrWhiteSpace(_searchTerm)
+                || page.Title.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+                || page.Slug.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase))
+            && (_statusFilter == "all"
+                || (_statusFilter == "published" && page.IsPublished)
+                || (_statusFilter == "unpublished" && !page.IsPublished)));
+
+    private IEnumerable<StatusFilterOption> StatusFilterOptions =>
+    [
+        new("all", L[RK.PublicHtmlPages.AllStatuses].Value),
+        new("published", L[RK.PublicHtmlPages.Published].Value),
+        new("unpublished", L[RK.PublicHtmlPages.Unpublished].Value)
+    ];
+
+    private sealed record StatusFilterOption(string Value, string Text);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _canWrite = authState.User.HasClaim("scope", PermissionNames.FileWrite);
+        _canDelete = authState.User.HasClaim("scope", PermissionNames.FileDelete);
+        await LoadAsync();
+    }
+
+    private async Task OpenUploadDialogAsync()
+    {
+        var result = await DialogService.OpenAsync<ThaiX.Client.Components.Administration.PublicHtmlUploadDialog>(
+            L[RK.PublicHtmlPages.Upload].Value,
+            options: new DialogOptions
+            {
+                Width = "min(600px, 95vw)",
+                CloseDialogOnOverlayClick = false
+            });
+
+        if (result is true)
+            await LoadAsync();
+    }
+
+    private void BeginRename(PublicHtmlPageModel page)
+    {
+        _editingSlugId = page.Id;
+        page.EditSlug = page.Slug;
+    }
+
+    private void CancelRename(PublicHtmlPageModel page)
+    {
+        page.EditSlug = page.Slug;
+        _editingSlugId = null;
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            var pages = await PublicHtmlService.GetAllAsync();
+            foreach (var page in pages)
+                page.EditSlug = page.Slug;
+            _pages = pages.ToList();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.PublicHtmlPages.LoadFailed]);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task RenameAsync(PublicHtmlPageModel page)
+    {
+        _busyPageIds.Add(page.Id);
+        try
+        {
+            await PublicHtmlService.RenameAsync(page.Id, page.EditSlug.Trim());
+            _editingSlugId = null;
+            NotificationService.Notify(NotificationSeverity.Success, L[RK.PublicHtmlPages.RenameSuccess]);
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.PublicHtmlPages.RenameFailed]);
+        }
+        finally
+        {
+            _busyPageIds.Remove(page.Id);
+        }
+    }
+
+    private async Task TogglePublishedAsync(PublicHtmlPageModel page)
+    {
+        _busyPageIds.Add(page.Id);
+        try
+        {
+            await PublicHtmlService.SetPublishedAsync(page.Id, !page.IsPublished);
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.PublicHtmlPages.PublishFailed]);
+        }
+        finally
+        {
+            _busyPageIds.Remove(page.Id);
+        }
+    }
+
+    private async Task DeleteAsync(PublicHtmlPageModel page)
+    {
+        var confirmed = await DialogService.Confirm(
+            L[RK.PublicHtmlPages.DeleteConfirm],
+            L[RK.PublicHtmlPages.Delete],
+            new ConfirmOptions
+            {
+                OkButtonText = L[RK.PublicHtmlPages.Delete],
+                CancelButtonText = L[RK.Common.Cancel]
+            });
+        if (confirmed != true)
+            return;
+
+        _busyPageIds.Add(page.Id);
+        try
+        {
+            await PublicHtmlService.DeleteAsync(page.Id);
+            NotificationService.Notify(NotificationSeverity.Success, L[RK.PublicHtmlPages.DeleteSuccess]);
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.PublicHtmlPages.DeleteFailed]);
+        }
+        finally
+        {
+            _busyPageIds.Remove(page.Id);
+        }
+    }
+
+
+}

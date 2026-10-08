@@ -1,0 +1,15 @@
+.military-defense-page {
+    max-width: 88rem;
+    margin-inline: auto;
+}
+
+.military-defense-card {
+    min-width: 0;
+}
+
+.military-defense-instructions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--rz-text-color);
+}

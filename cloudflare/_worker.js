@@ -236,9 +236,7 @@ async function handleSlackEventRequest(rawBody, env, ctx) {
   if (payload && payload.type === "url_verification" && typeof payload.challenge === "string") {
     return new Response(payload.challenge, {
       status: 200,
-      headers: {
-        "Content-Type": "text/plain"
-      }
+      headers: { "Content-Type": "text/plain" }
     });
   }
 
@@ -247,52 +245,54 @@ async function handleSlackEventRequest(rawBody, env, ctx) {
   }
 
   const event = payload.event && typeof payload.event === "object" ? payload.event : null;
-  if (!event || event.type !== "app_mention") {
+  if (!event || !["app_mention", "message"].includes(event.type)) {
     return new Response("", { status: 200 });
   }
 
-  if (event.bot_id || event.subtype === "bot_message") {
+  if (event.bot_id || event.subtype || event.hidden) {
     return new Response("", { status: 200 });
   }
 
+  const isMention = event.type === "app_mention";
   const userId = String(event.user || "").trim();
   const channelId = String(event.channel || "").trim();
-  const text = String(event.text || "").trim();
-  const threadTs = String(event.thread_ts || event.ts || "").trim();
+  const originalText = String(event.text || "").trim();
+  const messageTs = String(event.ts || "").trim();
+  const conversationThreadTs = String(event.thread_ts || (isMention ? messageTs : "")).trim();
 
-  if (!userId || !channelId) {
+  if (!userId || !channelId || !messageTs || !originalText) {
     return new Response("", { status: 200 });
   }
 
-  const cleanedText = normalizeMentionText(text);
-  if (!cleanedText) {
-    ctx.waitUntil(postSlackThreadMessage(
-      {
-        channel: channelId,
-        threadTs,
-        text: `<@${userId}> Please provide a command after mentioning me.`
-      },
-      env
-    ));
+  const text = isMention ? normalizeMentionText(originalText) : originalText;
+  const threadTs = String(event.thread_ts || messageTs).trim();
+
+  if (isMention && !text) {
+    ctx.waitUntil(postSlackThreadMessage({
+      channel: channelId,
+      threadTs,
+      text: `<@${userId}> Please provide a command after mentioning me.`
+    }, env));
     return new Response("", { status: 200 });
   }
 
   const backendRequest = {
     command: "",
-    text: cleanedText,
+    text,
     externalUserId: userId,
-    externalChannelId: channelId
+    externalChannelId: channelId,
+    threadTs,
+    isConversationEvent: true,
+    isMention,
+    messageTs,
+    conversationThreadTs,
+    senderName: String(event.user_profile?.display_name || event.user_profile?.real_name || event.username || userId)
   };
 
-  // Pass threadTs so backend can reply in the thread.
-  backendRequest.threadTs = threadTs;
-
-  // Fire-and-forget: backend sends response directly via Slack API.
+  // All human messages are forwarded for history; only app_mention triggers a response.
   ctx.waitUntil(executeBackendCommand(backendRequest, env));
-
   return new Response("", { status: 200 });
 }
-
 function normalizeMentionText(text) {
   if (typeof text !== "string") {
     return "";
@@ -468,47 +468,100 @@ async function handleTelegramRequest(request, env, ctx) {
   }
 
   const message = update?.message;
-  if (!message || typeof message !== "object") {
-    return new Response("", { status: 200 });
-  }
-
-  if (message.from?.is_bot) {
+  if (!message || typeof message !== "object" || message.from?.is_bot) {
     return new Response("", { status: 200 });
   }
 
   const chatId = String(message.chat?.id || "").trim();
   const userId = String(message.from?.id || "").trim();
-  const text = String(message.text || message.caption || "").trim();
+  const chatType = String(message.chat?.type || "").trim().toLowerCase();
+  const rawText = String(message.text || message.caption || "");
+  const text = rawText.trim();
+  const botUsername = String(env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
 
-  if (!chatId || !userId) {
+  if (!chatId || !userId || !text) {
     return new Response("", { status: 200 });
   }
 
-  const commandMatch = /^\/\w+(@\w+)?\s*(.*)/s.exec(text);
-  const mentionMatch = /^@\w+\s*(.*)/s.exec(text);
+  const isGroup = chatType === "group" || chatType === "supergroup";
+  const commandMatch = /^\/([A-Za-z0-9_]+)(?:@([A-Za-z0-9_]+))?(?:\s+([\s\S]*))?$/.exec(text);
   let commandText;
+  let isBotMentioned = false;
+  let isReplyToBot = false;
+
   if (commandMatch) {
-    // Slash command: "/pc btc" or "/pc@thaixbot btc" → "/pc btc"
-    const cmd = commandMatch[1]
-      ? text.slice(1, text.indexOf("@"))
-      : text.slice(1, text.indexOf(" ") > -1 ? text.indexOf(" ") : undefined);
-    commandText = "/" + cmd + (commandMatch[2] ? " " + commandMatch[2].trim() : "");
-  } else if (mentionMatch) {
-    // Mention without slash: "@telebot lấy giá btc" → "lấy giá btc"
-    // Backend intent resolver will map natural language to command
-    commandText = mentionMatch[1].trim();
+    const targetUsername = commandMatch[2];
+    if (targetUsername && (!botUsername || targetUsername.toLowerCase() !== botUsername.toLowerCase())) {
+      return new Response("", { status: 200 });
+    }
+
+    commandText = "/" + commandMatch[1] + (commandMatch[3] ? " " + commandMatch[3].trim() : "");
+  } else if (chatType === "private") {
+    const mentionMatch = /^@\w+\s*([\s\S]*)$/.exec(text);
+    commandText = mentionMatch ? mentionMatch[1].trim() : text;
+  } else if (isGroup) {
+    const isReplyToThisBot = Boolean(
+      botUsername
+      && message.reply_to_message?.from?.is_bot === true
+      && String(message.reply_to_message.from.username || "").toLowerCase() === botUsername.toLowerCase()
+    );
+    const entities = typeof message.text === "string" ? message.entities : message.caption_entities;
+    const botMention = botUsername
+      ? findTelegramBotMention(rawText, entities, botUsername)
+      : null;
+
+    isBotMentioned = Boolean(botMention);
+    isReplyToBot = isReplyToThisBot;
+    commandText = botMention ? removeTelegramEntity(rawText, botMention).trim() : text;
   } else {
-    // Plain text → pass as-is for backend parser
-    commandText = text;
+    return new Response("", { status: 200 });
   }
 
-  // Fire-and-forget: backend sends response directly to the chat via Telegram Bot API.
-  ctx.waitUntil(executeTelegramCommand(
-    { text: commandText, externalUserId: userId, externalChatId: chatId },
-    env
-  ));
+  if (!commandText && chatType === "private") {
+    return new Response("", { status: 200 });
+  }
+
+  // Forward all group messages so the backend can retain context; it decides whether to answer.
+  ctx.waitUntil(executeTelegramCommand({
+    text: commandText,
+    originalText: text,
+    chatType,
+    messageId: Number.isSafeInteger(message.message_id) ? message.message_id : null,
+    senderName: [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ")
+      || String(message.from?.username || userId),
+    isBotMentioned,
+    isReplyToBot,
+    externalUserId: userId,
+    externalChatId: chatId
+  }, env));
 
   return new Response("", { status: 200 });
+}
+
+function findTelegramBotMention(text, entities, botUsername) {
+  if (!Array.isArray(entities)) {
+    return null;
+  }
+
+  const expectedMention = "@" + botUsername.toLowerCase();
+  return entities.find(entity => {
+    if (!Number.isInteger(entity.offset) || !Number.isInteger(entity.length)) {
+      return false;
+    }
+
+    if (entity.type === "mention") {
+      return text.slice(entity.offset, entity.offset + entity.length).toLowerCase() === expectedMention;
+    }
+
+    return entity.type === "text_mention"
+      && String(entity.user?.username || "").toLowerCase() === botUsername.toLowerCase();
+  }) || null;
+}
+
+function removeTelegramEntity(text, entity) {
+  return (text.slice(0, entity.offset) + " " + text.slice(entity.offset + entity.length))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 async function executeTelegramCommand(payload, env) {

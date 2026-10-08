@@ -17,6 +17,7 @@ public sealed class ExternalDataService : IExternalDataService
     private readonly DragonCapitalApiProvider _dragonCapitalApiProvider;
     private readonly SacombankApiProvider _sacombankApiProvider;
     private readonly YahooFinanceApiProvider _yahooFinanceApiProvider;
+    private readonly InvestingApiProvider _investingApiProvider;
     private readonly CoinGeckoApiProvider _coinGeckoApiProvider;
     private readonly MexcApiProvider _mexcApiProvider;
     private readonly IWealthClubApiProvider _iWealthClubApiProvider;
@@ -33,6 +34,7 @@ public sealed class ExternalDataService : IExternalDataService
         DragonCapitalApiProvider dragonCapitalApiProvider,
         SacombankApiProvider sacombankApiProvider,
         YahooFinanceApiProvider yahooFinanceApiProvider,
+        InvestingApiProvider investingApiProvider,
         CoinGeckoApiProvider coinGeckoApiProvider,
         MexcApiProvider mexcApiProvider,
         IWealthClubApiProvider iWealthClubApiProvider,
@@ -48,6 +50,7 @@ public sealed class ExternalDataService : IExternalDataService
         _dragonCapitalApiProvider = dragonCapitalApiProvider;
         _sacombankApiProvider = sacombankApiProvider;
         _yahooFinanceApiProvider = yahooFinanceApiProvider;
+        _investingApiProvider = investingApiProvider;
         _coinGeckoApiProvider = coinGeckoApiProvider;
         _mexcApiProvider = mexcApiProvider;
         _iWealthClubApiProvider = iWealthClubApiProvider;
@@ -148,6 +151,11 @@ public sealed class ExternalDataService : IExternalDataService
         return _yahooFinanceApiProvider.GetVixChartAsync<T>(cancellationToken);
     }
 
+    public Task<T?> GetInvestingVnIndexCandlesAsync<T>(CancellationToken cancellationToken = default)
+    {
+        return _investingApiProvider.GetVnIndexCandlesAsync<T>(cancellationToken);
+    }
+
     public Task<T?> GetCoinGeckoCoinsListAsync<T>(CancellationToken cancellationToken = default)
     {
         return _coinGeckoApiProvider.GetCoinsListAsync<T>(cancellationToken);
@@ -173,14 +181,19 @@ public sealed class ExternalDataService : IExternalDataService
         return _mexcApiProvider.GetContractTickerBySymbolAsync<T>(symbol, cancellationToken);
     }
 
-    public Task<T?> GetMexcContractKlineAsync<T>(string symbol, string? interval = null, CancellationToken cancellationToken = default)
+    public Task<T?> GetMexcContractKlineAsync<T>(string symbol, string? interval = null, CancellationToken cancellationToken = default, long? start = null, long? end = null)
     {
-        return _mexcApiProvider.GetContractKlineAsync<T>(symbol, interval, cancellationToken);
+        return _mexcApiProvider.GetContractKlineAsync<T>(symbol, interval, cancellationToken, start, end);
     }
 
     public Task<T?> GetMexcContractFundingRatesAsync<T>(CancellationToken cancellationToken = default)
     {
         return _mexcApiProvider.GetContractFundingRatesAsync<T>(cancellationToken);
+    }
+
+    public Task<T?> GetMexcContractFundingRateHistoryAsync<T>(string symbol, int pageNum, int pageSize, CancellationToken cancellationToken = default)
+    {
+        return _mexcApiProvider.GetContractFundingRateHistoryAsync<T>(symbol, pageNum, pageSize, cancellationToken);
     }
 
     public Task<T?> GetMexcContractDepthAsync<T>(string symbol, CancellationToken cancellationToken = default)
@@ -201,6 +214,11 @@ public sealed class ExternalDataService : IExternalDataService
     public Task<T?> GetMexcSpotKlinesAsync<T>(string symbol, string interval, CancellationToken cancellationToken = default)
     {
         return _mexcApiProvider.GetSpotKlinesAsync<T>(symbol, interval, cancellationToken);
+    }
+
+    public Task<T?> GetMexcSpotKlinesAsync<T>(string symbol, string interval, int limit, CancellationToken cancellationToken = default)
+    {
+        return _mexcApiProvider.GetSpotKlinesAsync<T>(symbol, interval, limit, cancellationToken);
     }
 
     public Task<T?> GetMexcSpotDepthAsync<T>(string symbol, CancellationToken cancellationToken = default)

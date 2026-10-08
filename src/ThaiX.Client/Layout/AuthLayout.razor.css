@@ -2,7 +2,7 @@
 
 /* Full-page gradient background */
 .auth-layout {
-    background: radial-gradient(circle at 80% 50%, #1c1207 0%, #020202 80%);
+    background: radial-gradient(circle at 80% 50%, #0b1f4d 0%, #020202 80%);
     background-attachment: fixed;
 }
 
@@ -53,7 +53,11 @@
 
 /* ── Brand Logo ── */
 .auth-brand {
-    font-family: var(--tx-font-display, serif);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    font-family: var(--tx-font-display, sans-serif);
     font-size: 1.75rem;
     font-weight: 700;
     text-align: center;
@@ -61,6 +65,13 @@
     margin-top: 0.5rem;
     letter-spacing: -0.5px;
     color: #fff;
+}
+
+.auth-brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 auto;
+    border-radius: 0.5rem;
 }
 
 .auth-brand-accent {
@@ -172,7 +183,7 @@
 
 .auth-body ::deep .rz-link a:hover {
     text-decoration: underline;
-    color: #fcd34d;
+    color: #93c5fd;
 }
 
 .auth-body ::deep .auth-inline-links {

@@ -2,29 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using ThaiX.Client.Models.Ai;
-using ThaiX.Client.Models.ApiClients;
-using ThaiX.Client.Models.AssetPositions;
-using ThaiX.Client.Models.Auth;
-using ThaiX.Client.Models.Blog;
-using ThaiX.Client.Models.Contacts;
-using ThaiX.Client.Models.CredentialAccounts;
-using ThaiX.Client.Models.ExpenseTracker;
-using ThaiX.Client.Models.ExternalData;
-using ThaiX.Client.Models.JsonBins;
-using ThaiX.Client.Models.Lottery;
-using ThaiX.Client.Models.MasterData;
-using ThaiX.Client.Models.MarketScanner;
-using ThaiX.Client.Models.Notes;
-using ThaiX.Client.Models.Notifications;
-using ThaiX.Client.Models.Portfolios;
-using ThaiX.Client.Models.PriceAlerts;
-using ThaiX.Client.Models.Resumes;
-using ThaiX.Client.Models.Slack;
-using ThaiX.Client.Models.Trading;
-using ThaiX.Client.Models.Users;
 using ThaiX.Client.Services.Api;
-using ThaiX.Client.Services.Notifications;
 
 namespace ThaiX.Client.Services.Http.Demo;
 
@@ -58,6 +36,43 @@ public sealed partial class DemoResponseFactory
             path.Equals("api/health", StringComparison.OrdinalIgnoreCase))
         {
             return DemoEnvelope.Text("Healthy (demo)");
+        }
+
+        if (path.StartsWith("api/system-logs", StringComparison.OrdinalIgnoreCase))
+        {
+            return HandleSystemLogs(method, path);
+        }
+
+        if (path.Equals("api/public/donate-config", StringComparison.OrdinalIgnoreCase) && method == "GET")
+        {
+            return DemoEnvelope.Json(new ThaiX.Client.Models.PublicDonateConfigurationResponse
+            {
+                Success = true,
+                Data = new ThaiX.Client.Models.PublicDonateConfiguration { Enabled = false }
+            });
+        }
+
+        if (path.Equals("api/developer-tools/cmsx-proxy/test", StringComparison.OrdinalIgnoreCase) && method == "POST")
+        {
+            return DemoEnvelope.SuccessData(new
+            {
+                ProxyStatusCode = 200,
+                ProxyReasonPhrase = "OK",
+                TargetStatusCode = (int?)null,
+                TargetReasonPhrase = "Not executed in demo mode",
+                Body = "Demo mode: the proxy request was not sent.",
+                DurationMs = 0L
+            });
+        }
+
+        if (path.StartsWith("api/games", StringComparison.OrdinalIgnoreCase))
+        {
+            return await HandleGamesAsync(method, path, query, request, cancellationToken);
+        }
+
+        if (path.StartsWith("api/public-html", StringComparison.OrdinalIgnoreCase))
+        {
+            return await HandlePublicHtmlAsync(method, path, request, cancellationToken);
         }
 
         if (path.StartsWith("api/auth", StringComparison.OrdinalIgnoreCase))
@@ -184,19 +199,10 @@ public sealed partial class DemoResponseFactory
             return HandleTypedListResource(method, path, query, pageNumber, pageSize);
         }
 
-        if (method is "POST" or "PUT" or "PATCH" or "DELETE")
-        {
-            return method == "POST"
-                ? DemoEnvelope.SuccessData(Guid.NewGuid())
-                : DemoEnvelope.Success();
-        }
-
-        return DemoEnvelope.SuccessData(new Dictionary<string, object>
-        {
-            ["demo"] = true,
-            ["path"] = path,
-            ["message"] = "Demo placeholder"
-        });
+        return DemoEnvelope.Failure(
+            "DEMO_ENDPOINT_NOT_MAPPED",
+            $"No demo response is configured for {method} {path}.",
+            HttpStatusCode.NotImplemented);
     }
 
     private void EnsureDemoDataForPath(string path)

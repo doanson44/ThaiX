@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 using ThaiX.Domain.Common.Constants;
@@ -62,4 +63,87 @@ public sealed class TelegramEndpointsTests : IntegrationTestBase
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
+
+    [Fact]
+    public async Task Webhook_GroupMentionWithPriorMessage_ShouldPassContextAndReply()
+    {
+        // Arrange
+        var email = $"telegram-context-{Guid.NewGuid():N}@thaix.test";
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.BotCommandExecute });
+        await AuthenticateAsync(email, "Test@Pass123");
+
+        var chatId = $"-100{Guid.NewGuid():N}";
+        var telegramNotifications = Factory.Services.GetRequiredService<FakeTelegramNotificationService>();
+        var responder = Factory.Services.GetRequiredService<FakeBotConversationalResponder>();
+        telegramNotifications.Reset();
+        responder.Reset();
+
+        // Act
+        var incomingResponse = await Client.PostAsJsonAsync("/api/telegram/webhook", new
+        {
+            Text = "The deployment is failing",
+            ExternalUserId = "telegram-context-user",
+            ExternalChatId = chatId,
+            ChatType = "group",
+            MessageId = 1001L,
+            SenderName = "Alice"
+        });
+
+        incomingResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        telegramNotifications.ChatMessages.Should().BeEmpty();
+
+        var mentionResponse = await Client.PostAsJsonAsync("/api/telegram/webhook", new
+        {
+            Text = "Can you summarize the issue?",
+            ExternalUserId = "telegram-context-user",
+            ExternalChatId = chatId,
+            ChatType = "group",
+            MessageId = 1002L,
+            SenderName = "Bob",
+            IsBotMentioned = true
+        });
+
+        // Assert
+        incomingResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        mentionResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        responder.CallCount.Should().Be(1);
+        responder.LastMessage.Should().Contain("The deployment is failing");
+        responder.LastMessage.Should().Contain("Can you summarize the issue?");
+        telegramNotifications.ChatMessages.Should().Contain("Integration test response");
+    }
+
+
+    [Fact]
+    public async Task Webhook_GroupMentionWithCommandLikeText_ShouldResolveCommandBeforeConversationalResponder()
+    {
+        // Arrange
+        var email = $"telegram-mention-chat-{Guid.NewGuid():N}@thaix.test";
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.BotCommandExecute });
+        await AuthenticateAsync(email, "Test@Pass123");
+
+        var chatId = $"-100{Guid.NewGuid():N}";
+        var telegramNotifications = Factory.Services.GetRequiredService<FakeTelegramNotificationService>();
+        var responder = Factory.Services.GetRequiredService<FakeBotConversationalResponder>();
+        telegramNotifications.Reset();
+        responder.Reset();
+
+        // Act
+        var response = await Client.PostAsJsonAsync("/api/telegram/webhook", new
+        {
+            Text = "help",
+            ExternalUserId = "telegram-mention-user",
+            ExternalChatId = chatId,
+            ChatType = "supergroup",
+            MessageId = 2001L,
+            SenderName = "Alice",
+            IsBotMentioned = true
+        });
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        responder.CallCount.Should().Be(0);
+        telegramNotifications.RenderedChatMessages.Should().NotBeEmpty();
+        telegramNotifications.RenderedChatMessages.Should().NotContain("Integration test response");
+    }
+
 }

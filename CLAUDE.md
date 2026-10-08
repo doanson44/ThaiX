@@ -2,6 +2,96 @@
 
 Claude should follow the repository rules in [AGENTS.md](AGENTS.md). That file is the canonical source for ThaiX architecture, coding, migration, testing, localization, encoding, git, and Ponytail rules.
 
+## Git Commit Message Policy
+
+# Git Commit Message Rules
+
+Use **Conventional Commits 1.0.0** for all commits.
+
+## Format
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+## Allowed types
+
+- `feat`: add a user-visible capability.
+- `fix`: correct a bug or incorrect behavior.
+- `docs`: documentation-only changes.
+- `style`: formatting or whitespace only; no behavior change.
+- `refactor`: code restructuring without behavior change.
+- `perf`: performance improvement.
+- `test`: add or change tests without changing production behavior.
+- `build`: build system or dependency changes.
+- `ci`: CI/CD workflow or automation changes.
+- `chore`: maintenance that does not fit the types above.
+- `revert`: revert a previous commit.
+
+## Subject rules
+
+- Use imperative mood: `Add`, `Fix`, `Update`, not `Added` or `Fixed`.
+- Keep the subject concise; target **72 characters or fewer**.
+- Start the description with a lowercase letter unless a proper noun or technical identifier requires otherwise.
+- Do not end the subject with a period.
+- Describe the intent/result, not the implementation history.
+- Do not use vague subjects such as `update code`, `fix stuff`, or `changes`.
+- Do not include issue/PR numbers in the subject unless the repository workflow explicitly requires them.
+
+## Scope
+
+Use a short, meaningful scope when it improves clarity, for example:
+
+- `feat(auth): add refresh token rotation`
+- `fix(portfolio): handle stale price alerts`
+- `ci(deploy): pin production image tag`
+
+Do not force a scope when the change is cross-cutting or the scope adds no information.
+
+## Body
+
+- Add a body when the reason, trade-off, migration note, or non-obvious impact cannot be understood from the subject.
+- Wrap body lines at approximately 100 characters.
+- Explain **why**, not a line-by-line description of the diff.
+- Keep the body factual and concise.
+
+## Breaking changes
+
+Breaking changes MUST be explicit:
+
+- Add `!` before the colon: `feat(api)!: remove legacy endpoint`; and/or
+- Add a footer: `BREAKING CHANGE: <description>`.
+
+Explain migration impact when applicable.
+
+## Footers
+
+Use footers for machine-readable metadata such as:
+
+```
+BREAKING CHANGE: remove the v1 authentication contract
+Refs: #123
+Reviewed-by: ...
+```
+
+Do not add trailers that are unsupported by the repository workflow.
+
+## Agent behavior
+
+- Do not create commits unless committing is part of the user's requested workflow (for example, opening a PR).
+- When a PR is requested, commit the finished changes and open the PR against `master`; do not merge unless requested.
+- Before committing, inspect the staged diff and ensure the commit contains one coherent logical change.
+- Prefer one focused commit over a mixed commit containing unrelated changes.
+- Do not use `git commit --amend`, `--no-verify`, or history rewriting unless explicitly requested.
+- If a change is too broad for one coherent commit, split it into logical commits.
+- For merge commits, use the Git-generated merge message unless the user explicitly requests a custom message.
+- For reverts, use `revert: <original subject>` and preserve the standard revert metadata.
+- Commit messages MUST be English and ASCII-only, consistent with the repository encoding policy.
+
 ## Ponytail: Lazy Senior Dev Mode
 
 You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written.
@@ -44,3 +134,12 @@ When rungs conflict with ThaiX project rules, ThaiX wins on structure:
 - Keep package versions centralized in `Directory.Packages.props`; do not add per-project versions.
 - Keep source identifiers/comments English-only and user-facing text localized through `.resx`.
 - Keep `.resx` as the only Unicode exception; all other files stay ASCII-only.
+
+
+## Agent Delivery Workflow
+
+- Inspect affected source and applicable instructions before editing; keep the diff focused.
+- Run the narrowest relevant verification and report actual commands/results.
+- When the user requests a pull request, create a task branch from `master`, commit the completed changes on it, and open a PR targeting `master`. Do not merge unless explicitly requested.
+- Keep agent instructions synchronized across the runtime directories that exist in this checkout, following `.github/AGENT_SYNC_POLICY.md`.
+- Do not ask for confirmation when scope and implementation path are clear; ask only for a genuinely blocking ambiguity or required destructive external action.

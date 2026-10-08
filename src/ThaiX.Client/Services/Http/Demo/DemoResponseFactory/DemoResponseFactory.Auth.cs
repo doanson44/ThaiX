@@ -1,30 +1,4 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-using ThaiX.Client.Models.Ai;
-using ThaiX.Client.Models.ApiClients;
-using ThaiX.Client.Models.AssetPositions;
 using ThaiX.Client.Models.Auth;
-using ThaiX.Client.Models.Blog;
-using ThaiX.Client.Models.Contacts;
-using ThaiX.Client.Models.CredentialAccounts;
-using ThaiX.Client.Models.ExpenseTracker;
-using ThaiX.Client.Models.ExternalData;
-using ThaiX.Client.Models.JsonBins;
-using ThaiX.Client.Models.Lottery;
-using ThaiX.Client.Models.MasterData;
-using ThaiX.Client.Models.MarketScanner;
-using ThaiX.Client.Models.Notes;
-using ThaiX.Client.Models.Notifications;
-using ThaiX.Client.Models.Portfolios;
-using ThaiX.Client.Models.PriceAlerts;
-using ThaiX.Client.Models.Resumes;
-using ThaiX.Client.Models.Slack;
-using ThaiX.Client.Models.Trading;
-using ThaiX.Client.Models.Users;
-using ThaiX.Client.Services.Api;
-using ThaiX.Client.Services.Notifications;
 
 
 namespace ThaiX.Client.Services.Http.Demo;
@@ -47,6 +21,29 @@ public sealed partial class DemoResponseFactory
         if (method == "POST" && path.Equals("api/auth/logout", StringComparison.OrdinalIgnoreCase))
         {
             return DemoEnvelope.Success();
+        }
+
+        if (method == "POST" && path.Equals("api/auth/email-otp/request", StringComparison.OrdinalIgnoreCase))
+        {
+            var now = DateTime.UtcNow;
+            return DemoEnvelope.SuccessData(new RequestEmailOtpResponse
+            {
+                ChallengeId = Guid.NewGuid(),
+                ExpiresAt = now.AddMinutes(10),
+                ResendAfter = now.AddSeconds(60),
+                CodeLength = 6
+            });
+        }
+
+        if (method == "POST" && path.Equals("api/auth/email-otp/verify", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.SuccessData(new LoginResponse
+            {
+                Token = _adminToken,
+                TokenType = "Bearer",
+                ExpiresIn = 3600 * 24 * 365,
+                RequiresTwoFactor = false
+            });
         }
 
         if (method == "POST" && path.Equals("api/auth/register", StringComparison.OrdinalIgnoreCase))
@@ -147,6 +144,13 @@ public sealed partial class DemoResponseFactory
                 ["PhoneNumber"] = "",
                 ["TwoFactorEnabled"] = "false"
             });
+        }
+
+        if (method == "GET" && path.Equals("api/account/external-login/link-ticket", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.Failure(
+                "DEMO_EXTERNAL_LOGIN_UNAVAILABLE",
+                "External login linking is unavailable in demo mode.");
         }
 
         if (path.Equals("api/account/external-logins", StringComparison.OrdinalIgnoreCase))

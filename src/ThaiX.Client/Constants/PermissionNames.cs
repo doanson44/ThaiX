@@ -11,6 +11,10 @@ public static class PermissionNames
     public const string UserManageLockout = "User.ManageLockout";
     public const string UserResetPassword = "User.ResetPassword";
 
+    public const string FileRead = "File.Read";
+    public const string FileWrite = "File.Write";
+    public const string FileDelete = "File.Delete";
+
     public const string MasterDataRead = "MasterData.Read";
     public const string MasterDataWrite = "MasterData.Write";
     public const string MasterDataDelete = "MasterData.Delete";
@@ -19,6 +23,7 @@ public static class PermissionNames
     public const string ContactWrite = "Contact.Write";
     public const string ContactDelete = "Contact.Delete";
     public const string SystemAdmin = "System.Admin";
+    public const string SystemViewLogs = "System.ViewLogs";
 
     public const string ChainBrokerDataRead = "ChainBrokerData.Read";
     public const string ChainBrokerDataSync = "ChainBrokerData.Sync";
@@ -113,6 +118,9 @@ public static class PermissionNames
             UserManagePermissions,
             UserManageLockout,
             UserResetPassword,
+            FileRead,
+            FileWrite,
+            FileDelete,
             MasterDataRead,
             MasterDataWrite,
             MasterDataDelete,
@@ -120,6 +128,7 @@ public static class PermissionNames
             ContactWrite,
             ContactDelete,
             SystemAdmin,
+            SystemViewLogs,
             ChainBrokerDataRead,
             ChainBrokerDataSync,
             TcbsTop10DataSync,

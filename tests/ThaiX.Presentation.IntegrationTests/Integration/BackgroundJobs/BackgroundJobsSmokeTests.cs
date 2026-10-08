@@ -4,8 +4,6 @@ using ThaiX.Application.Common.Interfaces;
 using ThaiX.Application.Features.BotCommands.Common;
 using ThaiX.Application.Trading;
 using ThaiX.Domain.Aggregates.Blog;
-using ThaiX.Domain.Aggregates.TcbsTop10;
-using ThaiX.Domain.Aggregates.TradingSuggestions;
 using ThaiX.Infrastructure.BackgroundJobs;
 using ThaiX.Presentation.IntegrationTests.Infrastructure;
 
@@ -33,11 +31,11 @@ public sealed class BackgroundJobsSmokeTests : IntegrationTestBase
             typeof(ChainBrokerProjectsSyncJob),
             typeof(ChainBrokerUnlocksSyncJob),
             typeof(ContactImportJobProcessor),
-            typeof(ContactImportJobScheduler),
             typeof(IWealthClubTop10SyncJob),
             typeof(MexcMarketScannerJob),
             typeof(MexcSpotWeeklySuggestionJob),
             typeof(OutboxProcessorJob),
+            typeof(EmailOtpChallengeCleanupJob),
             typeof(PersistWeeklySuggestionReportJob),
             typeof(PriceAlertCheckerJob),
             typeof(TopStocksWeeklySuggestionJob),
@@ -127,6 +125,7 @@ public sealed class BackgroundJobsSmokeTests : IntegrationTestBase
         var mexcSpotWeekly = provider.GetRequiredService<MexcSpotWeeklySuggestionJob>();
         var topStocksWeekly = provider.GetRequiredService<TopStocksWeeklySuggestionJob>();
         var twentyFourHMoneyTransactions = provider.GetRequiredService<TwentyFourHMoneyTransactionSyncJob>();
+        var emailOtpCleanup = provider.GetRequiredService<EmailOtpChallengeCleanupJob>();
 
         // Act
         await InvokeWithPreCanceledToken(ct => botTradeSuggestion.RunAsync(
@@ -150,6 +149,7 @@ public sealed class BackgroundJobsSmokeTests : IntegrationTestBase
         await InvokeWithPreCanceledToken(ct => mexcSpotWeekly.RunAsync(ct));
         await InvokeWithPreCanceledToken(ct => topStocksWeekly.RunAsync(ct));
         await InvokeWithPreCanceledToken(ct => twentyFourHMoneyTransactions.RunAsync(ct));
+        await InvokeWithPreCanceledToken(ct => emailOtpCleanup.CleanupExpiredChallenges(ct));
 
         // Assert
         true.Should().BeTrue();

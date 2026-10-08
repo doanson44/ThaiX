@@ -5,6 +5,9 @@ namespace ThaiX.Client.Services.Auth;
 public interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default);
+    Task<RequestEmailOtpResponse> RequestEmailOtpAsync(RequestEmailOtpRequest request, CancellationToken cancellationToken = default);
+    Task<LoginResponse> VerifyEmailOtpAsync(VerifyEmailOtpRequest request, CancellationToken cancellationToken = default);
+    Task UpdateLoginSettingsAsync(UpdateLoginSettingsRequest request, CancellationToken cancellationToken = default);
     Task<LoginResponse> LoginWith2faAsync(LoginWith2faRequest request, CancellationToken cancellationToken = default);
     Task<LoginResponse> LoginWithRecoveryCodeAsync(LoginWithRecoveryCodeRequest request, CancellationToken cancellationToken = default);
     Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default);
@@ -29,6 +32,7 @@ public interface IAuthService
     Task<GenerateRecoveryCodesResponse> GenerateRecoveryCodesAsync(CancellationToken cancellationToken = default);
 
     // External Logins
+    Task<string> GetExternalLoginLinkUrlAsync(CancellationToken cancellationToken = default);
     Task<ExternalLoginsResponse> GetExternalLoginsAsync(CancellationToken cancellationToken = default);
     Task RemoveExternalLoginAsync(RemoveExternalLoginRequest request, CancellationToken cancellationToken = default);
 

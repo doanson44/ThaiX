@@ -2,8 +2,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using MySqlConnector;
 using System.Security.Claims;
 using ThaiX.Application.Common.Constants;
+using ThaiX.Infrastructure.Configuration;
 using ThaiX.Infrastructure.Identity;
 
 namespace ThaiX.Infrastructure.Persistence;
@@ -21,6 +24,11 @@ public static class DbInitializer
             var context = services.GetRequiredService<ApplicationDbContext>();
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
+            var seedSettings = services.GetRequiredService<IOptions<SeedSettings>>().Value;
+
+            // Ensure MariaDB compatibility for collations
+            await EnsureMariaDbCollationCompatAsync(context, logger);
+            await EnsureDatabaseDefaultCollationAsync(context, logger);
 
             // Apply pending migrations
             logger.LogInformation("Applying database migrations...");
@@ -31,7 +39,7 @@ public static class DbInitializer
             await SeedRolesAsync(roleManager, logger);
 
             // Seed admin user with permissions
-            await SeedAdminUserAsync(userManager, logger);
+            await SeedAdminUserAsync(userManager, seedSettings, logger);
         }
         catch (Exception ex)
         {
@@ -69,11 +77,14 @@ public static class DbInitializer
         }
     }
 
-    private static async Task SeedAdminUserAsync(UserManager<ApplicationUser> userManager, ILogger logger)
+    private static async Task SeedAdminUserAsync(
+        UserManager<ApplicationUser> userManager,
+        SeedSettings settings,
+        ILogger logger)
     {
-        const string adminEmail = "admin@app.example.invalid";
-        const string username = "admin";
-        const string adminPassword = "P@ssw0rd"; // Change in production
+        var adminEmail = settings.AdminEmail;
+        var username = settings.AdminUsername;
+        var adminPassword = settings.AdminPassword;
 
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
@@ -136,6 +147,57 @@ public static class DbInitializer
                 await userManager.AddClaimsAsync(adminUser, missingPermissions);
                 logger.LogInformation("Added {Count} missing permissions to admin user", missingPermissions.Count);
             }
+        }
+    }
+
+    // MariaDB 10.10+ returns NULL for uca1400_* collations (MDEV-27009), which crashes
+    // MySql.EntityFrameworkCore's connection-open character-set load (InvalidCastException).
+    // MySqlConnector is unaffected, so use it to set the compat flag before the Oracle
+    // provider opens its first connection. Best-effort: missing SUPER privilege just logs.
+    private static async Task EnsureMariaDbCollationCompatAsync(ApplicationDbContext context, ILogger logger)
+    {
+        var connectionString = context.Database.GetConnectionString();
+        if (string.IsNullOrEmpty(connectionString)) return;
+
+        try
+        {
+            await using var connection = new MySqlConnection(connectionString);
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SET GLOBAL old_mode = 'UTF8_IS_UTF8MB3,NO_NULL_COLLATION_IDS';";
+            await command.ExecuteNonQueryAsync();
+            logger.LogInformation("MariaDB old_mode compatibility flag applied");
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not apply MariaDB old_mode compatibility flag; continuing");
+        }
+    }
+
+    // New tables inherit the database default collation; a mismatch with existing
+    // utf8mb4_unicode_ci key columns makes CREATE TABLE ... FOREIGN KEY fail (errno 150).
+    private static async Task EnsureDatabaseDefaultCollationAsync(ApplicationDbContext context, ILogger logger)
+    {
+        const string expected = "utf8mb4_unicode_ci";
+        var connectionString = context.Database.GetConnectionString();
+        if (string.IsNullOrEmpty(connectionString)) return;
+
+        try
+        {
+            await using var connection = new MySqlConnection(connectionString);
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()";
+            var current = (string?)await command.ExecuteScalarAsync();
+            if (string.Equals(current, expected, StringComparison.OrdinalIgnoreCase)) return;
+
+            command.CommandText = $"ALTER DATABASE `{connection.Database.Replace("`", "``")}` CHARACTER SET utf8mb4 COLLATE {expected}";
+            await command.ExecuteNonQueryAsync();
+            logger.LogInformation("Database default collation changed from {Current} to {Expected}", current, expected);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not align database default collation; continuing");
         }
     }
 }

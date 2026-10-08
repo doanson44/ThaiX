@@ -12,9 +12,9 @@
 
 @if (string.IsNullOrEmpty(SessionToken))
 {
-    <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+    <ThaiXAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
         @L[RK.Account.LoginWith2faNoSession]
-    </RadzenAlert>
+    </ThaiXAlert>
     <div class="mt-3">
         <RadzenLink Path="/auth/login" Text="@L[RK.Auth.LoginLinkGoToLogin]" />
     </div>
@@ -34,12 +34,12 @@ else if (!_useRecoveryCode)
         </div>
 
         <div class="mb-3">
-            <RadzenButton Text="@L[RK.Account.LoginWith2faSubmit]"
+            <ThaiXButton Text="@L[RK.Account.LoginWith2faSubmit]"
                           Icon="verified"
                           ButtonType="ButtonType.Submit"
                           Disabled="@_isSubmitting"
                           IsBusy="@_isSubmitting"
-                          BusyText="@L[RK.Common.Loading]"
+                          BusyText="@L[RK.Common.Loading].Value"
                           ButtonStyle="ButtonStyle.Primary"
                           class="w-100" />
         </div>
@@ -66,12 +66,12 @@ else
         </div>
 
         <div class="mb-3">
-            <RadzenButton Text="@L[RK.Account.LoginWith2faSubmitRecovery]"
+            <ThaiXButton Text="@L[RK.Account.LoginWith2faSubmitRecovery]"
                           Icon="key"
                           ButtonType="ButtonType.Submit"
                           Disabled="@_isSubmitting"
                           IsBusy="@_isSubmitting"
-                          BusyText="@L[RK.Common.Loading]"
+                          BusyText="@L[RK.Common.Loading].Value"
                           ButtonStyle="ButtonStyle.Warning"
                           class="w-100" />
         </div>

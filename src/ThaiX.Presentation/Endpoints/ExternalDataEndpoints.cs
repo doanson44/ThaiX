@@ -25,11 +25,16 @@ using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetCoinGeckoCoi
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetCommodities;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetCryptocurrencies;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetCurrencies;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetInvestingVnIndexAnalysis;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMarketDashboard;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcBitcoinAnalysis;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractDepth;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractFundingRateHistory;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractFundingRates;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractKline;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractTickerBySymbol;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractTickers;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcGoldAnalysis;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcSpotDepth;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcSpotKlines;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcSpotTicker24Hr;
@@ -48,8 +53,11 @@ using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetVnDirectTech
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetVnDirectTopStocks;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetYahooFinanceVix;
 using ThaiX.Application.Features.TcbsTop10.Queries.GetTcbsTop10Portfolios;
+using ThaiX.Application.Features.TcbsTop10.Commands.ManualSyncPotentialStocks;
+using ThaiX.Application.Features.TcbsTop10.Queries.PreviewPotentialStocksHtml;
 using ThaiX.Presentation.Extensions;
 using ThaiX.Presentation.Models;
+using ThaiX.Presentation.Resources;
 
 namespace ThaiX.Presentation.Endpoints;
 
@@ -64,12 +72,15 @@ public static class ExternalDataEndpoints
         MapBankInterestRatesEndpoints(endpoints);
         MapBankDepositRatesEndpoints(endpoints);
         MapMarketDataEndpoints(endpoints);
+        MapMarketDashboardEndpoints(endpoints);
+        MapCombinedMarketAssessmentEndpoints(endpoints);
         MapBybitEndpoints(endpoints);
         MapBinanceEndpoints(endpoints);
         MapMexcEndpoints(endpoints);
         MapDragonCapitalEndpoints(endpoints);
         MapSacombankEndpoints(endpoints);
         MapYahooFinanceEndpoints(endpoints);
+        MapInvestingEndpoints(endpoints);
         MapChainBrokerEndpoints(endpoints);
         MapKetQuaDienToanEndpoints(endpoints);
         MapTcbsTop10Endpoints(endpoints);
@@ -749,6 +760,26 @@ public static class ExternalDataEndpoints
         .WithDescription("Get Binance spot 24hr tickers. Without symbol returns all symbols; with symbol query returns one ticker (example: BTCUSDT).");
     }
 
+    private static void MapMarketDashboardEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        var group = endpoints.MapGroup("/api/external-data/market/dashboard")
+            .WithTags("External Data - Market Data");
+
+        group.MapGet("/", async (
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(new GetMarketDashboardQuery(), cancellationToken);
+            var response = ApiResponse<MarketDashboardResponse>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .AllowAnonymous()
+        .WithName("GetMarketDashboard")
+        .WithDescription("Get VIX, VNINDEX, Bitcoin, and gold analysis snapshots in one request.");
+    }
+
     private static void MapMexcEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/external-data/mexc")
@@ -794,10 +825,12 @@ public static class ExternalDataEndpoints
         .WithDescription("Get MEXC contract ticker data. Without symbol returns all market tickers; with symbol query (example: BTC_USDT) returns one ticker.");
 
         // GET /api/external-data/mexc/contract-kline/{symbol}
-        // GET /api/external-data/mexc/contract-kline/{symbol}?interval=Min15
+        // GET /api/external-data/mexc/contract-kline/{symbol}?interval=Min15&start=...&end=...
         group.MapGet("/contract-kline/{symbol}", async (
             string symbol,
             string? interval,
+            long? start,
+            long? end,
             IMediator mediator,
             HttpContext httpContext,
             CancellationToken cancellationToken) =>
@@ -805,7 +838,9 @@ public static class ExternalDataEndpoints
             var query = new GetMexcContractKlineQuery
             {
                 Symbol = symbol,
-                Interval = interval
+                Interval = interval,
+                Start = start,
+                End = end
             };
 
             var result = await mediator.Send(query, cancellationToken);
@@ -826,7 +861,7 @@ public static class ExternalDataEndpoints
         })
         .RequireAuthorization(Domain.Common.Constants.Permissions.MasterDataRead)
         .WithName("GetMexcContractKline")
-        .WithDescription("Get MEXC contract kline data by symbol with optional interval. Supported interval: Min1, Min5, Min15, Min30, Min60, Hour4, Hour8, Day1, Week1, Month1. Defaults to Min1 when omitted.");
+        .WithDescription("Get MEXC contract kline data by symbol with optional interval and Unix-second start/end timestamps. Supported interval: Min1, Min5, Min15, Min30, Min60, Hour4, Hour8, Day1, Week1, Month1. Defaults to Min1 when omitted; MEXC returns at most 2000 data points per request.");
 
         // GET /api/external-data/mexc/funding-rate
         group.MapGet("/funding-rate", async (
@@ -844,6 +879,45 @@ public static class ExternalDataEndpoints
         .RequireAuthorization(Domain.Common.Constants.Permissions.MasterDataRead)
         .WithName("GetMexcContractFundingRates")
         .WithDescription("Get MEXC contract funding rates for all symbols.");
+
+        // GET /api/external-data/mexc/funding-rate/history/{symbol}?startTime=...&endTime=...
+        // GET /api/external-data/mexc/funding-rate/history/{symbol}?pageNum=1&pageSize=20
+        group.MapGet("/funding-rate/history/{symbol}", async (
+            string symbol,
+            int? pageNum,
+            int? pageSize,
+            long? startTime,
+            long? endTime,
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var hasTimeRange = startTime.HasValue || endTime.HasValue;
+            var result = await mediator.Send(new GetMexcContractFundingRateHistoryQuery
+            {
+                Symbol = symbol,
+                PageNum = hasTimeRange ? 1 : pageNum ?? 1,
+                PageSize = hasTimeRange ? 1000 : pageSize ?? 20,
+                StartTime = startTime,
+                EndTime = endTime
+            }, cancellationToken);
+
+            if (!result.Success)
+            {
+                var errorResponse = ApiResponse<MexcContractFundingRateHistoryResponse>.ErrorResult(
+                    "INVALID_FUNDING_RATE_HISTORY_REQUEST",
+                    result.Message ?? "Invalid funding rate history request");
+                errorResponse.Metadata.CorrelationId = httpContext.GetCorrelationId();
+                return Results.BadRequest(errorResponse);
+            }
+
+            var response = ApiResponse<MexcContractFundingRateHistoryResponse>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.MasterDataRead)
+        .WithName("GetMexcContractFundingRateHistory")
+        .WithDescription("Get MEXC contract funding rate settlement history by symbol. Supports pageNum/pageSize pagination, or startTime/endTime as inclusive Unix timestamps in milliseconds to retrieve all settlements in a time range (maximum 1000 records per upstream page).");
 
         // GET /api/external-data/mexc/contract-depth/{symbol}
         group.MapGet("/contract-depth/{symbol}", async (
@@ -945,6 +1019,56 @@ public static class ExternalDataEndpoints
         .WithName("GetMexcSpotKlines")
         .WithDescription("Get MEXC spot klines by symbol and interval. Supported interval: 1m, 5m, 15m, 30m, 60m, 4h, 1d, 1W, 1M.");
 
+        // GET /api/external-data/mexc/gold-analysis
+        group.MapGet("/gold-analysis", async (
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(new GetMexcGoldAnalysisQuery(), cancellationToken);
+
+            if (!result.Success)
+            {
+                var errorResponse = ApiResponse<MexcGoldAnalysisResponse>.ErrorResult(
+                    "GOLD_MARKET_DATA_UNAVAILABLE",
+                    result.Message ?? "Unable to retrieve gold market data.");
+                errorResponse.Metadata.CorrelationId = httpContext.GetCorrelationId();
+                return Results.BadRequest(errorResponse);
+            }
+
+            var response = ApiResponse<MexcGoldAnalysisResponse>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .AllowAnonymous()
+        .WithName("GetMexcGoldAnalysis")
+        .WithDescription("Get 500 daily GOLD(XAUT)USDT spot candles and calculate technical indicators and market analysis using the shared kline pipeline.");
+
+        // GET /api/external-data/mexc/bitcoin-analysis
+        group.MapGet("/bitcoin-analysis", async (
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(new GetMexcBitcoinAnalysisQuery(), cancellationToken);
+
+            if (!result.Success)
+            {
+                var errorResponse = ApiResponse<MexcBitcoinAnalysisResponse>.ErrorResult(
+                    "BITCOIN_MARKET_DATA_UNAVAILABLE",
+                    result.Message ?? "Unable to retrieve Bitcoin market data.");
+                errorResponse.Metadata.CorrelationId = httpContext.GetCorrelationId();
+                return Results.BadRequest(errorResponse);
+            }
+
+            var response = ApiResponse<MexcBitcoinAnalysisResponse>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .AllowAnonymous()
+        .WithName("GetMexcBitcoinAnalysis")
+        .WithDescription("Get 500 daily BTCUSDT spot candles and calculate technical indicators and market analysis using the shared kline pipeline.");
+
         // GET /api/external-data/mexc/spot-depth/{symbol}
         group.MapGet("/spot-depth/{symbol}", async (
             string symbol,
@@ -1031,6 +1155,164 @@ public static class ExternalDataEndpoints
         .WithDescription("Get Sacombank exchange rates for currencies and gold (SJC, SBJ). Data is cached for 5 minutes.");
     }
 
+    private static void MapInvestingEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        var group = endpoints.MapGroup("/api/external-data/investing")
+            .WithTags("External Data - Investing.com");
+
+        // GET /api/external-data/investing/vnindex/analysis
+        group.MapGet("/vnindex/analysis", async (
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(new GetInvestingVnIndexAnalysisQuery(), cancellationToken);
+            var response = ApiResponse<InvestingVnIndexAnalysisResponse>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .AllowAnonymous()
+        .WithName("GetInvestingVnIndexAnalysis")
+        .WithDescription("Analyze daily VNINDEX candles using ThaiX's existing indicator and kline execution engines.");
+
+        group.MapPost("/vnindex/analysis/verdict", async (
+            GetInvestingVnIndexVerdictRequest request,
+            IAiTextGenerationService ai,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(25));
+
+            var systemPrompt = AiPromptResources.Get("Market.VnIndex.System").WithCurrentCultureInstruction();
+
+            var prompt = AiPromptResources.Format(
+                "Market.VnIndex.User",
+                request.Symbol,
+                Fmt(request.Close),
+                Fmt(request.Ema9),
+                Fmt(request.Ema21),
+                Fmt(request.Ema50),
+                Fmt(request.Rsi14),
+                Fmt(request.Atr14),
+                Fmt(request.AverageVolume20),
+                Fmt(request.HighestHigh20),
+                Fmt(request.LowestLow20),
+                request.Trend,
+                request.Momentum,
+                request.Setup,
+                request.Signal,
+                request.Confidence,
+                request.HistoryCount);
+
+            var result = await ai.GenerateAsync(prompt, systemPrompt, cts.Token);
+            var response = ApiResponse<InvestingVnIndexVerdictResponse>.SuccessResult(
+                new InvestingVnIndexVerdictResponse { Commentary = result.Text.Trim() });
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.MasterDataRead)
+        .WithName("GetInvestingVnIndexVerdict")
+        .WithDescription("AI commentary on the current VNINDEX technical analysis snapshot.");
+    }
+
+    private static void MapCombinedMarketAssessmentEndpoints(IEndpointRouteBuilder endpoints)
+    {
+        var group = endpoints.MapGroup("/api/external-data/market/assessment")
+            .WithTags("External Data - Market Assessment");
+
+        group.MapPost("/", async (
+            CombinedMarketAssessmentRequest request,
+            IAiTextGenerationService ai,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromSeconds(25));
+
+            var systemPrompt = AiPromptResources.Get("Market.Combined.System").WithCurrentCultureInstruction();
+
+            var prompt = AiPromptResources.Format(
+                "Market.Combined.User",
+                request.Vix.Symbol,
+                Fmt(request.Vix.CurrentValue),
+                Fmt(request.Vix.Ema10),
+                Fmt(request.Vix.Ema20),
+                Fmt(request.Vix.Momentum3D),
+                Fmt(request.Vix.Momentum5D),
+                request.Vix.Percentile.ToString("P0"),
+                request.Vix.IsSpike,
+                request.Vix.Regime,
+                request.VnIndex.Symbol,
+                Fmt(request.VnIndex.Close),
+                Fmt(request.VnIndex.Ema9),
+                Fmt(request.VnIndex.Ema21),
+                Fmt(request.VnIndex.Ema50),
+                Fmt(request.VnIndex.Rsi14),
+                Fmt(request.VnIndex.Atr14),
+                Fmt(request.VnIndex.AverageVolume20),
+                Fmt(request.VnIndex.HighestHigh20),
+                Fmt(request.VnIndex.LowestLow20),
+                request.VnIndex.Trend,
+                request.VnIndex.Momentum,
+                request.VnIndex.Setup,
+                request.VnIndex.Signal,
+                request.VnIndex.Confidence,
+                request.VnIndex.HistoryCount,
+                request.Bitcoin.Symbol,
+                Fmt(request.Bitcoin.Price),
+                Fmt(request.Bitcoin.ChangePct),
+                Fmt(request.Bitcoin.Ema9),
+                Fmt(request.Bitcoin.Ema21),
+                Fmt(request.Bitcoin.Ema50),
+                Fmt(request.Bitcoin.Rsi14),
+                Fmt(request.Bitcoin.Atr14),
+                Fmt(request.Bitcoin.AverageVolume20),
+                Fmt(request.Bitcoin.HighestHigh20),
+                Fmt(request.Bitcoin.LowestLow20),
+                request.Bitcoin.Trend,
+                request.Bitcoin.Momentum,
+                request.Bitcoin.Setup,
+                request.Bitcoin.Signal,
+                Fmt(request.Bitcoin.Confidence),
+                request.Bitcoin.HistoryCount,
+                Fmt(request.Bitcoin.Entry),
+                Fmt(request.Bitcoin.StopLoss),
+                Fmt(request.Bitcoin.TakeProfit1),
+                Fmt(request.Bitcoin.TakeProfit2),
+                request.Gold.Symbol,
+                Fmt(request.Gold.Price),
+                Fmt(request.Gold.ChangePct),
+                Fmt(request.Gold.Ema9),
+                Fmt(request.Gold.Ema21),
+                Fmt(request.Gold.Ema50),
+                Fmt(request.Gold.Rsi14),
+                Fmt(request.Gold.Atr14),
+                Fmt(request.Gold.AverageVolume20),
+                Fmt(request.Gold.HighestHigh20),
+                Fmt(request.Gold.LowestLow20),
+                request.Gold.Trend,
+                request.Gold.Momentum,
+                request.Gold.Setup,
+                request.Gold.Signal,
+                Fmt(request.Gold.Confidence),
+                request.Gold.HistoryCount,
+                Fmt(request.Gold.Entry),
+                Fmt(request.Gold.StopLoss),
+                Fmt(request.Gold.TakeProfit1),
+                Fmt(request.Gold.TakeProfit2));
+
+            var result = await ai.GenerateAsync(prompt, systemPrompt, cts.Token);
+            var response = ApiResponse<CombinedMarketAssessmentResponse>.SuccessResult(
+                new CombinedMarketAssessmentResponse { Commentary = result.Text.Trim() });
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.MasterDataRead)
+        .WithName("GetCombinedMarketAssessment")
+        .WithDescription("Generate one AI assessment covering VIX, VNINDEX technical conditions, and the overall market.");
+    }
+
     private static void MapYahooFinanceEndpoints(IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/external-data/yahoo-finance")
@@ -1067,24 +1349,19 @@ public static class ExternalDataEndpoints
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(TimeSpan.FromSeconds(25));
 
-            var systemPrompt = (
-                "You are a macro markets analyst commenting on the CBOE Volatility Index (VIX) for a " +
-                "retail trader/investor. Based on the data given, explain what the current VIX level and " +
-                "regime mean for risk appetite, liquidity, and capital flows right now, and give a direct, " +
-                "practical takeaway for someone managing a stock/crypto portfolio. Be concrete and confident — " +
-                "no wishy-washy disclaimers. Return 2-4 sentences, no preamble.")
-                .WithCurrentCultureInstruction();
+            var systemPrompt = AiPromptResources.Get("Market.Vix.System").WithCurrentCultureInstruction();
 
-            var prompt =
-                $"Symbol: {request.Symbol}\n" +
-                $"Current Value: {Fmt(request.CurrentValue)}\n" +
-                $"EMA10: {Fmt(request.Ema10)}\n" +
-                $"EMA20: {Fmt(request.Ema20)}\n" +
-                $"Momentum 3D: {Fmt(request.Momentum3D)}\n" +
-                $"Momentum 5D: {Fmt(request.Momentum5D)}\n" +
-                $"Percentile (vs history): {request.Percentile:P0}\n" +
-                $"Is Spike: {request.IsSpike}\n" +
-                $"Regime: {request.Regime}";
+            var prompt = AiPromptResources.Format(
+                "Market.Vix.User",
+                request.Symbol,
+                Fmt(request.CurrentValue),
+                Fmt(request.Ema10),
+                Fmt(request.Ema20),
+                Fmt(request.Momentum3D),
+                Fmt(request.Momentum5D),
+                request.Percentile.ToString("P0"),
+                request.IsSpike,
+                request.Regime);
 
             var result = await ai.GenerateAsync(prompt, systemPrompt, cts.Token);
 
@@ -1346,6 +1623,40 @@ public static class ExternalDataEndpoints
         .WithName("GetTcbsTop10Portfolios")
         .WithDescription("Get all TCBS Top 10 monthly portfolio updates from the local database (synced daily), sorted by most recent first. Returns full data including added/removed tickers and image GUIDs.");
 
+        // POST /api/external-data/tcbs-top10/manual-sync/preview
+        group.MapPost("/manual-sync/preview", async (
+            ManualSyncTcbsPotentialStocksRequest request,
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                new PreviewPotentialStocksHtmlQuery(request.Html), cancellationToken);
+            var response = ApiResponse<ManualSyncPotentialStocksResult>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.TcbsTop10DataSync)
+        .WithName("PreviewTcbsPotentialStocksHtml")
+        .WithDescription("Preview tickers detected in rendered TCBS PotentialStocks HTML.");
+
+        // POST /api/external-data/tcbs-top10/manual-sync
+        group.MapPost("/manual-sync", async (
+            ManualSyncTcbsPotentialStocksRequest request,
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                new ManualSyncPotentialStocksCommand(request.Html), cancellationToken);
+            var response = ApiResponse<ManualSyncPotentialStocksResult>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.TcbsTop10DataSync)
+        .WithName("ManualSyncTcbsPotentialStocks")
+        .WithDescription("Manually sync rendered TCBS PotentialStocks HTML.");
+
         // POST /api/external-data/tcbs-top10/sync
         group.MapPost("/sync", (
             IBackgroundJobClient jobClient,
@@ -1362,6 +1673,33 @@ public static class ExternalDataEndpoints
         .WithName("TriggerTcbsTop10Sync")
         .WithDescription("Manually trigger the TCBS Top 10 sync job. Returns the Hangfire job ID. Requires TcbsTop10Data.Sync permission.");
     }
+}
+
+public sealed record ManualSyncTcbsPotentialStocksRequest(string Html);
+
+public sealed record GetInvestingVnIndexVerdictRequest
+{
+    public string Symbol { get; init; } = "VNINDEX";
+    public decimal? Close { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+}
+
+public sealed record InvestingVnIndexVerdictResponse
+{
+    public string Commentary { get; init; } = string.Empty;
 }
 
 public sealed record GetVixVerdictRequest
@@ -1382,3 +1720,66 @@ public sealed record VixVerdictResponse
     public string Commentary { get; init; } = string.Empty;
 }
 
+
+public sealed record CombinedMarketAssessmentRequest
+{
+    public required GetVixVerdictRequest Vix { get; init; }
+    public required GetInvestingVnIndexVerdictRequest VnIndex { get; init; }
+    public GetBitcoinMarketAssessmentRequest Bitcoin { get; init; } = new();
+    public GetGoldMarketAssessmentRequest Gold { get; init; } = new();
+}
+
+public sealed record GetBitcoinMarketAssessmentRequest
+{
+    public string Symbol { get; init; } = "BTCUSDT";
+    public decimal Price { get; init; }
+    public decimal ChangePct { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+    public decimal? Entry { get; init; }
+    public decimal? StopLoss { get; init; }
+    public decimal? TakeProfit1 { get; init; }
+    public decimal? TakeProfit2 { get; init; }
+}
+
+public sealed record GetGoldMarketAssessmentRequest
+{
+    public string Symbol { get; init; } = "XAUTUSDT";
+    public decimal Price { get; init; }
+    public decimal ChangePct { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+    public decimal? Entry { get; init; }
+    public decimal? StopLoss { get; init; }
+    public decimal? TakeProfit1 { get; init; }
+    public decimal? TakeProfit2 { get; init; }
+}
+
+public sealed record CombinedMarketAssessmentResponse
+{
+    public string Commentary { get; init; } = string.Empty;
+}

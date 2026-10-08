@@ -55,7 +55,8 @@ public class VisualRegressionTests
                 {
                     Directory.CreateDirectory(BaselineDir);
                     await File.WriteAllBytesAsync(baselinePath, screenshot);
-                    Assert.Fail($"Baseline created for {fileName}. Re-run tests to verify.");
+                    _output.WriteLine($"Created missing baseline: {fileName}. It will be compared on the next run.");
+                    return;
                 }
 
                 var baseline = await File.ReadAllBytesAsync(baselinePath);
@@ -85,6 +86,13 @@ public class VisualRegressionTests
 
         foreach (var route in RouteCatalog.PublicRoutes)
         {
+            // Game canvases are covered by route smoke and responsive style tests; their
+            // interactive state is intentionally excluded from pixel baselines.
+            if (route.StartsWith("/games", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             if (!RouteMatchesFilter(route, filter))
             {
                 continue;

@@ -8,10 +8,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Testcontainers.MariaDb;
 using ThaiX.Application.Common.Interfaces;
 using ThaiX.Application.Common.Interfaces.MarketScanner;
+using ThaiX.Application.Features.BotCommands.Common;
 using ThaiX.Infrastructure.BackgroundJobs;
 using ThaiX.Infrastructure.Configuration;
 using ThaiX.Infrastructure.Persistence;
@@ -33,7 +33,7 @@ public sealed class ThaiXWebApplicationFactory : WebApplicationFactory<Program>,
         .Build();
 
     /// <summary>
-    /// The connection string for the Testcontainers SQL Server instance.
+    /// The connection string for the Testcontainers MariaDB instance.
     /// Available after <see cref="InitializeAsync"/> completes.
     /// </summary>
     public string ConnectionString => _dbContainer.GetConnectionString();
@@ -93,38 +93,26 @@ public sealed class ThaiXWebApplicationFactory : WebApplicationFactory<Program>,
 
             // Replace Slack notification with a no-op for deterministic tests.
             services.RemoveAll<ISlackNotificationService>();
-            services.AddScoped<ISlackNotificationService, FakeSlackNotificationService>();
+            services.AddSingleton<FakeSlackNotificationService>();
+            services.AddSingleton<ISlackNotificationService>(provider => provider.GetRequiredService<FakeSlackNotificationService>());
 
             // Replace Telegram notification with a no-op for deterministic tests.
             services.RemoveAll<ITelegramNotificationService>();
-            services.AddScoped<ITelegramNotificationService, FakeTelegramNotificationService>();
+            services.AddSingleton<FakeTelegramNotificationService>();
+            services.AddSingleton<ITelegramNotificationService>(provider => provider.GetRequiredService<FakeTelegramNotificationService>());
+
+            services.RemoveAll<IBotCommandIntentResolver>();
+            services.AddSingleton<IBotCommandIntentResolver, FakeBotCommandIntentResolver>();
+            services.RemoveAll<IBotConversationalResponder>();
+            services.AddSingleton<FakeBotConversationalResponder>();
+            services.AddSingleton<IBotConversationalResponder>(provider => provider.GetRequiredService<FakeBotConversationalResponder>());
+            services.Configure<BotCommandSettings>(options => options.EnableConversationalFallback = true);
 
             // Hangfire is disabled in test config, but many endpoints/jobs still depend on IBackgroundJobClient.
             services.RemoveAll<IBackgroundJobClient>();
             services.AddSingleton<IBackgroundJobClient, FakeBackgroundJobClient>();
             services.RemoveAll<IHangfireJobState>();
             services.AddSingleton<IHangfireJobState, AlwaysEnabledHangfireJobState>();
-
-            // Ensure background jobs and related services are resolvable in testing.
-            services.AddScoped<OutboxProcessorJob>();
-            services.AddScoped<NotificationDeliveryJob>();
-            services.AddScoped<ContactImportJobProcessor>();
-            services.AddScoped<ContactImportJobScheduler>();
-            services.AddScoped<IContactImportJobScheduler, ContactImportJobScheduler>();
-            services.AddScoped<ChainBrokerFundsSyncJob>();
-            services.AddScoped<ChainBrokerProjectsSyncJob>();
-            services.AddScoped<ChainBrokerUnlocksSyncJob>();
-            services.AddScoped<IWealthClubTop10SyncJob>();
-            services.AddScoped<TopStocksWeeklySuggestionJob>();
-            services.AddScoped<MexcSpotWeeklySuggestionJob>();
-            services.AddScoped<MexcMarketScannerJob>();
-            services.AddScoped<PriceAlertCheckerJob>();
-            services.AddScoped<BotTradeSuggestionAsyncJob>();
-            services.AddScoped<PersistWeeklySuggestionReportJob>();
-            services.AddScoped<ScheduledPostPublisherJob>();
-            services.AddScoped<TwentyFourHMoneyTransactionSyncJob>();
-            services.AddScoped<Power655SyncJob>();
-            services.AddScoped<Power655PredictJob>();
 
             services.Configure<MarketScannerOptions>(
                 context.Configuration.GetSection(MarketScannerOptions.SectionName));

@@ -1,4 +1,5 @@
 @using System.Globalization
+@using System.Net.Http.Json
 @using Microsoft.AspNetCore.Components
 @using ThaiX.Client.Services.Breadcrumb
 @using ThaiX.Client.Services.Tools
@@ -12,6 +13,7 @@
 @inject IAuthService AuthService
 @inject ThaiX.Client.Services.Users.IUserService UserService
 @inject IConfiguration Configuration
+@inject HttpClient Http
 @inject IBreadcrumbService BreadcrumbService
 @inject NotificationService NotificationService
 @inject ThaiX.Client.Services.Ui.IViewportService ViewportService
@@ -24,8 +26,12 @@
             <RadzenSidebarToggle Click="@SidebarToggle" />
             <a href="/"
                class="header-brand flex-grow-1 text-truncate rz-ms-1"
+               aria-label="@L[RK.App.Title]"
                @onclick:preventDefault
-               @onclick="@(() => Navigation.NavigateTo("/"))">@L[RK.App.Title]</a>
+               @onclick="@(() => Navigation.NavigateTo("/"))">
+                <img src="favicon.svg" alt="" class="tx-brand-mark" />
+                <span>@L[RK.App.Title]</span>
+            </a>
             <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" class="flex-shrink-0">
                 @if (_donateEnabled)
                 {
@@ -53,20 +59,20 @@
                                 }
                             </Template>
                             <ChildContent>
-                                <RadzenProfileMenuItem Text="@L[RK.Menu.Profile]" Value="@RouteSegments.Profile" Icon="account_circle" />
-                                <RadzenProfileMenuItem Text="@L[RK.Menu.ChangePassword]" Value="@RouteSegments.ChangePassword" Icon="key" />
-                                <RadzenProfileMenuItem Text="@L[RK.Menu.TwoFactor]" Value="@RouteSegments.TwoFa" Icon="security" />
-                                <RadzenProfileMenuItem Text="@L[RK.Menu.PersonalData]" Value="@RouteSegments.PersonalData" Icon="folder_shared" />
+                                <RadzenProfileMenuItem Value="@RouteSegments.Profile" ><Template><span class="tx-nav-item"><ThaiXIcon Name="user" /><span>@L[RK.Menu.Profile]</span></span></Template></RadzenProfileMenuItem>
+                                <RadzenProfileMenuItem Value="@RouteSegments.ChangePassword" ><Template><span class="tx-nav-item"><ThaiXIcon Name="lock" /><span>@L[RK.Menu.ChangePassword]</span></span></Template></RadzenProfileMenuItem>
+                                <RadzenProfileMenuItem Value="@RouteSegments.TwoFa" ><Template><span class="tx-nav-item"><ThaiXIcon Name="shield-check" /><span>@L[RK.Menu.TwoFactor]</span></span></Template></RadzenProfileMenuItem>
+                                <RadzenProfileMenuItem Value="@RouteSegments.PersonalData" ><Template><span class="tx-nav-item"><ThaiXIcon Name="document" /><span>@L[RK.Menu.PersonalData]</span></span></Template></RadzenProfileMenuItem>
                                 @if (!string.IsNullOrWhiteSpace(_userProfile?.ResumeSlug))
                                 {
-                                    <RadzenProfileMenuItem Text="@L[RK.Menu.PublicResume]" Value="profile/public-resume" Icon="open_in_new" />
+                                    <RadzenProfileMenuItem Value="profile/public-resume" ><Template><span class="tx-nav-item"><ThaiXIcon Name="link" /><span>@L[RK.Menu.PublicResume]</span></span></Template></RadzenProfileMenuItem>
                                 }
-                                <RadzenProfileMenuItem Text="@L[RK.Menu.Logout]" Value="@RouteSegments.Logout" Icon="logout" />
+                                <RadzenProfileMenuItem Value="@RouteSegments.Logout" ><Template><span class="tx-nav-item"><ThaiXIcon Name="share" /><span>@L[RK.Menu.Logout]</span></span></Template></RadzenProfileMenuItem>
                             </ChildContent>
                         </RadzenProfileMenu>
                     </Authorized>
                     <NotAuthorized>
-                        <RadzenButton Icon="login"
+                        <ResponsiveIconButton Icon="user"
                                       ButtonStyle="ButtonStyle.Light"
                                       Size="ButtonSize.Small"
                                       Click="@(() => Navigation.NavigateTo("/auth/login"))" />
@@ -81,7 +87,7 @@
                    class="tx-sidebar-overlay">
         <div class="tx-sidebar-inner d-flex flex-column h-100">
             <RadzenStack AlignItems="AlignItems.End" class="rz-p-2 flex-shrink-0">
-                <RadzenButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
+                <ThaiXButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
             </RadzenStack>
             <div class="tx-sidebar-nav-scroll flex-grow-1 rz-overflow-auto">
                 <NavMenu />
@@ -114,7 +120,7 @@
                 </div>
                 <AuthorizeView>
                     <Authorized>
-                        <RadzenButton Icon="logout"
+                        <ThaiXButton Icon="logout"
                                       Text="@L[RK.Menu.Logout]"
                                       ButtonStyle="ButtonStyle.Light"
                                       Size="ButtonSize.Small"
@@ -126,16 +132,16 @@
         </div>
     </RadzenSidebar>
     <RadzenBody>
-        <div class="rz-p-2 rz-p-md-4">
+        <div class="rz-p-2 rz-p-md-4 tx-main-content">
             @if (ApiConnectivity.IsDemoMode)
             {
-                <RadzenAlert AlertStyle="AlertStyle.Warning"
+                <ThaiXAlert AlertStyle="AlertStyle.Warning"
                              Variant="Variant.Flat"
                              Shade="Shade.Lighter"
                              AllowClose="false"
                              class="rz-mb-3">
                     @L[RK.Common.DemoModeBanner]
-                </RadzenAlert>
+                </ThaiXAlert>
             }
             @if (BreadcrumbService.Items.Count > 0)
             {
@@ -187,7 +193,31 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadDonateConfigurationAsync();
         await LoadCurrentUserProfileAsync();
+    }
+
+    private async Task LoadDonateConfigurationAsync()
+    {
+        try
+        {
+            var response = await Http.GetFromJsonAsync<ThaiX.Client.Models.PublicDonateConfigurationResponse>(
+                "/api/public/donate-config");
+
+            if (response?.Success == true && response.Data is not null)
+            {
+                _donateEnabled = response.Data.Enabled || ApiConnectivity.IsDemoMode;
+            }
+        }
+        catch (HttpRequestException)
+        {
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -321,7 +351,9 @@
                 "slack-commands" => L[RK.Menu.CommandTester],
                 "command-tester" => L[RK.Menu.CommandTester],
                 "ai-tester" => L[RK.Menu.AiTester],
+                "system-logs" => L[RK.Menu.SystemLogs],
                 "json-bins" => L[RK.Menu.JsonBins],
+                "public-html" => L[RK.Menu.PublicHtmlPages],
                 _ => SegmentToTitle(segment)
             };
         }
@@ -333,6 +365,12 @@
             if (Guid.TryParse(segment, out _))
                 return L[RK.Breadcrumb.JsonBinEdit];
             return SegmentToTitle(segment);
+        }
+
+        if (parent == "games")
+        {
+            var game = ThaiX.Client.Services.Games.GameCatalog.Find(segment);
+            return game is null ? L[RK.Games.Title] : L[game.TitleKey];
         }
 
         if (parent == "tools")
@@ -403,6 +441,8 @@
                 "dragon-capital" => L[RK.DragonCapitalFunds.Title],
                 "vndirect" => L[RK.VnDirectTopStocks.Title],
                 "mexc" => L[RK.MexcContractTickers.Title],
+                "binance" => L[RK.BinanceContractTickers.Title],
+                "bybit" => L[RK.BybitContractTickers.Title],
                 "chainbroker" => L[RK.Breadcrumb.ChainBroker],
                 _ => SegmentToTitle(segment)
             };
@@ -477,6 +517,20 @@
                 "spot-ticker-socket" => L[RK.MexcSpotTicker24Hr.SocketTitle],
                 _ => SegmentToTitle(segment)
             };
+        }
+
+        if (parent == "binance")
+        {
+            return segment == "contract-ticker"
+                ? L[RK.BinanceContractTickers.Title]
+                : SegmentToTitle(segment);
+        }
+
+        if (parent == "bybit")
+        {
+            return segment == "contract-ticker"
+                ? L[RK.BybitContractTickers.Title]
+                : SegmentToTitle(segment);
         }
 
         // VnDirect sub-pages (child of market-research)

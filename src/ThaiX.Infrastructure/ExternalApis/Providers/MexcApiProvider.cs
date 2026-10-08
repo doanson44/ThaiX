@@ -14,6 +14,7 @@ public sealed class MexcApiProvider
     private const string ContractTickerBySymbolEndpoint = "ContractTickerBySymbol";
     private const string ContractKlineEndpoint = "ContractKline";
     private const string ContractFundingRateEndpoint = "ContractFundingRate";
+    private const string ContractFundingRateHistoryEndpoint = "ContractFundingRateHistory";
     private const string ContractDepthEndpoint = "ContractDepth";
     private const string SpotTicker24HrEndpoint = "SpotTicker24Hr";
     private const string SpotTicker24HrBySymbolEndpoint = "SpotTicker24HrBySymbol";
@@ -30,112 +31,34 @@ public sealed class MexcApiProvider
     }
 
     private EndpointOptions GetContractTickerEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(ContractTickerEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{ContractTickerEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, ContractTickerEndpoint); }
 
     private EndpointOptions GetContractTickerBySymbolEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(ContractTickerBySymbolEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{ContractTickerBySymbolEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, ContractTickerBySymbolEndpoint); }
 
     private EndpointOptions GetContractKlineEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(ContractKlineEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{ContractKlineEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, ContractKlineEndpoint); }
 
     private EndpointOptions GetContractFundingRateEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(ContractFundingRateEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
+    { return _options.GetEndpoint(ProviderName, ContractFundingRateEndpoint); }
 
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{ContractFundingRateEndpoint}' is not configured.");
-    }
+    private EndpointOptions GetContractFundingRateHistoryEndpoint()
+    { return _options.GetEndpoint(ProviderName, ContractFundingRateHistoryEndpoint); }
 
     private EndpointOptions GetContractDepthEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(ContractDepthEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{ContractDepthEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, ContractDepthEndpoint); }
 
     private EndpointOptions GetSpotTicker24HrEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(SpotTicker24HrEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{SpotTicker24HrEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, SpotTicker24HrEndpoint); }
 
     private EndpointOptions GetSpotTicker24HrBySymbolEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(SpotTicker24HrBySymbolEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{SpotTicker24HrBySymbolEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, SpotTicker24HrBySymbolEndpoint); }
 
     private EndpointOptions GetSpotKlinesEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(SpotKlinesEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{SpotKlinesEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, SpotKlinesEndpoint); }
 
     private EndpointOptions GetSpotDepthEndpoint()
-    {
-        if (_options.Providers.TryGetValue(ProviderName, out var endpoints) &&
-            endpoints.TryGetValue(SpotDepthEndpoint, out var endpoint))
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException(
-            $"External API endpoint '{ProviderName}:{SpotDepthEndpoint}' is not configured.");
-    }
+    { return _options.GetEndpoint(ProviderName, SpotDepthEndpoint); }
 
     /// <summary>
     /// Gets MEXC contract ticker for all market symbols.
@@ -197,7 +120,7 @@ public sealed class MexcApiProvider
     /// <summary>
     /// Gets MEXC contract kline data by symbol with optional interval.
     /// </summary>
-    public Task<T?> GetContractKlineAsync<T>(string symbol, string? interval = null, CancellationToken cancellationToken = default)
+    public Task<T?> GetContractKlineAsync<T>(string symbol, string? interval = null, CancellationToken cancellationToken = default, long? start = null, long? end = null)
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
@@ -207,6 +130,20 @@ public sealed class MexcApiProvider
         var endpoint = GetContractKlineEndpoint();
         var normalizedSymbol = symbol.Trim().ToUpperInvariant();
         var url = endpoint.Url.Replace("{symbol}", Uri.EscapeDataString(normalizedSymbol));
+
+        var queryParameters = new Dictionary<string, string>();
+        if (!string.IsNullOrWhiteSpace(interval))
+        {
+            queryParameters["interval"] = interval.Trim();
+        }
+        if (start.HasValue)
+        {
+            queryParameters["start"] = start.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        if (end.HasValue)
+        {
+            queryParameters["end"] = end.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
 
         var request = new ApiRequest
         {
@@ -218,12 +155,7 @@ public sealed class MexcApiProvider
                 : null,
             UseProxy = endpoint.UseProxy,
             TimeoutSeconds = endpoint.TimeoutSeconds > 0 ? endpoint.TimeoutSeconds : 30,
-            QueryParameters = string.IsNullOrWhiteSpace(interval)
-                ? null
-                : new Dictionary<string, string>
-                {
-                    ["interval"] = interval.Trim()
-                }
+            QueryParameters = queryParameters.Count == 0 ? null : queryParameters
         };
 
         return _apiService.ExecuteAsync<T>(request, cancellationToken);
@@ -246,6 +178,38 @@ public sealed class MexcApiProvider
                 : null,
             UseProxy = endpoint.UseProxy,
             TimeoutSeconds = endpoint.TimeoutSeconds > 0 ? endpoint.TimeoutSeconds : 30
+        };
+
+        return _apiService.ExecuteAsync<T>(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets MEXC contract funding rate settlement history for a symbol.
+    /// </summary>
+    public Task<T?> GetContractFundingRateHistoryAsync<T>(string symbol, int pageNum, int pageSize, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(symbol))
+        {
+            throw new ArgumentException("Symbol cannot be null or empty.", nameof(symbol));
+        }
+
+        var endpoint = GetContractFundingRateHistoryEndpoint();
+        var request = new ApiRequest
+        {
+            Url = endpoint.Url,
+            Method = HttpMethod.Get,
+            UseCache = endpoint.UseCache,
+            CacheDuration = endpoint.CacheDurationSeconds > 0
+                ? TimeSpan.FromSeconds(endpoint.CacheDurationSeconds)
+                : null,
+            UseProxy = endpoint.UseProxy,
+            TimeoutSeconds = endpoint.TimeoutSeconds > 0 ? endpoint.TimeoutSeconds : 30,
+            QueryParameters = new Dictionary<string, string>
+            {
+                ["symbol"] = symbol.Trim().ToUpperInvariant(),
+                ["page_num"] = pageNum.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["page_size"] = pageSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            }
         };
 
         return _apiService.ExecuteAsync<T>(request, cancellationToken);
@@ -335,6 +299,12 @@ public sealed class MexcApiProvider
     /// Gets MEXC spot klines by symbol and interval.
     /// </summary>
     public Task<T?> GetSpotKlinesAsync<T>(string symbol, string interval, CancellationToken cancellationToken = default)
+        => GetSpotKlinesAsync<T>(symbol, interval, limit: null, cancellationToken: cancellationToken);
+
+    public Task<T?> GetSpotKlinesAsync<T>(string symbol, string interval, int limit, CancellationToken cancellationToken = default)
+        => GetSpotKlinesAsync<T>(symbol, interval, (int?)limit, cancellationToken);
+
+    private Task<T?> GetSpotKlinesAsync<T>(string symbol, string interval, int? limit, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
@@ -349,6 +319,19 @@ public sealed class MexcApiProvider
         var endpoint = GetSpotKlinesEndpoint();
         var normalizedSymbol = symbol.Trim().ToUpperInvariant();
 
+        if (limit is < 1 or > 1000)
+            throw new ArgumentOutOfRangeException(nameof(limit), "Limit must be between 1 and 1000.");
+
+        var queryParameters = new Dictionary<string, string>
+        {
+            ["symbol"] = normalizedSymbol,
+            ["interval"] = interval.Trim()
+        };
+        if (limit.HasValue)
+        {
+            queryParameters["limit"] = limit.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         var request = new ApiRequest
         {
             Url = endpoint.Url,
@@ -359,11 +342,7 @@ public sealed class MexcApiProvider
                 : null,
             UseProxy = endpoint.UseProxy,
             TimeoutSeconds = endpoint.TimeoutSeconds > 0 ? endpoint.TimeoutSeconds : 30,
-            QueryParameters = new Dictionary<string, string>
-            {
-                ["symbol"] = normalizedSymbol,
-                ["interval"] = interval.Trim()
-            }
+            QueryParameters = queryParameters
         };
 
         return _apiService.ExecuteAsync<T>(request, cancellationToken);

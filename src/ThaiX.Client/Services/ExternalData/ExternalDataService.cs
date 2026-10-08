@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using ThaiX.Client.Models.Api;
 using ThaiX.Client.Models.ExternalData;
 using ThaiX.Client.Models.Trading;
@@ -101,6 +100,9 @@ public sealed class ExternalDataService : IExternalDataService
             cancellationToken);
     }
 
+    public Task<ApiResponse<MarketDashboardResponseDto>> GetMarketDashboardAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeAsync<MarketDashboardResponseDto>("market/dashboard", cancellationToken);
+
     public Task<ApiResponse<VixResponseDto>> GetYahooFinanceVixAsync(CancellationToken cancellationToken = default) =>
         GetEnvelopeCachedAsync<VixResponseDto>(
             CacheGroups.ExternalMarket,
@@ -117,11 +119,50 @@ public sealed class ExternalDataService : IExternalDataService
         return await ApiResponseReader.ReadSuccessDataAsync<VixVerdictDto>(response, cancellationToken);
     }
 
+    public Task<ApiResponse<VnIndexAnalysisResponseDto>> GetInvestingVnIndexAnalysisAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<VnIndexAnalysisResponseDto>(
+            CacheGroups.ExternalVnDirect,
+            "investing/vnindex/analysis",
+            ClientCacheTtl.VnDirect,
+            cancellationToken);
+
+    public async Task<VnIndexVerdictResponseDto> GetInvestingVnIndexVerdictAsync(
+        GetVnIndexVerdictRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var path = $"{ExternalDataBase}/investing/vnindex/analysis/verdict";
+        using var response = await _httpClient.PostAsJsonAsync(path, request, cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<VnIndexVerdictResponseDto>(response, cancellationToken);
+    }
+
+    public async Task<CombinedMarketAssessmentResponseDto> GetCombinedMarketAssessmentAsync(
+        CombinedMarketAssessmentRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var path = $"{ExternalDataBase}/market/assessment";
+        using var response = await _httpClient.PostAsJsonAsync(path, request, cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<CombinedMarketAssessmentResponseDto>(response, cancellationToken);
+    }
+
     public Task<ApiResponse<VnDirectChangePricesResponseDto>> GetVnDirectChangePricesAsync(CancellationToken cancellationToken = default) =>
         GetEnvelopeCachedAsync<VnDirectChangePricesResponseDto>(
             CacheGroups.ExternalVnDirect,
             "market/vndirect/change-prices",
             ClientCacheTtl.VnDirect,
+            cancellationToken);
+
+    public Task<ApiResponse<MexcGoldAnalysisResponseDto>> GetMexcGoldAnalysisAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<MexcGoldAnalysisResponseDto>(
+            CacheGroups.ExternalExchangeMexc,
+            "mexc/gold-analysis",
+            ClientCacheTtl.Ticker,
+            cancellationToken);
+
+    public Task<ApiResponse<MexcBitcoinAnalysisResponseDto>> GetMexcBitcoinAnalysisAsync(CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<MexcBitcoinAnalysisResponseDto>(
+            CacheGroups.ExternalExchangeMexc,
+            "mexc/bitcoin-analysis",
+            ClientCacheTtl.Ticker,
             cancellationToken);
 
     public Task<ApiResponse<VnDirectTopStocksResponseDto>> GetVnDirectTopStocksAsync(CancellationToken cancellationToken = default) =>
@@ -177,6 +218,29 @@ public sealed class ExternalDataService : IExternalDataService
             ClientCacheTtl.Funding,
             cancellationToken);
 
+    public Task<ApiResponse<MexcContractFundingRateHistoryResponseDto>> GetMexcContractFundingRateHistoryAsync(
+        string symbol,
+        long startTimeMilliseconds,
+        long endTimeMilliseconds,
+        CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<MexcContractFundingRateHistoryResponseDto>(
+            CacheGroups.ExternalExchangeMexc,
+            $"mexc/funding-rate/history/{Uri.EscapeDataString(symbol)}?startTime={startTimeMilliseconds}&endTime={endTimeMilliseconds}",
+            ClientCacheTtl.Funding,
+            cancellationToken);
+
+    public Task<ApiResponse<MexcContractKlineResponseDto>> GetMexcContractKlineRangeAsync(
+        string symbol,
+        string interval,
+        long startTimeSeconds,
+        long endTimeSeconds,
+        CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<MexcContractKlineResponseDto>(
+            CacheGroups.ExternalExchangeMexc,
+            $"mexc/contract-kline/{Uri.EscapeDataString(symbol)}?interval={Uri.EscapeDataString(interval)}&start={startTimeSeconds}&end={endTimeSeconds}",
+            ClientCacheTtl.Ticker,
+            cancellationToken);
+
     public Task<ApiResponse<OrderBookDepthResponseDto>> GetMexcSpotDepthAsync(
         string symbol,
         CancellationToken cancellationToken = default) =>
@@ -228,7 +292,7 @@ public sealed class ExternalDataService : IExternalDataService
         return GetEnvelopeCachedAsync<ExchangeTicker24HrResponseDto>(
             CacheGroups.ExternalExchangeBinance,
             path,
-            ClientCacheTtl.Ticker,
+            ClientCacheTtl.ExchangeTicker24Hr,
             cancellationToken);
     }
 
@@ -255,12 +319,28 @@ public sealed class ExternalDataService : IExternalDataService
             cancellationToken);
     }
 
+    public Task<ApiResponse<BinanceFuturesTicker24HrResponseDto>> GetBinanceFuturesContractTickersAsync(
+        CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<BinanceFuturesTicker24HrResponseDto>(
+            CacheGroups.ExternalExchangeBinance,
+            "binance/futures-ticker-24hr",
+            ClientCacheTtl.ExchangeTicker24Hr,
+            cancellationToken);
+
+    public Task<ApiResponse<BybitLinearTickersResponseDto>> GetBybitLinearContractTickersAsync(
+        CancellationToken cancellationToken = default) =>
+        GetEnvelopeCachedAsync<BybitLinearTickersResponseDto>(
+            CacheGroups.ExternalExchangeBybit,
+            "bybit/linear-tickers",
+            ClientCacheTtl.ExchangeTicker24Hr,
+            cancellationToken);
+
     public Task<ApiResponse<ExchangeTicker24HrResponseDto>> GetBybitLinearTickersAsync(
         CancellationToken cancellationToken = default) =>
         GetEnvelopeCachedAsync<ExchangeTicker24HrResponseDto>(
             CacheGroups.ExternalExchangeBybit,
             "bybit/linear-tickers",
-            ClientCacheTtl.Ticker,
+            ClientCacheTtl.ExchangeTicker24Hr,
             cancellationToken);
 
     public Task<ApiResponse<ExchangeTicker24HrResponseDto>> GetBybitSpotTickersAsync(
@@ -456,6 +536,12 @@ public sealed class ExternalDataService : IExternalDataService
         await _cache.InvalidateGroupAsync(CacheGroups.ChainBrokerUnlocks, cancellationToken);
     }
 
+    public async Task<string> GetTcbsPotentialStocksPageUrlAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync("api/public/tcbs-potential-stocks-config", cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<string>(response, cancellationToken);
+    }
+
     public Task<TcbsTop10PortfoliosResult> GetTcbsTop10PortfoliosAsync(CancellationToken cancellationToken = default)
     {
         const string Endpoint = "tcbs-top10/portfolios";
@@ -478,6 +564,24 @@ public sealed class ExternalDataService : IExternalDataService
         var response = await _httpClient.PostAsync(path, null, cancellationToken);
         await ApiResponseReader.ReadSuccessDataAsync<object>(response, cancellationToken);
         await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
+    }
+
+    public async Task<ManualSyncPotentialStocksResultDto> ManualSyncTcbsPotentialStocksAsync(
+        string html,
+        bool previewOnly,
+        CancellationToken cancellationToken = default)
+    {
+        var endpoint = previewOnly
+            ? "tcbs-top10/manual-sync/preview"
+            : "tcbs-top10/manual-sync";
+        var path = $"{ExternalDataBase}/{endpoint}";
+        using var response = await _httpClient.PostAsJsonAsync(
+            path, new { Html = html }, cancellationToken);
+        var result = await ApiResponseReader.ReadSuccessDataAsync<ManualSyncPotentialStocksResultDto>(
+            response, cancellationToken);
+        if (!previewOnly)
+            await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
+        return result;
     }
 
     public Task<DragonCapitalFundPortfolioDto> GetDragonCapitalFundPortfolioAsync(

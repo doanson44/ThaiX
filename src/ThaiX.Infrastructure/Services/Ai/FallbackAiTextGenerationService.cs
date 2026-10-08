@@ -68,6 +68,10 @@ public sealed class FallbackAiTextGenerationService : IAiTextGenerationService
 
                 return new AiTextGenerationResult(providerName, provider.Model, text);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
             {
                 var reason = ExtractFailureReason(ex);
@@ -249,17 +253,24 @@ public sealed class FallbackAiTextGenerationService : IAiTextGenerationService
 
     private async Task NotifyAllProvidersFailedAsync(IReadOnlyList<string> failures, CancellationToken ct)
     {
+        // Deduplication key is constant content + day bucket: without the day bucket this alert
+        // fires once ever (NotificationService dedupes by content hash), hiding recurring failures.
         var message = new NotificationMessage
         {
             Kind = NotificationKind.SystemAlert,
             Severity = NotificationSeverity.Critical,
             Title = "AI provider fallback exhausted",
-            Text = $"All configured AI providers failed. Failures: {string.Join(" | ", failures)}"
+            Text = $"All configured AI providers failed. Failures: {string.Join(" | ", failures)}",
+            DeduplicationKey = $"ai-provider-fallback-exhausted:{DateTime.UtcNow:yyyy-MM-dd}"
         };
 
         try
         {
             await _notificationRouter.DispatchAsync(message, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            _logger.LogDebug("Skipped AI provider exhaustion notification because the operation was canceled.");
         }
         catch (Exception ex)
         {

@@ -213,6 +213,7 @@ public sealed record VixResponseDto
     public decimal? Momentum5D { get; init; }
     public double Percentile { get; init; }
     public bool IsSpike { get; init; }
+    public IReadOnlyList<MarketAnalysisCandleDto> History { get; init; } = [];
     public string? Regime { get; init; }
     public bool Success { get; init; }
     public string? Message { get; init; }
@@ -234,6 +235,69 @@ public sealed record GetVixVerdictRequest
 public sealed record VixVerdictDto
 {
     public string Commentary { get; init; } = string.Empty;
+}
+
+public sealed record GetVnIndexVerdictRequestDto
+{
+    public string Symbol { get; init; } = "VNINDEX";
+    public decimal? Close { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+}
+
+public sealed record VnIndexVerdictResponseDto
+{
+    public string Commentary { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// VNINDEX technical analysis response DTO for client consumption.
+/// </summary>
+public sealed record VnIndexAnalysisResponseDto
+{
+    public string Symbol { get; init; } = "VNINDEX";
+    public bool Success { get; init; }
+    public string? Message { get; init; }
+    public int HistoryCount { get; init; }
+    public DateTimeOffset? LatestTime { get; init; }
+    public decimal? Open { get; init; }
+    public decimal? High { get; init; }
+    public decimal? Low { get; init; }
+    public decimal? Close { get; init; }
+    public decimal? PreviousClose { get; init; }
+    public decimal? Change { get; init; }
+    public decimal? ChangePct { get; init; }
+    public decimal? Volume { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public decimal? Entry { get; init; }
+    public decimal? StopLoss { get; init; }
+    public decimal? TakeProfit1 { get; init; }
+    public decimal? TakeProfit2 { get; init; }
+    public IReadOnlyList<MarketAnalysisCandleDto> History { get; init; } = [];
 }
 
 /// <summary>
@@ -536,6 +600,15 @@ public sealed record ChainBrokerUnlockDto
     public decimal? PriceChange1y { get; init; }
 }
 
+public sealed record ManualSyncPotentialStocksResultDto
+{
+    public int ParsedCount { get; init; }
+    public int InsertedCount { get; init; }
+    public IReadOnlyList<string> AddedTickers { get; init; } = [];
+    public IReadOnlyList<string> RemovedTickers { get; init; } = [];
+    public bool Unchanged { get; init; }
+}
+
 public sealed record TcbsTop10PortfoliosResult
 {
     public required IReadOnlyList<TcbsTop10PortfolioDto> Portfolios { get; init; }
@@ -546,18 +619,20 @@ public sealed record TcbsTop10PortfoliosResult
 public sealed record TcbsTop10PortfolioDto
 {
     public required Guid Id { get; init; }
-    public required long SourceContentId { get; init; }
+    public long? SourceContentId { get; init; }
     public required DateOnly PostedAt { get; init; }
     public required DateOnly EffectiveDate { get; init; }
     public required IReadOnlyList<string> AddedTickers { get; init; }
     public required IReadOnlyList<string> RemovedTickers { get; init; }
-    public required IReadOnlyList<TcbsTop10ImageDto> Images { get; init; }
+    public required IReadOnlyList<TcbsTop10AttachmentDto> Attachments { get; init; }
 }
 
-public sealed record TcbsTop10ImageDto
+public sealed record TcbsTop10AttachmentDto
 {
-    public required int ImageType { get; init; }
-    public required Guid FileGuid { get; init; }
+    public required int Kind { get; init; }
+    public int? ImageType { get; init; }
+    public Guid? FileGuid { get; init; }
+    public string? Url { get; init; }
 }
 
 public sealed record DragonCapitalFundPortfolioDto
@@ -635,4 +710,68 @@ public sealed record PriceVolumePointDto
 {
     public decimal Price { get; init; }
     public long Volume { get; init; }
+}
+
+public sealed record CombinedMarketAssessmentRequestDto
+{
+    public GetVixVerdictRequest Vix { get; init; } = new() { Symbol = "VIX" };
+    public GetVnIndexVerdictRequestDto VnIndex { get; init; } = new();
+    public GetBitcoinMarketAssessmentRequestDto Bitcoin { get; init; } = new();
+    public GetGoldMarketAssessmentRequestDto Gold { get; init; } = new();
+}
+
+public sealed record CombinedMarketAssessmentResponseDto
+{
+    public string Commentary { get; init; } = string.Empty;
+}
+
+
+public sealed record GetBitcoinMarketAssessmentRequestDto
+{
+    public string Symbol { get; init; } = "BTCUSDT";
+    public decimal Price { get; init; }
+    public decimal ChangePct { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+    public decimal? Entry { get; init; }
+    public decimal? StopLoss { get; init; }
+    public decimal? TakeProfit1 { get; init; }
+    public decimal? TakeProfit2 { get; init; }
+}
+
+public sealed record GetGoldMarketAssessmentRequestDto
+{
+    public string Symbol { get; init; } = "XAUTUSDT";
+    public decimal Price { get; init; }
+    public decimal ChangePct { get; init; }
+    public decimal? Ema9 { get; init; }
+    public decimal? Ema21 { get; init; }
+    public decimal? Ema50 { get; init; }
+    public decimal? Rsi14 { get; init; }
+    public decimal? Atr14 { get; init; }
+    public decimal? AverageVolume20 { get; init; }
+    public decimal? HighestHigh20 { get; init; }
+    public decimal? LowestLow20 { get; init; }
+    public string? Trend { get; init; }
+    public string? Momentum { get; init; }
+    public string? Setup { get; init; }
+    public string? Signal { get; init; }
+    public decimal? Confidence { get; init; }
+    public int HistoryCount { get; init; }
+    public decimal? Entry { get; init; }
+    public decimal? StopLoss { get; init; }
+    public decimal? TakeProfit1 { get; init; }
+    public decimal? TakeProfit2 { get; init; }
 }

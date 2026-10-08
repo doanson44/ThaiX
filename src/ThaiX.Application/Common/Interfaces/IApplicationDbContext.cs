@@ -19,6 +19,7 @@ using ThaiX.Domain.Aggregates.Notifications;
 using ThaiX.Domain.Aggregates.Outbox;
 using ThaiX.Domain.Aggregates.Portfolios;
 using ThaiX.Domain.Aggregates.PriceAlerts;
+using ThaiX.Domain.Aggregates.PublicHtml;
 using ThaiX.Domain.Aggregates.Resumes;
 using ThaiX.Domain.Aggregates.TcbsTop10;
 using ThaiX.Domain.Aggregates.TradingSuggestions;
@@ -150,7 +151,7 @@ public interface IApplicationDbContext
     // TCBS Top 10 portfolio data
     DbSet<TcbsTop10Portfolio> TcbsTop10Portfolios { get; }
     DbSet<TcbsTop10Ticker> TcbsTop10Tickers { get; }
-    DbSet<TcbsTop10Image> TcbsTop10Images { get; }
+    DbSet<TcbsTop10Attachment> TcbsTop10Attachments { get; }
     DbSet<WeeklySuggestionReport> WeeklySuggestionReports { get; }
     DbSet<WeeklySuggestionReportItem> WeeklySuggestionReportItems { get; }
 
@@ -188,6 +189,8 @@ public interface IApplicationDbContext
 
     /// <summary>Notes for the note-taking feature.</summary>
     DbSet<Note> Notes { get; }
+    DbSet<PublicHtmlPage> PublicHtmlPages { get; }
+
 
     /// <summary>Notifications created by domain/application events.</summary>
     DbSet<Notification> Notifications { get; }

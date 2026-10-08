@@ -1,16 +1,22 @@
+using Microsoft.Extensions.Logging;
 using System.Text;
 using ThaiX.Application.Common.Interfaces;
 using ThaiX.Application.Features.BotCommands.Common;
+using ThaiX.Application.Resources;
 
 namespace ThaiX.Application.Features.BotCommands.Services;
 
 public sealed class BotCommandResponseNarrator : IBotCommandResponseNarrator
 {
     private readonly IAiTextGenerationService _aiTextGenerationService;
+    private readonly ILogger<BotCommandResponseNarrator> _logger;
 
-    public BotCommandResponseNarrator(IAiTextGenerationService aiTextGenerationService)
+    public BotCommandResponseNarrator(
+        IAiTextGenerationService aiTextGenerationService,
+        ILogger<BotCommandResponseNarrator> logger)
     {
         _aiTextGenerationService = aiTextGenerationService;
+        _logger = logger;
     }
 
     public async Task<BotCommandExecutionDto> NarrateAsync(
@@ -25,12 +31,8 @@ public sealed class BotCommandResponseNarrator : IBotCommandResponseNarrator
             return result;
         }
 
-        var sourceText = BuildAiSourceText(result, options.MaxSourceChars);
-        var prompt =
-            "Rewrite the following bot output into one concise, user-friendly Slack reply. " +
-            "Keep all numbers, symbols, asset codes, percentages, and risk statements exact. " +
-            "Do not add new facts.\n\n" +
-            sourceText;
+        var sourceText = BuildAiSourceText(result, options.MaxSourceChars, options.UserMessage);
+        var prompt = BotCommandAiPromptResources.Format("Narrator.Prompt", sourceText);
 
         try
         {
@@ -42,7 +44,9 @@ public sealed class BotCommandResponseNarrator : IBotCommandResponseNarrator
             var rewritten = aiResult.Text?.Trim();
             if (string.IsNullOrWhiteSpace(rewritten))
             {
-                return result;
+                _logger.LogWarning(
+                    "AI narration returned an empty response. Falling back to command output.");
+                return CreateFallbackResult(result);
             }
 
             return result with
@@ -50,18 +54,46 @@ public sealed class BotCommandResponseNarrator : IBotCommandResponseNarrator
                 PlainText = rewritten
             };
         }
-        catch
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return result;
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                "AI narration failed with {ExceptionType}. Falling back to command output.",
+                ex.GetType().Name);
+            return CreateFallbackResult(result);
         }
     }
 
-    private static string BuildAiSourceText(BotCommandExecutionDto result, int maxChars)
+    private static BotCommandExecutionDto CreateFallbackResult(BotCommandExecutionDto result)
+        => result.Card is not null
+            ? result with { PlainText = string.Empty }
+            : result;
+
+    private static string BuildAiSourceText(BotCommandExecutionDto result, int maxChars, string userMessage)
     {
         var builder = new StringBuilder();
-        builder.Append($"Status: {result.Status}\n");
-        builder.Append("PlainText:\n");
+        if (!string.IsNullOrWhiteSpace(userMessage))
+        {
+            builder.Append(BotCommandAiPromptResources.Format("Narrator.UserRequest", userMessage.Trim()));
+        }
+
+        builder.Append(BotCommandAiPromptResources.Format("Narrator.Status", result.Status));
+        builder.Append(BotCommandAiPromptResources.Get("Narrator.CommandResult"));
         builder.Append(result.PlainText);
+
+        if (result.Card is not null)
+        {
+            builder.Append(BotCommandAiPromptResources.Get("Narrator.StructuredResult"));
+            builder.Append(BotCommandAiPromptResources.Format("Narrator.Category", result.Card.Category));
+            builder.Append(BotCommandAiPromptResources.Format("Narrator.Title", result.Card.Title));
+            foreach (var metric in result.Card.Metrics)
+            {
+                builder.Append(BotCommandAiPromptResources.Format("Narrator.Metric", metric.Label, metric.Value));
+            }
+        }
 
         var composed = builder.ToString().Trim();
         if (composed.Length <= maxChars || maxChars <= 0)

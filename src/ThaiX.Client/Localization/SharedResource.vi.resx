@@ -38,7 +38,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <data name="App.Title" xml:space="preserve"><value>ThaiX Client</value></data>
+  <data name="App.Title" xml:space="preserve"><value>ThaiX</value></data>
 
   <data name="Language.English" xml:space="preserve"><value>Tiếng Anh</value></data>
   <data name="Language.Vietnamese" xml:space="preserve"><value>Tiếng Việt</value></data>
@@ -136,6 +136,7 @@
   <data name="Profile.Email" xml:space="preserve"><value>Email</value></data>
   <data name="Profile.EmailConfirmed" xml:space="preserve"><value>Email đã xác nhận</value></data>
   <data name="Profile.Permissions" xml:space="preserve"><value>Quyền</value></data>
+  <data name="Profile.Permissions.Granted" xml:space="preserve"><value>quyền được cấp</value></data>
   <data name="Profile.NoPermissions" xml:space="preserve"><value>Không có quyền nào.</value></data>
   <data name="Profile.LoadFailed" xml:space="preserve"><value>Không tải được thông tin</value></data>
 
@@ -295,6 +296,9 @@
   <data name="Account.ExternalLogins.HasPassword" xml:space="preserve"><value>Bạn đã đặt mật khẩu cho tài khoản này.</value></data>
   <data name="Account.ExternalLogins.RemoveSuccess" xml:space="preserve"><value>Đã gỡ đăng nhập bên ngoài.</value></data>
   <data name="Account.ExternalLogins.RemoveFailed" xml:space="preserve"><value>Gỡ đăng nhập bên ngoài thất bại.</value></data>
+  <data name="Account.ExternalLogins.LinkGoogle" xml:space="preserve"><value>Liên kết tài khoản Google</value></data>
+  <data name="Account.ExternalLogins.LinkSuccess" xml:space="preserve"><value>Đã liên kết tài khoản Google.</value></data>
+  <data name="Account.ExternalLogins.LinkFailed" xml:space="preserve"><value>Không thể liên kết tài khoản Google.</value></data>
 
   <data name="Account.PersonalData.Title" xml:space="preserve"><value>Dữ liệu cá nhân</value></data>
   <data name="Account.PersonalData.Description" xml:space="preserve"><value>Tài khoản của bạn chứa dữ liệu cá nhân. Bạn có thể tải xuống hoặc xóa dữ liệu này.</value></data>
@@ -436,11 +440,13 @@
   <data name="Contacts.Export.Success" xml:space="preserve"><value>Xuất file thành công</value></data>
   <data name="Contacts.Export.Failed" xml:space="preserve"><value>Xuất file thất bại</value></data>
   <data name="BankInterestRates" xml:space="preserve"><value>Lãi Suất Ngân Hàng</value></data>
+  <data name="BankInterestRates.Subtitle" xml:space="preserve"><value>So sánh lãi suất tiết kiệm giữa các ngân hàng và ước tính lợi nhuận lãi kép.</value></data>
   <data name="1Month" xml:space="preserve"><value>1 Tháng</value></data>
   <data name="3Months" xml:space="preserve"><value>3 Tháng</value></data>
   <data name="6Months" xml:space="preserve"><value>6 Tháng</value></data>
   <data name="9Months" xml:space="preserve"><value>9 Tháng</value></data>
   <data name="12Months" xml:space="preserve"><value>12 Tháng</value></data>
+  <data name="18Months" xml:space="preserve"><value>18 Tháng</value></data>
   <data name="24Months" xml:space="preserve"><value>24 Tháng</value></data>
   <data name="PagingSummaryFormat" xml:space="preserve"><value>Trang {0} của {1} ({2} mục)</value></data>
   <data name="BankInterestRates.ShowBig4Only" xml:space="preserve"><value>Chỉ hiển thị Big4</value></data>
@@ -566,6 +572,44 @@
   <data name="Mexc.SocketPriceMoveAlert.AlertDetail" xml:space="preserve"><value>{0} biến động {1} trong {4} phút ({2} → {3})</value></data>
   <data name="Mexc.SocketPriceMoveAlert.Enabled" xml:space="preserve"><value>Đã bật cảnh báo biến động giá</value></data>
   <data name="Mexc.SocketPriceMoveAlert.Disabled" xml:space="preserve"><value>Đã tắt cảnh báo biến động giá</value></data>
+  <data name="Mexc.DemoTrading.Title" xml:space="preserve"><value>Futures Demo</value></data>
+  <data name="Mexc.DemoTrading.Settings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="Mexc.DemoTrading.Reset" xml:space="preserve"><value>Đặt lại</value></data>
+  <data name="Mexc.DemoTrading.ResetConfirm" xml:space="preserve"><value>Bạn muốn đặt lại tài khoản demo về mặc định? Các vị thế đang mở và lãi/lỗ đã chốt sẽ bị xóa.</value></data>
+  <data name="Mexc.DemoTrading.ResetSuccess" xml:space="preserve"><value>Đã đặt lại tài khoản demo.</value></data>
+  <data name="Mexc.DemoTrading.InitialCapital" xml:space="preserve"><value>Vốn ban đầu (USDT)</value></data>
+  <data name="Mexc.DemoTrading.FeePercent" xml:space="preserve"><value>Phí giao dịch (%)</value></data>
+  <data name="Mexc.DemoTrading.CapitalPerTradePercent" xml:space="preserve"><value>Vốn mỗi lệnh (%)</value></data>
+  <data name="Mexc.DemoTrading.Leverage" xml:space="preserve"><value>Đòn bẩy</value></data>
+  <data name="Mexc.DemoTrading.CurrentCapital" xml:space="preserve"><value>Tổng vốn hiện tại</value></data>
+  <data name="Mexc.DemoTrading.AvailableCapital" xml:space="preserve"><value>Vốn khả dụng</value></data>
+  <data name="Mexc.DemoTrading.UnrealizedPnl" xml:space="preserve"><value>Lãi/lỗ chưa chốt</value></data>
+  <data name="Mexc.DemoTrading.RealizedPnl" xml:space="preserve"><value>Lãi/lỗ đã chốt</value></data>
+  <data name="Mexc.DemoTrading.DemoDisclaimer" xml:space="preserve"><value>Chỉ mô phỏng, không gửi lệnh lên MEXC. Phí vào và đóng lệnh được ước tính. Giá thanh lý cross margin chỉ là ước tính, dùng tỷ lệ maintenance margin cố định 0,5% và chưa tính phí thanh lý; bậc rủi ro thực tế của MEXC có thể khác.</value></data>
+  <data name="Mexc.DemoTrading.EstimatedLiquidationPrice" xml:space="preserve"><value>Giá thanh lý ước tính</value></data>
+  <data name="Mexc.DemoTrading.OpenedAt" xml:space="preserve"><value>Thời điểm mở</value></data>
+  <data name="Mexc.DemoTrading.HoldingDuration" xml:space="preserve"><value>Thời gian giữ lệnh</value></data>
+  <data name="Mexc.DemoTrading.FundingPnl" xml:space="preserve"><value>Lãi/lỗ funding ước tính</value></data>
+  <data name="Mexc.DemoTrading.FundingSettlements" xml:space="preserve"><value>Số kỳ funding</value></data>
+  <data name="Mexc.DemoTrading.LiquidationStatus" xml:space="preserve"><value>Ngưỡng thanh lý trong lịch sử</value></data>
+  <data name="Mexc.DemoTrading.PositionAnalysisLoading" xml:space="preserve"><value>Đang tải funding và lịch sử giá...</value></data>
+  <data name="Mexc.DemoTrading.LiquidationTouched" xml:space="preserve"><value>Đã chạm ngưỡng ước tính</value></data>
+  <data name="Mexc.DemoTrading.LiquidationNotTouched" xml:space="preserve"><value>Chưa phát hiện chạm ngưỡng</value></data>
+  <data name="Mexc.DemoTrading.AnalysisUnavailable" xml:space="preserve"><value>Không có dữ liệu lịch sử</value></data>
+  <data name="Mexc.DemoTrading.FundingEstimateDisclaimer" xml:space="preserve"><value>Lãi/lỗ funding được ước tính từ tỷ lệ settlement công khai và giá nến lịch sử. Nến chạm giá thanh lý ước tính chỉ là cảnh báo, không xác nhận sàn đã thanh lý vị thế.</value></data>
+  <data name="Mexc.DemoTrading.OpenPositions" xml:space="preserve"><value>Các lệnh demo đang mở</value></data>
+  <data name="Mexc.DemoTrading.NoOpenPositions" xml:space="preserve"><value>Chưa có lệnh nào đang mở.</value></data>
+  <data name="Mexc.DemoTrading.Side" xml:space="preserve"><value>Chiều lệnh</value></data>
+  <data name="Mexc.DemoTrading.Long" xml:space="preserve"><value>Long</value></data>
+  <data name="Mexc.DemoTrading.Short" xml:space="preserve"><value>Short</value></data>
+  <data name="Mexc.DemoTrading.EntryPrice" xml:space="preserve"><value>Giá vào</value></data>
+  <data name="Mexc.DemoTrading.MarkPrice" xml:space="preserve"><value>Giá hiện tại</value></data>
+  <data name="Mexc.DemoTrading.Quantity" xml:space="preserve"><value>Khối lượng</value></data>
+  <data name="Mexc.DemoTrading.ClosePosition" xml:space="preserve"><value>Đóng lệnh</value></data>
+  <data name="Mexc.DemoTrading.InvalidSettings" xml:space="preserve"><value>Vui lòng kiểm tra lại cài đặt giao dịch demo.</value></data>
+  <data name="Mexc.DemoTrading.InsufficientCapital" xml:space="preserve"><value>Vốn khả dụng không đủ để mở vị thế này.</value></data>
+  <data name="Mexc.DemoTrading.Buy" xml:space="preserve"><value>Mua</value></data>
+  <data name="Mexc.DemoTrading.Sell" xml:space="preserve"><value>Bán</value></data>
   <data name="Mexc.ContractTickers.SocketTitle" xml:space="preserve"><value>Bảng hợp đồng MEXC (WebSocket)</value></data>
   <data name="Mexc.ContractTickers.LoadFailed" xml:space="preserve"><value>Không thể tải dữ liệu hợp đồng MEXC.</value></data>
   <data name="Mexc.ContractTickers.SearchPlaceholder" xml:space="preserve"><value>Tìm mã hợp đồng...</value></data>
@@ -582,7 +626,7 @@
   <data name="Mexc.ContractTickers.RiseFallValue" xml:space="preserve"><value>Giá trị thay đổi</value></data>
   <data name="Mexc.ContractTickers.ContractId" xml:space="preserve"><value>Mã hợp đồng</value></data>
   <data name="Mexc.ContractTickers.HoldVol" xml:space="preserve"><value>Khối lượng giữ</value></data>
-  <data name="Mexc.ContractTickers.FundingRate" xml:space="preserve"><value>Funding rate</value></data>
+  <data name="Mexc.ContractTickers.FundingRate" xml:space="preserve"><value>Tỷ lệ funding</value></data>
   <data name="Mexc.ContractTickers.IndexPrice" xml:space="preserve"><value>Giá chỉ số</value></data>
   <data name="Mexc.ContractTickers.FairPrice" xml:space="preserve"><value>Giá hợp lý</value></data>
   <data name="Mexc.ContractTickers.MaxBidPrice" xml:space="preserve"><value>Giá mua tối đa</value></data>
@@ -793,6 +837,18 @@
   <data name="TcbsTop10.ImageYtdPerformance" xml:space="preserve"><value>Hiệu suất YTD</value></data>
   <data name="TcbsTop10.Images" xml:space="preserve"><value>Hình ảnh</value></data>
   <data name="TcbsTop10.SyncButton" xml:space="preserve"><value>Đồng bộ dữ liệu</value></data>
+  <data name="TcbsTop10.ManualSyncButton" xml:space="preserve"><value>Đồng bộ thủ công</value></data>
+  <data name="TcbsTop10.ManualSyncTitle" xml:space="preserve"><value>Đồng bộ PotentialStocks thủ công</value></data>
+  <data name="TcbsTop10.ManualSyncDescription" xml:space="preserve"><value>Dán HTML đã render từ flow TCBS PotentialStocks. Xem trước các mã được nhận diện trước khi lưu.</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlLabel" xml:space="preserve"><value>HTML đã render</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlPlaceholder" xml:space="preserve"><value>Dán toàn bộ HTML của trang PotentialStocks vào đây...</value></data>
+  <data name="TcbsTop10.ManualSyncPreview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="TcbsTop10.ManualSyncConfirm" xml:space="preserve"><value>Xác nhận và đồng bộ</value></data>
+  <data name="TcbsTop10.ManualSyncCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="TcbsTop10.ManualSyncPreviewResult" xml:space="preserve"><value>Nhận diện {0} mã. Thêm: {1}. Loại bỏ: {2}.</value></data>
+  <data name="TcbsTop10.ManualSyncSuccess" xml:space="preserve"><value>Đã lưu đồng bộ thủ công. Thêm: {0}. Loại bỏ: {1}.</value></data>
+  <data name="TcbsTop10.ManualSyncUnchanged" xml:space="preserve"><value>Danh sách PotentialStocks không thay đổi. Không tạo bản ghi lịch sử mới.</value></data>
+  <data name="TcbsTop10.ManualSyncFailed" xml:space="preserve"><value>Đồng bộ PotentialStocks thủ công thất bại. Kiểm tra HTML có chứa liên kết PDF TCBS.</value></data>
   <data name="TcbsTop10.SyncSuccess" xml:space="preserve"><value>Đã xếp hàng công việc đồng bộ thành công.</value></data>
   <data name="TcbsTop10.SyncFailed" xml:space="preserve"><value>Không thể kích hoạt đồng bộ.</value></data>
   <data name="TcbsTop10.CurrentHoldings" xml:space="preserve"><value>Danh mục đang nắm giữ</value></data>
@@ -1391,6 +1447,7 @@
   <data name="Blog.Tags.SaveFailed" xml:space="preserve"><value>Không thể lưu thẻ.</value></data>
   <data name="Blog.Tags.DeleteFailed" xml:space="preserve"><value>Không thể xóa thẻ.</value></data>
   <data name="Blog.Public.ListTitle" xml:space="preserve"><value>Blog</value></data>
+  <data name="Blog.Public.EmptyEyebrow" xml:space="preserve"><value>Góc nhìn mới</value></data>
   <data name="Blog.Public.ReadMore" xml:space="preserve"><value>Đọc thêm</value></data>
   <data name="Blog.Public.NoPostsFound" xml:space="preserve"><value>Không tìm thấy bài viết nào.</value></data>
   <data name="Blog.Public.EmptyTitle" xml:space="preserve"><value>Chưa có bài viết</value></data>
@@ -1777,4 +1834,593 @@
   <data name="ExpenseTracker.TargetWallet" xml:space="preserve"><value>Ví đích</value></data>
   <data name="ExpenseTracker.TargetDate" xml:space="preserve"><value>Ngày mục tiêu</value></data>
   <data name="ExpenseTracker.InitialBalance" xml:space="preserve"><value>Số dư ban đầu</value></data>
+  <data name="Mexc.ContractTickers.Pin" xml:space="preserve"><value>Ghim ticker</value></data>
+  <data name="Mexc.ContractTickers.Unpin" xml:space="preserve"><value>Bỏ ghim ticker</value></data>
+  <data name="PermissionExplorer.Search.Placeholder" xml:space="preserve"><value>Tìm kiếm quyền...</value></data>
+  <data name="PermissionExplorer.All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="PermissionExplorer.Granted" xml:space="preserve"><value>Đã cấp</value></data>
+  <data name="PermissionExplorer.Missing" xml:space="preserve"><value>Chưa cấp</value></data>
+  <data name="PermissionExplorer.Summary" xml:space="preserve"><value>Đã cấp {0}/{1} quyền</value></data>
+  <data name="PermissionExplorer.NoResults" xml:space="preserve"><value>Không có quyền phù hợp với bộ lọc hiện tại.</value></data>
+  <data name="Menu.PublicHtmlPages" xml:space="preserve">
+    <value>Trang HTML công khai</value>
+  </data>
+  <data name="PublicHtmlPages.TotalPages" xml:space="preserve"><value>Tổng số trang</value></data>
+  <data name="PublicHtmlPages.PublishedCount" xml:space="preserve"><value>Đã xuất bản</value></data>
+  <data name="PublicHtmlPages.UnpublishedCount" xml:space="preserve"><value>Chưa xuất bản</value></data>
+  <data name="PublicHtmlPages.SearchPlaceholder" xml:space="preserve"><value>Tìm theo tiêu đề hoặc slug</value></data>
+  <data name="PublicHtmlPages.Status" xml:space="preserve"><value>Trạng thái</value></data>
+  <data name="PublicHtmlPages.AllStatuses" xml:space="preserve"><value>Tất cả trạng thái</value></data>
+  <data name="PublicHtmlPages.NoFilteredPages" xml:space="preserve"><value>Không có trang nào khớp với tìm kiếm hoặc bộ lọc.</value></data>
+  <data name="PublicHtmlPages.Title" xml:space="preserve">
+    <value>Trang HTML công khai</value>
+  </data>
+  <data name="PublicHtmlPages.Description" xml:space="preserve">
+    <value>Tải lên và quản lý các trang HTML độc lập được xuất bản trên trang này.</value>
+  </data>
+  <data name="PublicHtmlPages.Upload" xml:space="preserve">
+    <value>Tải trang HTML lên</value>
+  </data>
+  <data name="PublicHtmlPages.File" xml:space="preserve">
+    <value>Tệp HTML</value>
+  </data>
+  <data name="PublicHtmlPages.PageTitle" xml:space="preserve">
+    <value>Tiêu đề trang</value>
+  </data>
+  <data name="PublicHtmlPages.Slug" xml:space="preserve">
+    <value>Đường dẫn slug</value>
+  </data>
+  <data name="PublicHtmlPages.Publish" xml:space="preserve">
+    <value>Xuất bản</value>
+  </data>
+  <data name="PublicHtmlPages.Unpublish" xml:space="preserve">
+    <value>Gỡ xuất bản</value>
+  </data>
+  <data name="PublicHtmlPages.Published" xml:space="preserve">
+    <value>Đã xuất bản</value>
+  </data>
+  <data name="PublicHtmlPages.Unpublished" xml:space="preserve">
+    <value>Chưa xuất bản</value>
+  </data>
+  <data name="PublicHtmlPages.Created" xml:space="preserve">
+    <value>Ngày tạo</value>
+  </data>
+  <data name="PublicHtmlPages.Size" xml:space="preserve">
+    <value>Kích thước</value>
+  </data>
+  <data name="PublicHtmlPages.Bytes" xml:space="preserve">
+    <value>byte</value>
+  </data>
+  <data name="PublicHtmlPages.PreviousSlugs" xml:space="preserve">
+    <value>Slug trước đây</value>
+  </data>
+  <data name="PublicHtmlPages.Actions" xml:space="preserve">
+    <value>Thao tác</value>
+  </data>
+  <data name="PublicHtmlPages.Rename" xml:space="preserve">
+    <value>Đổi slug</value>
+  </data>
+  <data name="PublicHtmlPages.Delete" xml:space="preserve">
+    <value>Xóa</value>
+  </data>
+  <data name="PublicHtmlPages.View" xml:space="preserve">
+    <value>Xem trang</value>
+  </data>
+  <data name="PublicHtmlPages.LoadFailed" xml:space="preserve">
+    <value>Không tải được danh sách trang HTML.</value>
+  </data>
+  <data name="PublicHtmlPages.UploadSuccess" xml:space="preserve">
+    <value>Đã tải trang HTML lên.</value>
+  </data>
+  <data name="PublicHtmlPages.UploadFailed" xml:space="preserve">
+    <value>Không tải được trang HTML lên.</value>
+  </data>
+  <data name="PublicHtmlPages.RenameSuccess" xml:space="preserve">
+    <value>Đã cập nhật slug. Các URL cũ vẫn hoạt động.</value>
+  </data>
+  <data name="PublicHtmlPages.RenameFailed" xml:space="preserve">
+    <value>Không đổi được slug của trang HTML.</value>
+  </data>
+  <data name="PublicHtmlPages.PublishFailed" xml:space="preserve">
+    <value>Không cập nhật được trạng thái xuất bản.</value>
+  </data>
+  <data name="PublicHtmlPages.DeleteSuccess" xml:space="preserve">
+    <value>Đã xóa trang HTML.</value>
+  </data>
+  <data name="PublicHtmlPages.DeleteFailed" xml:space="preserve">
+    <value>Không xóa được trang HTML.</value>
+  </data>
+  <data name="PublicHtmlPages.DeleteConfirm" xml:space="preserve">
+    <value>Bạn có chắc muốn xóa trang HTML này? Các URL đã xuất bản sẽ ngừng hoạt động.</value>
+  </data>
+  <data name="PublicHtmlPages.SelectFile" xml:space="preserve">
+    <value>Chọn tệp .html hoặc .htm (tối đa 5 MB).</value>
+  </data>
+  <data name="PublicHtmlPages.InvalidFile" xml:space="preserve">
+    <value>Hãy chọn tệp .html hoặc .htm có dung lượng không quá 5 MB.</value>
+  </data>
+  <data name="PublicHtmlPages.SlugRequired" xml:space="preserve">
+    <value>Slug là bắt buộc.</value>
+  </data>
+  <data name="PublicHtmlPages.TitleRequired" xml:space="preserve">
+    <value>Tiêu đề trang là bắt buộc.</value>
+  </data>
+  <data name="PublicHtmlPages.NoPages" xml:space="preserve">
+    <value>Chưa có trang HTML nào được tải lên.</value>
+  </data>
+  <data name="VnIndexAnalysis.Title" xml:space="preserve"><value>Nhận định kỹ thuật VNINDEX</value></data>
+  <data name="VnIndexAnalysis.LoadFailed" xml:space="preserve"><value>Không thể tải nhận định VNINDEX.</value></data>
+  <data name="VnIndexAnalysis.Trend" xml:space="preserve"><value>Xu hướng</value></data>
+  <data name="VnIndexAnalysis.TrendUp" xml:space="preserve"><value>Xu hướng tăng</value></data>
+  <data name="VnIndexAnalysis.TrendDown" xml:space="preserve"><value>Xu hướng giảm</value></data>
+  <data name="VnIndexAnalysis.TrendSideways" xml:space="preserve"><value>Đi ngang</value></data>
+  <data name="VnIndexAnalysis.Momentum" xml:space="preserve"><value>Động lượng</value></data>
+  <data name="VnIndexAnalysis.MomentumWeak" xml:space="preserve"><value>Yếu</value></data>
+  <data name="VnIndexAnalysis.MomentumNeutral" xml:space="preserve"><value>Trung tính</value></data>
+  <data name="VnIndexAnalysis.MomentumStrong" xml:space="preserve"><value>Mạnh</value></data>
+  <data name="VnIndexAnalysis.Setup" xml:space="preserve"><value>Mẫu hình</value></data>
+  <data name="VnIndexAnalysis.SetupNone" xml:space="preserve"><value>Chưa có</value></data>
+  <data name="VnIndexAnalysis.SetupPullback" xml:space="preserve"><value>Điều chỉnh</value></data>
+  <data name="VnIndexAnalysis.SetupBreakout" xml:space="preserve"><value>Phá vỡ</value></data>
+  <data name="VnIndexAnalysis.Signal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="VnIndexAnalysis.SignalNone" xml:space="preserve"><value>Chưa có tín hiệu hướng</value></data>
+  <data name="VnIndexAnalysis.SignalLong" xml:space="preserve"><value>Mua (Long)</value></data>
+  <data name="VnIndexAnalysis.SignalShort" xml:space="preserve"><value>Bán (Short)</value></data>
+  <data name="VnIndexAnalysis.Confidence" xml:space="preserve"><value>Độ tin cậy</value></data>
+  <data name="VnIndexAnalysis.HistoryCount" xml:space="preserve"><value>Số nến đã phân tích</value></data>
+  <data name="VnIndexAnalysis.LatestTime" xml:space="preserve"><value>Nến gần nhất</value></data>
+  <data name="VnIndexAnalysis.Ema9" xml:space="preserve"><value>EMA 9</value></data>
+  <data name="VnIndexAnalysis.Ema21" xml:space="preserve"><value>EMA 21</value></data>
+  <data name="VnIndexAnalysis.Ema50" xml:space="preserve"><value>EMA 50</value></data>
+  <data name="VnIndexAnalysis.Rsi14" xml:space="preserve"><value>RSI 14</value></data>
+  <data name="VnIndexAnalysis.Atr14" xml:space="preserve"><value>ATR 14</value></data>
+  <data name="VnIndexAnalysis.AverageVolume20" xml:space="preserve"><value>Khối lượng TB (20 phiên)</value></data>
+  <data name="VnIndexAnalysis.HighestHigh20" xml:space="preserve"><value>Kháng cự 20 phiên</value></data>
+  <data name="VnIndexAnalysis.LowestLow20" xml:space="preserve"><value>Hỗ trợ 20 phiên</value></data>
+  <data name="VnIndexAnalysis.TradePlan" xml:space="preserve"><value>Kế hoạch giao dịch</value></data>
+  <data name="VnIndexAnalysis.Entry" xml:space="preserve"><value>Điểm vào</value></data>
+  <data name="VnIndexAnalysis.StopLoss" xml:space="preserve"><value>Cắt lỗ</value></data>
+  <data name="VnIndexAnalysis.TakeProfit1" xml:space="preserve"><value>Chốt lời 1</value></data>
+  <data name="VnIndexAnalysis.TakeProfit2" xml:space="preserve"><value>Chốt lời 2</value></data>
+  <data name="VnIndexAnalysis.NeutralNote" xml:space="preserve"><value>Engine chưa đưa ra tín hiệu theo hướng mua/bán vì chưa có đánh giá chế độ thị trường.</value></data>
+  <data name="VnIndexAnalysis.AiAssessmentTitle" xml:space="preserve"><value>Nhận định AI</value></data>
+  <data name="VnIndexAnalysis.GetAiAssessment" xml:space="preserve"><value>Nhận định bằng AI</value></data>
+  <data name="VnIndexAnalysis.AiAssessmentLoadFailed" xml:space="preserve"><value>Không thể tạo nhận định AI.</value></data>
+  <data name="Menu.CmsxProxyTester" xml:space="preserve"><value>Kiểm tra CMSX Proxy</value></data>
+  <data name="CmsxProxyTester.Description" xml:space="preserve"><value>Gửi HTTP request qua CMSX proxy đã cấu hình và kiểm tra phản hồi từ proxy lẫn máy chủ đích.</value></data>
+  <data name="CmsxProxyTester.SecurityNotice" xml:space="preserve"><value>Chỉ chấp nhận URL HTTP/HTTPS công khai. Request giới hạn 64 KB và response 1 MB. Tránh gửi thông tin bí mật nếu không cần thiết.</value></data>
+  <data name="CmsxProxyTester.Method" xml:space="preserve"><value>Phương thức HTTP</value></data>
+  <data name="CmsxProxyTester.TargetUrl" xml:space="preserve"><value>URL đích</value></data>
+  <data name="CmsxProxyTester.HeadersJson" xml:space="preserve"><value>Headers (đối tượng JSON)</value></data>
+  <data name="CmsxProxyTester.QueryJson" xml:space="preserve"><value>Query parameters (đối tượng JSON)</value></data>
+  <data name="CmsxProxyTester.RequestBody" xml:space="preserve"><value>Request body</value></data>
+  <data name="CmsxProxyTester.TimeoutSeconds" xml:space="preserve"><value>Timeout (giây)</value></data>
+  <data name="CmsxProxyTester.Send" xml:space="preserve"><value>Gửi request</value></data>
+  <data name="CmsxProxyTester.Response" xml:space="preserve"><value>Phản hồi proxy</value></data>
+  <data name="CmsxProxyTester.InvalidJson" xml:space="preserve"><value>JSON không hợp lệ</value></data>
+  <data name="CmsxProxyTester.InvalidJsonDetails" xml:space="preserve"><value>Headers và query parameters phải là đối tượng JSON hợp lệ.</value></data>
+  <data name="CmsxProxyTester.RequestFailed" xml:space="preserve"><value>Request thất bại</value></data>
+  <data name="GoldMarket.Title" xml:space="preserve"><value>Giá vàng (XAUT/USDT)</value></data>
+  <data name="GoldMarket.LastPrice" xml:space="preserve"><value>Giá hiện tại</value></data>
+  <data name="GoldMarket.Open" xml:space="preserve"><value>Giá mở cửa ngày</value></data>
+  <data name="GoldMarket.High" xml:space="preserve"><value>Giá cao nhất ngày</value></data>
+  <data name="GoldMarket.Low" xml:space="preserve"><value>Giá thấp nhất ngày</value></data>
+  <data name="GoldMarket.Volume" xml:space="preserve"><value>Khối lượng ngày (XAUT)</value></data>
+  <data name="GoldMarket.LastUpdated" xml:space="preserve"><value>Ngày nến (UTC)</value></data>
+  <data name="GoldMarket.LoadFailed" xml:space="preserve"><value>Không thể tải dữ liệu thị trường vàng.</value></data>
+  <data name="GoldMarket.Pair" xml:space="preserve"><value>MEXC · GOLD(XAUT)/USDT</value></data>
+  <data name="GoldMarket.Currency" xml:space="preserve"><value>USDT</value></data>
+  <data name="GoldMarket.QuoteVolume" xml:space="preserve"><value>Khối lượng quy đổi ngày (USDT)</value></data>
+  <data name="GoldMarket.PreviousClose" xml:space="preserve"><value>Giá đóng cửa phiên trước</value></data>
+  <data name="GoldMarket.HistoryTitle" xml:space="preserve"><value>Lịch sử giá 500 ngày</value></data>
+  <data name="GoldMarket.HistoryCount" xml:space="preserve"><value>Số nến ngày</value></data>
+  <data name="GoldMarket.Ema9" xml:space="preserve"><value>EMA 9</value></data>
+  <data name="GoldMarket.Ema21" xml:space="preserve"><value>EMA 21</value></data>
+  <data name="GoldMarket.Ema50" xml:space="preserve"><value>EMA 50</value></data>
+  <data name="GoldMarket.Rsi14" xml:space="preserve"><value>RSI 14</value></data>
+  <data name="GoldMarket.Atr14" xml:space="preserve"><value>ATR 14</value></data>
+  <data name="GoldMarket.AverageVolume20" xml:space="preserve"><value>Khối lượng trung bình 20 ngày</value></data>
+  <data name="GoldMarket.HighestHigh20" xml:space="preserve"><value>Đỉnh cao nhất 20 ngày</value></data>
+  <data name="GoldMarket.LowestLow20" xml:space="preserve"><value>Đáy thấp nhất 20 ngày</value></data>
+  <data name="GoldMarket.Trend" xml:space="preserve"><value>Xu hướng</value></data>
+  <data name="GoldMarket.Momentum" xml:space="preserve"><value>Động lượng</value></data>
+  <data name="GoldMarket.Setup" xml:space="preserve"><value>Thiết lập</value></data>
+  <data name="GoldMarket.Signal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="GoldMarket.Confidence" xml:space="preserve"><value>Độ tin cậy</value></data>
+  <data name="GoldMarket.Entry" xml:space="preserve"><value>Giá vào lệnh</value></data>
+  <data name="GoldMarket.StopLoss" xml:space="preserve"><value>Cắt lỗ</value></data>
+  <data name="GoldMarket.TakeProfit1" xml:space="preserve"><value>Chốt lời 1</value></data>
+  <data name="GoldMarket.TakeProfit2" xml:space="preserve"><value>Chốt lời 2</value></data>
+  <data name="BitcoinMarket.Title" xml:space="preserve"><value>Bitcoin (BTC/USDT)</value></data>
+  <data name="BitcoinMarket.Pair" xml:space="preserve"><value>MEXC · BTC/USDT</value></data>
+  <data name="BitcoinMarket.Currency" xml:space="preserve"><value>USDT</value></data>
+  <data name="BitcoinMarket.LastPrice" xml:space="preserve"><value>Giá hiện tại</value></data>
+  <data name="BitcoinMarket.PreviousClose" xml:space="preserve"><value>Giá đóng cửa phiên trước</value></data>
+  <data name="BitcoinMarket.Open" xml:space="preserve"><value>Giá mở cửa ngày</value></data>
+  <data name="BitcoinMarket.High" xml:space="preserve"><value>Giá cao nhất ngày</value></data>
+  <data name="BitcoinMarket.Low" xml:space="preserve"><value>Giá thấp nhất ngày</value></data>
+  <data name="BitcoinMarket.Volume" xml:space="preserve"><value>Khối lượng ngày (BTC)</value></data>
+  <data name="BitcoinMarket.QuoteVolume" xml:space="preserve"><value>Khối lượng quy đổi ngày (USDT)</value></data>
+  <data name="BitcoinMarket.HistoryTitle" xml:space="preserve"><value>Lịch sử giá 500 ngày</value></data>
+  <data name="BitcoinMarket.HistoryCount" xml:space="preserve"><value>Số nến ngày</value></data>
+  <data name="BitcoinMarket.Ema9" xml:space="preserve"><value>EMA 9</value></data>
+  <data name="BitcoinMarket.Ema21" xml:space="preserve"><value>EMA 21</value></data>
+  <data name="BitcoinMarket.Ema50" xml:space="preserve"><value>EMA 50</value></data>
+  <data name="BitcoinMarket.Rsi14" xml:space="preserve"><value>RSI 14</value></data>
+  <data name="BitcoinMarket.Atr14" xml:space="preserve"><value>ATR 14</value></data>
+  <data name="BitcoinMarket.AverageVolume20" xml:space="preserve"><value>Khối lượng trung bình 20 ngày</value></data>
+  <data name="BitcoinMarket.HighestHigh20" xml:space="preserve"><value>Đỉnh cao nhất 20 ngày</value></data>
+  <data name="BitcoinMarket.LowestLow20" xml:space="preserve"><value>Đáy thấp nhất 20 ngày</value></data>
+  <data name="BitcoinMarket.Trend" xml:space="preserve"><value>Xu hướng</value></data>
+  <data name="BitcoinMarket.Momentum" xml:space="preserve"><value>Động lượng</value></data>
+  <data name="BitcoinMarket.Setup" xml:space="preserve"><value>Thiết lập</value></data>
+  <data name="BitcoinMarket.Signal" xml:space="preserve"><value>Tín hiệu</value></data>
+  <data name="BitcoinMarket.Confidence" xml:space="preserve"><value>Độ tin cậy</value></data>
+  <data name="BitcoinMarket.Entry" xml:space="preserve"><value>Giá vào lệnh</value></data>
+  <data name="BitcoinMarket.StopLoss" xml:space="preserve"><value>Cắt lỗ</value></data>
+  <data name="BitcoinMarket.TakeProfit1" xml:space="preserve"><value>Chốt lời 1</value></data>
+  <data name="BitcoinMarket.TakeProfit2" xml:space="preserve"><value>Chốt lời 2</value></data>
+  <data name="BitcoinMarket.LastUpdated" xml:space="preserve"><value>Ngày nến (UTC)</value></data>
+  <data name="BitcoinMarket.LoadFailed" xml:space="preserve"><value>Không thể tải dữ liệu thị trường Bitcoin.</value></data>
+  <data name="MarketDashboard.LoadFailed" xml:space="preserve"><value>Không thể tải dữ liệu bảng tổng quan thị trường.</value></data>
+  <data name="Menu.SystemLogs" xml:space="preserve"><value>Nhật ký hệ thống</value></data>
+  <data name="SystemLogs.Title" xml:space="preserve"><value>Nhật ký hệ thống</value></data>
+  <data name="SystemLogs.Description" xml:space="preserve"><value>Xem trước và tải xuống các tệp nhật ký ứng dụng.</value></data>
+  <data name="SystemLogs.FileName" xml:space="preserve"><value>Tên tệp</value></data>
+  <data name="SystemLogs.Size" xml:space="preserve"><value>Dung lượng</value></data>
+  <data name="SystemLogs.LastModified" xml:space="preserve"><value>Chỉnh sửa lần cuối</value></data>
+  <data name="SystemLogs.Preview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="SystemLogs.Download" xml:space="preserve"><value>Tải xuống</value></data>
+  <data name="SystemLogs.ClosePreview" xml:space="preserve"><value>Đóng bản xem trước</value></data>
+  <data name="SystemLogs.Empty" xml:space="preserve"><value>Không tìm thấy tệp nhật ký.</value></data>
+  <data name="SystemLogs.LoadFailed" xml:space="preserve"><value>Không thể tải danh sách tệp nhật ký.</value></data>
+  <data name="SystemLogs.PreviewFailed" xml:space="preserve"><value>Không thể xem trước tệp nhật ký này.</value></data>
+  <data name="SystemLogs.DownloadFailed" xml:space="preserve"><value>Không thể tải xuống tệp nhật ký này.</value></data>
+  <data name="SystemLogs.PreviewTruncated" xml:space="preserve"><value>Bản xem trước chỉ hiển thị 100.000 ký tự đầu tiên. Hãy tải tệp xuống để xem toàn bộ nhật ký.</value></data>
+  <data name="Auth.Login.WithPassword" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="Auth.Login.WithEmailOtp" xml:space="preserve"><value>Mã OTP qua email</value></data>
+  <data name="Auth.EmailOtp.Code" xml:space="preserve"><value>Mã xác minh</value></data>
+  <data name="Auth.EmailOtp.Request" xml:space="preserve"><value>Gửi mã xác minh</value></data>
+  <data name="Auth.EmailOtp.Resend" xml:space="preserve"><value>Gửi lại mã xác minh</value></data>
+  <data name="Auth.EmailOtp.Verify" xml:space="preserve"><value>Xác minh và đăng nhập</value></data>
+  <data name="Auth.EmailOtp.Requested" xml:space="preserve"><value>Nếu tài khoản đủ điều kiện, mã xác minh đã được gửi đến email.</value></data>
+  <data name="Auth.EmailOtp.ExpiresAt" xml:space="preserve"><value>Mã sẽ hết hạn lúc {0}.</value></data>
+  <data name="Profile.LoginSettings" xml:space="preserve"><value>Cài đặt đăng nhập</value></data>
+  <data name="Profile.EmailOtpLoginEnabled" xml:space="preserve"><value>Bật đăng nhập bằng OTP email</value></data>
+  <data name="Profile.EmailOtpLoginDescription" xml:space="preserve"><value>Cho phép đăng nhập bằng mã dùng một lần được gửi đến địa chỉ email đã xác nhận.</value></data>
+  <data name="Profile.LoginSettingsSaved" xml:space="preserve"><value>Đã lưu cài đặt đăng nhập.</value></data>
+  <data name="Profile.LoginSettingsSaveFailed" xml:space="preserve"><value>Không thể lưu cài đặt đăng nhập.</value></data>
+  <data name="Games.Title" xml:space="preserve"><value>Trò chơi</value></data>
+  <data name="Games.Description" xml:space="preserve"><value>Giải trí với 16 trò chơi một người chơi. Kỷ lục và các lượt chơi gần đây được lưu trên trình duyệt này.</value></data>
+  <data name="Games.SearchPlaceholder" xml:space="preserve"><value>Tìm trò chơi...</value></data>
+  <data name="Games.All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="Games.Category.Puzzle" xml:space="preserve"><value>Giải đố</value></data>
+  <data name="Games.Category.Arcade" xml:space="preserve"><value>Arcade</value></data>
+  <data name="Games.Category.WordSkill" xml:space="preserve"><value>Từ vựng &amp; Kỹ năng</value></data>
+  <data name="Games.Category.Strategy" xml:space="preserve"><value>Chiến thuật</value></data>
+  <data name="Games.Instructions" xml:space="preserve"><value>Hướng dẫn chơi</value></data>
+  <data name="Games.Score" xml:space="preserve"><value>Điểm</value></data>
+  <data name="Games.TimeSeconds" xml:space="preserve"><value>Thời gian (giây)</value></data>
+  <data name="Games.Moves" xml:space="preserve"><value>Số nước</value></data>
+  <data name="Games.Wins" xml:space="preserve"><value>Số trận thắng</value></data>
+  <data name="Games.Guesses" xml:space="preserve"><value>Số lượt đoán</value></data>
+  <data name="Games.Wpm" xml:space="preserve"><value>Từ mỗi phút</value></data>
+  <data name="Games.Best" xml:space="preserve"><value>Kỷ lục cá nhân</value></data>
+  <data name="Games.History" xml:space="preserve"><value>Các lượt gần đây</value></data>
+  <data name="Games.Leaderboard" xml:space="preserve"><value>Bảng xếp hạng toàn cầu</value></data>
+  <data name="Games.NoScores" xml:space="preserve"><value>Chưa có điểm số.</value></data>
+  <data name="Games.Play" xml:space="preserve"><value>Chơi</value></data>
+  <data name="Games.Restart" xml:space="preserve"><value>Chơi lại</value></data>
+  <data name="Games.Pause" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="Games.Resume" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="Games.GuestPrompt" xml:space="preserve"><value>Bạn có muốn dùng biệt danh để tham gia bảng xếp hạng toàn cầu không? Lịch sử vẫn được lưu trên thiết bị.</value></data>
+  <data name="Games.GuestNickname" xml:space="preserve"><value>Biệt danh</value></data>
+  <data name="Games.JoinLeaderboard" xml:space="preserve"><value>Tham gia bảng xếp hạng</value></data>
+  <data name="Games.LocalOnly" xml:space="preserve"><value>Chỉ lưu điểm trên thiết bị này</value></data>
+  <data name="Games.GuestSaved" xml:space="preserve"><value>Điểm đã được gửi lên bảng xếp hạng toàn cầu.</value></data>
+  <data name="Games.ScoreSaved" xml:space="preserve"><value>Điểm đã lưu cục bộ và đồng bộ.</value></data>
+  <data name="Games.ScoreSyncFailed" xml:space="preserve"><value>Điểm đã lưu cục bộ nhưng đồng bộ bảng xếp hạng thất bại.</value></data>
+  <data name="Games.Loading" xml:space="preserve"><value>Đang tải...</value></data>
+  <data name="Games.LoadFailed" xml:space="preserve"><value>Không thể tải trò chơi. Hãy tải lại trang và thử lại.</value></data>
+  <data name="Games.BackToGames" xml:space="preserve"><value>Quay lại trò chơi</value></data>
+  <data name="Games.Rank" xml:space="preserve"><value>Hạng</value></data>
+  <data name="Games.Player" xml:space="preserve"><value>Người chơi</value></data>
+  <data name="Games.Date" xml:space="preserve"><value>Ngày</value></data>
+  <data name="Games.2048.Name" xml:space="preserve"><value>2048</value></data>
+  <data name="Games.2048.Description" xml:space="preserve"><value>Ghép các ô cùng giá trị để đạt 2048.</value></data>
+  <data name="Games.2048.Instructions" xml:space="preserve"><value>Dùng phím mũi tên hoặc vuốt để di chuyển các ô. Hai ô bằng nhau chỉ ghép một lần mỗi lượt.</value></data>
+  <data name="Games.Minesweeper.Name" xml:space="preserve"><value>Dò mìn</value></data>
+  <data name="Games.Minesweeper.Description" xml:space="preserve"><value>Mở các ô an toàn và tránh mìn ẩn.</value></data>
+  <data name="Games.Minesweeper.Instructions" xml:space="preserve"><value>Chọn ô để mở. Nhấp chuột phải hoặc chạm nút cờ để đánh dấu mìn. Mở hết ô an toàn để thắng.</value></data>
+  <data name="Games.Sudoku.Name" xml:space="preserve"><value>Sudoku</value></data>
+  <data name="Games.Sudoku.Description" xml:space="preserve"><value>Hoàn thành bảng số 9 x 9.</value></data>
+  <data name="Games.Sudoku.Instructions" xml:space="preserve"><value>Chọn ô trống và nhập số 1-9 bằng bàn phím hoặc bàn phím số trên màn hình. Dùng phím mũi tên để di chuyển giữa các ô.</value></data>
+  <data name="Games.Memory.Name" xml:space="preserve"><value>Lật thẻ ghi nhớ</value></data>
+  <data name="Games.Memory.Description" xml:space="preserve"><value>Tìm tất cả các cặp thẻ giống nhau.</value></data>
+  <data name="Games.Memory.Instructions" xml:space="preserve"><value>Dùng phím mũi tên và Enter hoặc chạm vào thẻ. Ghép tất cả các cặp với số lượt ít nhất.</value></data>
+  <data name="Games.15Puzzle.Name" xml:space="preserve"><value>Xếp hình 15 ô</value></data>
+  <data name="Games.15Puzzle.Description" xml:space="preserve"><value>Sắp xếp các ô số theo thứ tự.</value></data>
+  <data name="Games.15Puzzle.Instructions" xml:space="preserve"><value>Dùng phím mũi tên hoặc chọn ô nằm cạnh khoảng trống để trượt. Sắp xếp các số từ 1 đến 15.</value></data>
+  <data name="Games.LightsOut.Name" xml:space="preserve"><value>Tắt đèn</value></data>
+  <data name="Games.LightsOut.Description" xml:space="preserve"><value>Tắt toàn bộ đèn trên bảng.</value></data>
+  <data name="Games.LightsOut.Instructions" xml:space="preserve"><value>Dùng phím mũi tên và Enter hoặc chạm vào một đèn. Đèn đó và các đèn liền kề sẽ bật/tắt. Hãy tắt tất cả đèn.</value></data>
+  <data name="Games.Snake.Name" xml:space="preserve"><value>Rắn săn mồi</value></data>
+  <data name="Games.Snake.Description" xml:space="preserve"><value>Ăn thức ăn, dài ra và tránh va chạm.</value></data>
+  <data name="Games.Snake.Instructions" xml:space="preserve"><value>Dùng phím mũi tên hoặc WASD, chạm các nút mũi tên hoặc vuốt để điều khiển. Tránh tường và thân mình.</value></data>
+  <data name="Games.NextPiece" xml:space="preserve"><value>Tiếp theo</value></data>
+  <data name="Games.Tetris.Name" xml:space="preserve"><value>Xếp gạch Tetris</value></data>
+  <data name="Games.Tetris.Description" xml:space="preserve"><value>Xếp các khối rơi và xóa hàng đầy.</value></data>
+  <data name="Games.Tetris.Instructions" xml:space="preserve"><value>Trái/phải để di chuyển, lên để xoay, xuống để rơi chậm, Space để thả nhanh, C để giữ khối. Khi dùng cảm ứng, hãy chạm nút hoặc vuốt.</value></data>
+  <data name="Games.Flappy.Name" xml:space="preserve"><value>Flappy</value></data>
+  <data name="Games.Flappy.Description" xml:space="preserve"><value>Bay qua các khe hở và tránh chướng ngại vật.</value></data>
+  <data name="Games.Flappy.Instructions" xml:space="preserve"><value>Chạm, nhấp chuột hoặc nhấn Space để vỗ cánh. Bay qua các khe hở.</value></data>
+  <data name="Games.Breakout.Name" xml:space="preserve"><value>Đập gạch</value></data>
+  <data name="Games.Breakout.Description" xml:space="preserve"><value>Nảy bóng để phá hết các viên gạch.</value></data>
+  <data name="Games.Breakout.Instructions" xml:space="preserve"><value>Di chuyển bằng trái/phải hoặc A/D, hoặc nhấn giữ nửa trái hay nửa phải của bàn chơi. Giữ bóng không rơi khỏi thanh đỡ và phá hết gạch.</value></data>
+  <data name="Games.Pong.Name" xml:space="preserve"><value>Pong đấu máy</value></data>
+  <data name="Games.Pong.Description" xml:space="preserve"><value>Đánh bại máy tính trong trận đấu ngắn.</value></data>
+  <data name="Games.Pong.Instructions" xml:space="preserve"><value>Di chuyển thanh đỡ bằng lên/xuống hoặc W/S, hoặc nhấn giữ nửa trên hay nửa dưới của bàn chơi. Ai đạt năm điểm trước sẽ thắng.</value></data>
+  <data name="Games.Wordle.Name" xml:space="preserve"><value>Wordle</value></data>
+  <data name="Games.Wordle.Description" xml:space="preserve"><value>Đoán từ bí mật gồm năm chữ cái.</value></data>
+  <data name="Games.Wordle.Instructions" xml:space="preserve"><value>Nhập từ gồm năm chữ cái không dấu rồi nhấn Enter, hoặc dùng bàn phím trên màn hình. Màu xanh là đúng vị trí, vàng là có chữ đó nhưng ở vị trí khác.</value></data>
+  <data name="Games.Hangman.Name" xml:space="preserve"><value>Đoán chữ Hangman</value></data>
+  <data name="Games.Hangman.Description" xml:space="preserve"><value>Đoán từ bí mật trước khi hình vẽ hoàn tất.</value></data>
+  <data name="Games.Hangman.Instructions" xml:space="preserve"><value>Dùng bàn phím vật lý hoặc bàn phím trên màn hình để chọn chữ cái không dấu. Bạn có sáu lần đoán sai.</value></data>
+  <data name="Games.Typing.Name" xml:space="preserve"><value>Tốc độ gõ</value></data>
+  <data name="Games.Typing.Description" xml:space="preserve"><value>Đo tốc độ và độ chính xác khi gõ.</value></data>
+  <data name="Games.Typing.Instructions" xml:space="preserve"><value>Gõ chính xác đoạn văn hiển thị. Bài kiểm tra kết thúc sau 30 giây.</value></data>
+  <data name="Games.TicTacToe.Name" xml:space="preserve"><value>Cờ ca-rô đấu máy</value></data>
+  <data name="Games.TicTacToe.Description" xml:space="preserve"><value>Tạo ba dấu liên tiếp để thắng máy tính.</value></data>
+  <data name="Games.TicTacToe.Instructions" xml:space="preserve"><value>Bạn là X. Dùng phím mũi tên và Enter hoặc chọn một ô. Máy tính đánh O.</value></data>
+  <data name="Games.ConnectFour.Name" xml:space="preserve"><value>Bốn quân liên tiếp</value></data>
+  <data name="Games.ConnectFour.Description" xml:space="preserve"><value>Xếp bốn quân trước khi máy tính làm được.</value></data>
+  <data name="Games.ConnectFour.Instructions" xml:space="preserve"><value>Dùng phím trái/phải và Enter hoặc chọn một cột. Nối bốn quân theo hàng ngang, dọc hoặc chéo.</value></data>
+  <data name="Games.GameOver" xml:space="preserve"><value>Kết thúc</value></data>
+  <data name="Games.Victory" xml:space="preserve"><value>Chiến thắng!</value></data>
+  <data name="Games.Paused" xml:space="preserve"><value>Đã tạm dừng</value></data>
+  <data name="Games.RestartHint" xml:space="preserve"><value>Chơi lại để bắt đầu ván mới</value></data>
+  <data name="Games.Passed" xml:space="preserve"><value>Đã vượt qua</value></data>
+  <data name="Games.WrongGuesses" xml:space="preserve"><value>Lượt đoán sai</value></data>
+  <data name="Games.Time" xml:space="preserve"><value>Thời gian</value></data>
+  <data name="Games.TypingStart" xml:space="preserve"><value>Bắt đầu gõ để chạy bài kiểm tra 30 giây</value></data>
+  <data name="Games.YouAreX" xml:space="preserve"><value>Bạn là X</value></data>
+  <data name="Games.YouAreYellow" xml:space="preserve"><value>Bạn là quân vàng</value></data>
+  <data name="Games.WordleWords" xml:space="preserve"><value>THUOC,DUONG,TRANG,NHANH,CHUOT,CHUNG,TRUOC,NHIEU,NGUOI,TRONG,KHOAI,GIANG,TIENG,CHIEU,MUONG,NGOAI,PHONG,THANG,DUNG,BANBE</value></data>
+  <data name="Games.HangmanWords" xml:space="preserve"><value>THUOC,DUONG,TRANG,NHANH,CHUOT</value></data>
+  <data name="Games.TypingPassage" xml:space="preserve"><value>Cách tốt nhất để học một kỹ năng mới là luyện tập một chút mỗi ngày. Hãy tập trung, giữ nhịp độ ổn định và tiến bộ từng bước.</value></data>
+  <data name="Games.TypingDifficulty" xml:space="preserve"><value>Độ khó</value></data>
+  <data name="Games.TypingEasy" xml:space="preserve"><value>Dễ</value></data>
+  <data name="Games.TypingMedium" xml:space="preserve"><value>Trung bình</value></data>
+  <data name="Games.TypingHard" xml:space="preserve"><value>Khó</value></data>
+  <data name="Games.TypingEasyPassage1" xml:space="preserve"><value>Mỗi buổi sáng, Lan mở cửa sổ để đón không khí trong lành vào phòng. Cô gấp chăn, uống một cốc nước rồi viết ra ba việc nhỏ muốn hoàn thành trong ngày. Cô không cố làm tất cả cùng một lúc. Thay vào đó, cô chọn một việc, tập trung thực hiện và nghỉ ngắn khi đã xong. Thói quen đơn giản này giúp cô cảm thấy bình tĩnh và sẵn sàng học tập. Cuối ngày, cô nhìn lại những việc đã làm được và vui vì từng bước tiến nhỏ.</value></data>
+  <data name="Games.TypingEasyPassage2" xml:space="preserve"><value>Nam thích đi bộ đến thư viện sau bữa trưa. Đường phố thường yên tĩnh và hàng cây tạo bóng mát trong những ngày nắng. Cậu luôn mang theo một cuốn sổ nhỏ cùng cây bút chì. Khi tìm thấy một cuốn sách thú vị, cậu ghi lại tên sách và vài ý tưởng đáng nhớ. Có hôm cậu đọc cả giờ, có hôm chỉ ở lại mười phút. Điều quan trọng là cậu luôn dành thời gian cho việc đọc. Một chút luyện tập mỗi ngày có thể trở thành thói quen tốt.</value></data>
+  <data name="Games.TypingEasyPassage3" xml:space="preserve"><value>Một đội nhóm tốt luôn lắng nghe mọi người và chia sẻ công việc công bằng. Khi ai đó đưa ra ý tưởng mới, những thành viên khác dành thời gian tìm hiểu trước khi phản hồi. Nếu có sai sót, cả nhóm cùng tìm cách giải quyết thay vì đổ lỗi cho nhau. Lời nói rõ ràng và hành động tử tế giúp công việc khó trở nên dễ dàng hơn. Mọi người không cần đồng ý với tất cả ý kiến, nhưng nên tôn trọng góc nhìn khác biệt. Sự kiên nhẫn và nỗ lực đều đặn giúp cả nhóm tiến xa hơn.</value></data>
+  <data name="Games.TypingMediumPassage1" xml:space="preserve"><value>Học một ngôn ngữ không chỉ là ghi nhớ những danh sách từ vựng dài. Bạn cần lắng nghe cách mọi người giao tiếp, quan sát cấu trúc câu và sử dụng cách diễn đạt mới trong tình huống thực tế. Một cuộc trò chuyện ngắn có thể bộc lộ những điểm còn yếu mà bài tập trong sách chưa thể hiện. Khi mắc lỗi, hãy sửa lại rồi tiếp tục; mục tiêu là giao tiếp hiệu quả chứ không phải hoàn hảo. Ghi chú những cụm từ hữu ích, ôn tập thường xuyên và thử dùng chúng vào ngày hôm sau.</value></data>
+  <data name="Games.TypingMediumPassage2" xml:space="preserve"><value>Một lịch trình hợp lý nên tạo định hướng mà không khiến mọi giờ trong ngày trở nên quá bận rộn. Trước tiên, hãy xác định công việc quan trọng nhất, sau đó chia nhỏ thành những nhiệm vụ có thể hoàn thành trong khoảng thời gian phù hợp. Hãy dành chỗ cho yêu cầu phát sinh và những khoảng nghỉ ngắn. Nếu kế hoạch không còn phù hợp với tình hình, hãy điều chỉnh thay vì bỏ cuộc hoàn toàn. Sự đều đặn đến từ một thói quen thực tế và khả năng quay lại với nó sau những ngày bận rộn.</value></data>
+  <data name="Games.TypingMediumPassage3" xml:space="preserve"><value>Các công cụ số giúp chia sẻ thông tin, phối hợp dự án và giải quyết vấn đề giữa những người ở nhiều địa điểm khác nhau. Tuy nhiên, sự tiện lợi không thay thế được khả năng đánh giá cẩn trọng. Trước khi chuyển tiếp một thông điệp, hãy kiểm tra nguồn và cân nhắc độ chính xác của nội dung. Bảo vệ thông tin riêng tư, sử dụng mật khẩu mạnh và cập nhật phần mềm quan trọng. Thói quen sử dụng công nghệ an toàn không hề phức tạp; chúng bắt đầu từ những quyết định nhỏ được lặp lại một cách nhất quán.</value></data>
+  <data name="Games.TypingHardPassage1" xml:space="preserve"><value>Giải quyết vấn đề hiệu quả bắt đầu bằng việc xác định chính xác bản chất của vấn đề, thay vì vội cam kết với giải pháp đầu tiên có vẻ hợp lý. Hãy phân biệt dữ kiện quan sát được với giả định, nhận diện các giới hạn và xem xét biến số nào thực sự có thể tác động. Một giả thuyết hữu ích cần đủ cụ thể để kiểm chứng, đồng thời đủ linh hoạt để điều chỉnh khi bằng chứng không ủng hộ nó. Cách tiếp cận có kỷ luật này đôi khi chậm hơn lúc ban đầu, nhưng giúp tránh việc làm lại không cần thiết và tạo ra quyết định dễ giải thích, đánh giá cũng như cải thiện.</value></data>
+  <data name="Games.TypingHardPassage2" xml:space="preserve"><value>Trong một tổ chức phức tạp, tính minh bạch chỉ thực sự có giá trị khi thông tin vừa dễ tiếp cận vừa dễ hiểu. Công bố một bộ chỉ số đồ sộ không tự động tạo ra trách nhiệm giải trình; người đọc cần biết từng thước đo được định nghĩa ra sao, loại trừ điều gì và phản ánh những đánh đổi nào. Phân tích có ý nghĩa phải kết nối bằng chứng định lượng với bối cảnh vận hành, thừa nhận mức độ bất định và phân biệt tương quan với quan hệ nhân quả. Nếu thiếu những nguyên tắc này, các con số có vẻ chính xác có thể dẫn đến kết luận tự tin vượt quá khả năng chứng minh của dữ liệu.</value></data>
+  <data name="Games.TypingHardPassage3" xml:space="preserve"><value>Tiến bộ công nghệ thường tạo ra một nghịch lý: hệ thống được thiết kế để giảm trở ngại có thể hình thành những dạng phụ thuộc và rủi ro vận hành mới. Tự động hóa cải thiện tính nhất quán, nhưng cũng có thể che giấu những giả định mong manh nếu các trường hợp ngoại lệ bị bỏ qua. Vì vậy, kỹ thuật có trách nhiệm cần khả năng quan sát, cơ chế xử lý lỗi rõ ràng và phương án can thiệp của con người. Mục tiêu không phải loại bỏ mọi điều bất định, mà là hiểu đủ rõ giới hạn của hệ thống để phản ứng phù hợp khi điều kiện thay đổi.</value></data>
+  <data name="Games.Flags" xml:space="preserve"><value>Cờ</value></data>
+  <data name="Games.RetrySync" xml:space="preserve"><value>Thử đồng bộ lại</value></data>
+  <data name="Games.ViewAllHistory" xml:space="preserve"><value>Xem toàn bộ lịch sử</value></data>
+  <data name="Games.ShowRecentHistory" xml:space="preserve"><value>Chỉ xem lượt gần đây</value></data>
+  <data name="Games.LocalScoreSaved" xml:space="preserve"><value>Điểm đã được lưu trên thiết bị này.</value></data>
+  <data name="Games.FlagModeOn" xml:space="preserve"><value>Đang bật chế độ đánh dấu mìn</value></data>
+  <data name="Games.FlagModeOff" xml:space="preserve"><value>Đang tắt chế độ đánh dấu mìn</value></data>
+  <data name="Games.KeyDelete" xml:space="preserve"><value>XÓA</value></data>
+  <data name="Games.KeyEnter" xml:space="preserve"><value>NHẬP</value></data>
+  <data name="Games.KeyRotate" xml:space="preserve"><value>XOAY</value></data>
+  <data name="Games.KeyDrop" xml:space="preserve"><value>THẢ</value></data>
+  <data name="Games.TowerDefense.Name" xml:space="preserve"><value>Thủ thành</value></data>
+  <data name="Games.TowerDefense.Description" xml:space="preserve"><value>Bảo vệ căn cứ qua 14 nhiệm vụ chiến dịch và 3 thử thách thưởng. Kiếm điểm War-Mart để mua 11 loại tháp, nâng cấp sát thương, tầm bắn, tốc độ bắn và gọi không kích.</value></data>
+  <data name="Games.TowerDefense.Instructions" xml:space="preserve"><value>Chọn nhiệm vụ, độ khó và chế độ rồi triển khai. Chọn tháp (phím 1-9, 0 hoặc B để chọn pháo phòng không) và một ô trống để xây. Chọn tháp đã xây để nâng cấp sát thương (D), tầm bắn (R) hoặc tốc độ bắn (F), đổi mục tiêu (T), di chuyển (M) hoặc bán (X). Nhấn N để bắt đầu đợt kế tiếp, A rồi Enter hoặc chọn ô để không kích, G để đổi tốc độ. Phím mũi tên di chuyển con trỏ và Enter để xây hoặc chọn. Chiến thắng nhiệm vụ để nhận điểm, mua tháp nâng cao, tăng tiền khởi đầu và mở thử thách thưởng trong War-Mart. Mỗi quân địch tới cuối đường làm mất mạng; trực thăng bay thẳng qua bản đồ và chỉ một số tháp bắn được.</value></data>
+  <data name="Games.MilitaryTowerDefense.Name" xml:space="preserve"><value>Military Tower Defense</value></data>
+  <data name="Games.MilitaryTowerDefense.Description" xml:space="preserve"><value>Bảo vệ căn cứ trong toàn bộ chiến dịch, xây và nâng cấp tháp, đồng thời mua cải tiến vĩnh viễn tại War-Mart.</value></data>
+  <data name="Games.MilitaryTowerDefense.Instructions" xml:space="preserve"><value>Đợi trò chơi tải xong, chọn nhiệm vụ và độ khó, sau đó dùng các nút trong trò chơi để triển khai tháp, bắt đầu lượt, nâng cấp phòng thủ, bán đơn vị và gọi không kích. Tiến trình được lưu trên thiết bị này.</value></data>
+  <data name="Games.MilitaryTowerDefense.Board" xml:space="preserve"><value>Bản đồ phòng thủ quân sự</value></data>
+  <data name="Games.MilitaryTowerDefense.GridCell" xml:space="preserve"><value>Ô lưới {0}, {1}</value></data>
+  <data name="Games.MilitaryTowerDefense.SelectTower" xml:space="preserve"><value>Chọn tháp {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.Enemy" xml:space="preserve"><value>Kẻ địch {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.Funds" xml:space="preserve"><value>Tiền trong màn</value></data>
+  <data name="Games.MilitaryTowerDefense.LevelHealth" xml:space="preserve"><value>Máu căn cứ</value></data>
+  <data name="Games.MilitaryTowerDefense.StartWave" xml:space="preserve"><value>Bắt đầu đợt tiếp theo</value></data>
+  <data name="Games.MilitaryTowerDefense.BuildTower" xml:space="preserve"><value>Xây tháp</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeDamage" xml:space="preserve"><value>Nâng sát thương</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeRange" xml:space="preserve"><value>Nâng tầm bắn</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeRateOfFire" xml:space="preserve"><value>Nâng tốc độ bắn</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeCost" xml:space="preserve"><value>Chi phí nâng cấp</value></data>
+  <data name="Games.MilitaryTowerDefense.SellTower" xml:space="preserve"><value>Bán tháp</value></data>
+  <data name="Games.MilitaryTowerDefense.MoveTower" xml:space="preserve"><value>Di chuyển tháp</value></data>
+  <data name="Games.MilitaryTowerDefense.Speed" xml:space="preserve"><value>Tốc độ</value></data>
+  <data name="Games.MilitaryTowerDefense.Victory" xml:space="preserve"><value>Hoàn thành nhiệm vụ</value></data>
+  <data name="Games.MilitaryTowerDefense.Defeat" xml:space="preserve"><value>Căn cứ bị phá hủy</value></data>
+  <data name="Games.MilitaryTowerDefense.RouteUnavailable" xml:space="preserve"><value>Không tìm thấy đường đi hợp lệ cho bản đồ này.</value></data>
+  <data name="Games.MilitaryTowerDefense.LevelLocked" xml:space="preserve"><value>Nhiệm vụ này đang bị khóa. Hãy hoàn thành nhiệm vụ trước hoặc mở khóa trong War-Mart.</value></data>
+  <data name="Games.MilitaryTowerDefense.WarMart" xml:space="preserve"><value>Cửa hàng War-Mart</value></data>
+  <data name="Games.MilitaryTowerDefense.Buy" xml:space="preserve"><value>Mua</value></data>
+  <data name="Games.MilitaryTowerDefense.Credits" xml:space="preserve"><value>Tín dụng</value></data>
+  <data name="Games.MilitaryTowerDefense.Owned" xml:space="preserve"><value>Đã sở hữu</value></data>
+  <data name="Games.MilitaryTowerDefense.StartingFundsBonus" xml:space="preserve"><value>Tăng tiền khởi đầu</value></data>
+  <data name="Games.MilitaryTowerDefense.NapalmStrike" xml:space="preserve"><value>Không kích Napalm</value></data>
+  <data name="Games.MilitaryTowerDefense.BioChemicalStrike" xml:space="preserve"><value>Không kích sinh hóa</value></data>
+  <data name="Games.MilitaryTowerDefense.CreditsEarned" xml:space="preserve"><value>Tín dụng nhận được: {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperHint" xml:space="preserve"><value>Nhấp vào chiến trường để bắn. Nhấp trực tiếp vào kẻ địch để ngắm chính xác; bắn trượt vẫn tốn một quỹ.</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperShots" xml:space="preserve"><value>Số phát bắn</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperHits" xml:space="preserve"><value>Số lần trúng</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission1" xml:space="preserve"><value>Nhiệm vụ bắn tỉa 1</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission2" xml:space="preserve"><value>Nhiệm vụ bắn tỉa 2</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission3" xml:space="preserve"><value>Nhiệm vụ bắn tỉa 3</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission4" xml:space="preserve"><value>Nhiệm vụ bắn tỉa 4</value></data>
+  <data name="Games.MilitaryTowerDefense.Campaign" xml:space="preserve"><value>Chiến dịch</value></data>
+  <data name="Games.MilitaryTowerDefense.BonusMissions" xml:space="preserve"><value>Nhiệm vụ thưởng</value></data>
+  <data name="Games.MilitaryTowerDefense.Mission" xml:space="preserve"><value>Nhiệm vụ</value></data>
+  <data name="Games.MilitaryTowerDefense.PlayMission" xml:space="preserve"><value>Chơi nhiệm vụ</value></data>
+  <data name="Games.MilitaryTowerDefense.BestScore" xml:space="preserve"><value>Điểm cao nhất</value></data>
+  <data name="Games.MilitaryTowerDefense.BackToMissions" xml:space="preserve"><value>Quay lại danh sách nhiệm vụ</value></data>
+  <data name="Games.MilitaryTowerDefense.Play" xml:space="preserve"><value>CHƠI</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportTowers" xml:space="preserve"><value>Tháp hỗ trợ</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportStrike" xml:space="preserve"><value>Đòn hỗ trợ</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportShotsRemaining" xml:space="preserve"><value>Lượt hỗ trợ còn lại: {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.ProgressSaveFailed" xml:space="preserve"><value>Không thể lưu tiến trình. Hãy thử lưu lại trước khi rời nhiệm vụ để tránh mất kết quả.</value></data>
+  <data name="Games.MilitaryTowerDefense.RetrySave" xml:space="preserve"><value>Thử lưu lại</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.MissileLauncher" xml:space="preserve"><value>Bệ phóng tên lửa</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Rifle" xml:space="preserve"><value>Tháp súng trường</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Sniper" xml:space="preserve"><value>Tháp bắn tỉa</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Electro" xml:space="preserve"><value>Tháp điện</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Shotgun" xml:space="preserve"><value>Tháp shotgun</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.ParticleBeam" xml:space="preserve"><value>Pháo tia hạt</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.BioMortar" xml:space="preserve"><value>Cối sinh học</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.BioCannon" xml:space="preserve"><value>Pháo sinh học</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.FlameThrower" xml:space="preserve"><value>Súng phun lửa</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.MountedMachineGun" xml:space="preserve"><value>Súng máy gắn cố định</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.PlasmaCannon" xml:space="preserve"><value>Pháo plasma</value></data>
+  <data name="Games.MilitaryTowerDefense.Continue" xml:space="preserve"><value>Tiếp tục</value></data>
+  <data name="Games.MilitaryTowerDefense.Quit" xml:space="preserve"><value>Thoát</value></data>
+  <data name="Games.MilitaryTowerDefense.Retry" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="Games.MilitaryTowerDefense.FastForward" xml:space="preserve"><value>Tăng tốc</value></data>
+  <data name="Games.MilitaryTowerDefense.NormalSpeed" xml:space="preserve"><value>Tốc độ thường</value></data>
+  <data name="Games.MilitaryTowerDefense.CreditsPage" xml:space="preserve"><value>Ghi công</value></data>
+  <data name="Games.MilitaryTowerDefense.MainMenu" xml:space="preserve"><value>Menu chính</value></data>
+  <data name="Games.MilitaryTowerDefense.Mute" xml:space="preserve"><value>Tắt âm thanh</value></data>
+  <data name="Games.MilitaryTowerDefense.Unmute" xml:space="preserve"><value>Bật âm thanh</value></data>
+  <data name="Games.MilitaryTowerDefense.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial1.Text1" xml:space="preserve"><value>Chào mừng trở lại, Tướng quân. Trước khi tiếp tục, chúng ta nên ôn lại vài điều cơ bản. Phía bên phải là bảng chỉ huy, dùng để mua, bán, nâng cấp và quản lý các tháp phòng thủ.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial1.Text2" xml:space="preserve"><value>Để bắt đầu, hãy mua một tháp có sẵn trong bảng chỉ huy. Rất nhiều loại tháp khác có thể mua ở cửa hàng quân dụng.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial2.Text1" xml:space="preserve"><value>Bạn đã mua tháp, giờ hãy đặt nó ở đâu đó trên chiến trường. Thấy vòng tròn quanh tháp mới chứ? Đó là tầm nhìn của tháp.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial2.Text2" xml:space="preserve"><value>Hãy đặt tháp ở nơi quan sát tốt con đường quân địch sẽ đi. Địch xuất phát ở khu vực có cờ xanh và thoát ra ở lối có cờ đỏ.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial3.Text1" xml:space="preserve"><value>Tuyệt vời! Nếu còn tiền, bạn có thể mua thêm tháp hoặc nâng cấp tháp hiện có.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial3.Text2" xml:space="preserve"><value>Để nâng cấp, hãy chọn một tháp trên chiến trường và bấm nút cộng cạnh chỉ số muốn nâng. Khi sẵn sàng, bấm OK bên dưới và thử phòng thủ của bạn!</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial4.Text1" xml:space="preserve"><value>Làm tốt lắm, Tướng quân! Đó chỉ là lính cơ bản, nhưng một số có kháng với vài loại sát thương, ví dụ lính áo đen mặc giáp kevlar chỉ chịu nửa sát thương từ đạn.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial4.Text2" xml:space="preserve"><value>Đừng để quá nhiều địch chạm lối thoát: máu còn lại của chúng sẽ trừ vào máu căn cứ. Về 0 là thua. Bấm OK để tiếp tục.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial5.Text1" xml:space="preserve"><value>Có lúc bạn sẽ thấy phòng tuyến không đủ sức và cần trợ giúp. May mắn thay, bạn có thể gọi một đợt oanh kích hỗ trợ ở bất kỳ vị trí nào trên chiến trường.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial5.Text2" xml:space="preserve"><value>Tuy nhiên đợt oanh kích cần được nạp và chỉ dùng được khi nút hỗ trợ chuyển màu xanh. Bấm OK để tiếp tục và thử ngay.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial6.Text1" xml:space="preserve"><value>Bạn đã sống sót qua đợt đó, chắc đã quen việc... Từ đây tôi sẽ trao cho bạn nhiều quyền điều khiển hơn.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial6.Text2" xml:space="preserve"><value>Bạn có thể dùng các nút dưới bảng chỉ huy để gọi đợt, tua nhanh và tạm dừng... Vậy là đủ những điều cơ bản, chúc may mắn, Tướng quân!</value></data>
+  <data name="Games.Wave" xml:space="preserve"><value>Đợt</value></data>
+  <data name="Games.Lives" xml:space="preserve"><value>Mạng</value></data>
+  <data name="Games.Gold" xml:space="preserve"><value>Vàng</value></data>
+  <data name="Games.TowerSniper" xml:space="preserve"><value>Lính bắn tỉa</value></data>
+  <data name="Games.TowerRocket" xml:space="preserve"><value>Bệ phóng tên lửa</value></data>
+  <data name="Games.TowerTesla" xml:space="preserve"><value>Cuộn Tesla</value></data>
+  <data name="Games.TowerFlame" xml:space="preserve"><value>Súng phun lửa</value></data>
+  <data name="Games.TowerSlow" xml:space="preserve"><value>Trường làm chậm</value></data>
+  <data name="Games.TowerParticleBeam" xml:space="preserve"><value>Pháo hạt</value></data>
+  <data name="Games.TowerPlasmaCannon" xml:space="preserve"><value>Pháo plasma</value></data>
+  <data name="Games.TowerRadar" xml:space="preserve"><value>Tháp radar</value></data>
+  <data name="Games.TowerPowerAmplifier" xml:space="preserve"><value>Bộ khuếch đại công suất</value></data>
+  <data name="Games.TowerFlakCannon" xml:space="preserve"><value>Pháo phòng không</value></data>
+  <data name="Games.EnemySoldier" xml:space="preserve"><value>Lính bộ binh</value></data>
+  <data name="Games.EnemyArmored" xml:space="preserve"><value>Lính thiết giáp</value></data>
+  <data name="Games.EnemyJeep" xml:space="preserve"><value>Xe jeep</value></data>
+  <data name="Games.EnemyHelicopter" xml:space="preserve"><value>Trực thăng</value></data>
+  <data name="Games.EnemyTank" xml:space="preserve"><value>Xe tăng</value></data>
+  <data name="Games.EnemyBoss" xml:space="preserve"><value>Xe tăng hạng nặng (trùm)</value></data>
+  <data name="Games.MapJungle" xml:space="preserve"><value>Đường rừng</value></data>
+  <data name="Games.MapSwitchback" xml:space="preserve"><value>Đường ngoằn ngoèo</value></data>
+  <data name="Games.MapCrossfire" xml:space="preserve"><value>Giao hỏa</value></data>
+  <data name="Games.DifficultyEasy" xml:space="preserve"><value>Dễ</value></data>
+  <data name="Games.DifficultyNormal" xml:space="preserve"><value>Thường</value></data>
+  <data name="Games.DifficultyHard" xml:space="preserve"><value>Khó</value></data>
+  <data name="Games.Td.ModeCampaign" xml:space="preserve"><value>Chiến dịch (14 nhiệm vụ)</value></data>
+  <data name="Games.Td.ModeEndless" xml:space="preserve"><value>Vô tận</value></data>
+  <data name="Games.Td.MenuTitle" xml:space="preserve"><value>Chọn nhiệm vụ</value></data>
+  <data name="Games.Td.Map" xml:space="preserve"><value>Nhiệm vụ</value></data>
+  <data name="Games.Td.Difficulty" xml:space="preserve"><value>Độ khó</value></data>
+  <data name="Games.Td.Mode" xml:space="preserve"><value>Chế độ</value></data>
+  <data name="Games.Td.StartMission" xml:space="preserve"><value>Triển khai</value></data>
+  <data name="Games.Td.MapLocked" xml:space="preserve"><value>Đã khóa: hãy hoàn thành {0} trước</value></data>
+  <data name="Games.Td.ReplayMission" xml:space="preserve"><value>Chơi lại màn này</value></data>
+  <data name="Games.Td.NextMission" xml:space="preserve"><value>Màn tiếp theo</value></data>
+  <data name="Games.Td.WarMart" xml:space="preserve"><value>War-Mart</value></data>
+  <data name="Games.Td.ProgressSyncFailed" xml:space="preserve"><value>Tiến trình đang được giữ trên thiết bị vì chưa đồng bộ được với tài khoản. Hãy thử lại khi API hoạt động.</value></data>
+  <data name="Games.Td.WarMartCredits" xml:space="preserve"><value>Điểm War-Mart: {0}</value></data>
+  <data name="Games.Td.Buy" xml:space="preserve"><value>Mua</value></data>
+  <data name="Games.Td.Unlocked" xml:space="preserve"><value>Đã mở khóa</value></data>
+  <data name="Games.Td.Move" xml:space="preserve"><value>Di chuyển</value></data>
+  <data name="Games.Td.MoveHint" xml:space="preserve"><value>Chọn một ô trống để di chuyển tháp này.</value></data>
+  <data name="Games.Td.StartFunds" xml:space="preserve"><value>Tăng vĩnh viễn tiền khởi đầu +200</value></data>
+  <data name="Games.Td.StartFundsOwned" xml:space="preserve"><value>Tiền khởi đầu cộng thêm: +{0}</value></data>
+  <data name="Games.Td.SupportRange" xml:space="preserve"><value>Tăng tầm bắn</value></data>
+  <data name="Games.Td.SupportDamage" xml:space="preserve"><value>Tăng sát thương</value></data>
+  <data name="Games.Td.Mission01" xml:space="preserve"><value>Nhiệm vụ 01 - Bãi tập huấn</value></data>
+  <data name="Games.Td.Mission02" xml:space="preserve"><value>Nhiệm vụ 02 - Vượt sông</value></data>
+  <data name="Games.Td.Mission03" xml:space="preserve"><value>Nhiệm vụ 03 - Giao tranh</value></data>
+  <data name="Games.Td.Mission04" xml:space="preserve"><value>Nhiệm vụ 04 - Đèo cao</value></data>
+  <data name="Games.Td.Mission05" xml:space="preserve"><value>Nhiệm vụ 05 - Đường sa mạc</value></data>
+  <data name="Games.Td.Mission06" xml:space="preserve"><value>Nhiệm vụ 06 - Sườn núi băng</value></data>
+  <data name="Games.Td.Mission07" xml:space="preserve"><value>Nhiệm vụ 07 - Tuyến tiếp tế</value></data>
+  <data name="Games.Td.Mission08" xml:space="preserve"><value>Nhiệm vụ 08 - Tiền đồn</value></data>
+  <data name="Games.Td.Mission09" xml:space="preserve"><value>Nhiệm vụ 09 - Hẻm núi</value></data>
+  <data name="Games.Td.Mission10" xml:space="preserve"><value>Nhiệm vụ 10 - Thung lũng thép</value></data>
+  <data name="Games.Td.Mission11" xml:space="preserve"><value>Nhiệm vụ 11 - Tuần đêm</value></data>
+  <data name="Games.Td.Mission12" xml:space="preserve"><value>Nhiệm vụ 12 - Đường ven biển</value></data>
+  <data name="Games.Td.Mission13" xml:space="preserve"><value>Nhiệm vụ 13 - Hai mặt trận</value></data>
+  <data name="Games.Td.Mission14" xml:space="preserve"><value>Nhiệm vụ 14 - Trận chiến cuối</value></data>
+  <data name="Games.Td.BonusSniper" xml:space="preserve"><value>Thưởng - Chiến dịch bắn tỉa</value></data>
+  <data name="Games.Td.BonusEndurance" xml:space="preserve"><value>Thưởng - Phòng thủ đến cùng</value></data>
+  <data name="Games.Td.BonusAirDefense" xml:space="preserve"><value>Thưởng - Phòng không</value></data>
+  <data name="Games.Td.BonusMissions" xml:space="preserve"><value>Nhiệm vụ thưởng</value></data>
+  <data name="Games.Td.BonusLocked" xml:space="preserve"><value>Mua với {0} điểm trong War-Mart</value></data>
+  <data name="Games.Td.StartWave" xml:space="preserve"><value>Bắt đầu đợt</value></data>
+  <data name="Games.Td.WaveOf" xml:space="preserve"><value>Đợt {0}/{1}</value></data>
+  <data name="Games.Td.WaveEndless" xml:space="preserve"><value>Đợt {0}</value></data>
+  <data name="Games.Td.NextWave" xml:space="preserve"><value>Tiếp theo: {0}</value></data>
+  <data name="Games.Td.NextWaveIn" xml:space="preserve"><value>Đợt tiếp sau {0}s (N để bắt đầu ngay)</value></data>
+  <data name="Games.Td.Airstrike" xml:space="preserve"><value>Không kích</value></data>
+  <data name="Games.Td.AirstrikeArmed" xml:space="preserve"><value>Chọn ô để ném bom</value></data>
+  <data name="Games.Td.AirstrikeCharging" xml:space="preserve"><value>Đang nạp {0}%</value></data>
+  <data name="Games.Td.Speed" xml:space="preserve"><value>Tốc độ x{0}</value></data>
+  <data name="Games.Td.Sell" xml:space="preserve"><value>Bán được {0}</value></data>
+  <data name="Games.Td.UpgradeDamage" xml:space="preserve"><value>Sát thương</value></data>
+  <data name="Games.Td.UpgradeRange" xml:space="preserve"><value>Tầm bắn</value></data>
+  <data name="Games.Td.UpgradeFireRate" xml:space="preserve"><value>Tốc độ bắn</value></data>
+  <data name="Games.Td.Dps" xml:space="preserve"><value>DPS</value></data>
+  <data name="Games.Td.Kills" xml:space="preserve"><value>Hạ gục</value></data>
+  <data name="Games.Td.Maxed" xml:space="preserve"><value>Tối đa</value></data>
+  <data name="Games.Td.Level" xml:space="preserve"><value>Cấp {0}</value></data>
+  <data name="Games.Td.Targeting" xml:space="preserve"><value>Mục tiêu: {0}</value></data>
+  <data name="Games.Td.TargetFirst" xml:space="preserve"><value>Đầu tiên</value></data>
+  <data name="Games.Td.TargetStrongest" xml:space="preserve"><value>Mạnh nhất</value></data>
+  <data name="Games.Td.TargetClosest" xml:space="preserve"><value>Gần nhất</value></data>
+  <data name="Games.Td.GroundOnly" xml:space="preserve"><value>Chỉ bắn mục tiêu mặt đất</value></data>
+  <data name="Games.Td.AirAndGround" xml:space="preserve"><value>Bắn cả mục tiêu trên không</value></data>
+  <data name="Games.Td.AirOnly" xml:space="preserve"><value>Chỉ bắn mục tiêu trên không</value></data>
+  <data name="Games.Td.SelectHint" xml:space="preserve"><value>Chọn một tháp, rồi chọn ô trống. Chọn tháp đã xây để nâng cấp hoặc bán.</value></data>
+  <data name="Games.TowerGun" xml:space="preserve"><value>Xạ thủ</value></data>
+  <data name="MarketScanner.RequiredBybit" xml:space="preserve"><value>Yêu cầu niêm yết trên Bybit Futures</value></data>
+  <data name="MarketScanner.RequiredBinance" xml:space="preserve"><value>Yêu cầu niêm yết trên Binance Futures</value></data>
+  <data name="MarketScanner.ExchangeSettings.Saved" xml:space="preserve"><value>Đã lưu cấu hình sàn</value></data>
+  <data name="MarketScanner.ExchangeSettings.SaveFailed" xml:space="preserve"><value>Không thể lưu cấu hình sàn</value></data>
+  <data name="Mexc.ContractTickers.FutureOnly" xml:space="preserve"><value>Chỉ hợp đồng tương lai USDT</value></data>
+  <data name="Binance.ContractTickers.Title" xml:space="preserve"><value>Hợp đồng tương lai Binance</value></data>
+  <data name="Binance.ContractTickers.SearchPlaceholder" xml:space="preserve"><value>Tìm mã hợp đồng Binance...</value></data>
+  <data name="Binance.ContractTickers.NoDataFound" xml:space="preserve"><value>Không tìm thấy dữ liệu hợp đồng Binance.</value></data>
+  <data name="Binance.ContractTickers.Symbol" xml:space="preserve"><value>Mã giao dịch</value></data>
+  <data name="Binance.ContractTickers.LastPrice" xml:space="preserve"><value>Giá cuối</value></data>
+  <data name="Binance.ContractTickers.PriceChange" xml:space="preserve"><value>Mức thay đổi giá</value></data>
+  <data name="Binance.ContractTickers.PriceChangePercent" xml:space="preserve"><value>Thay đổi 24h (%)</value></data>
+  <data name="Binance.ContractTickers.WeightedAvgPrice" xml:space="preserve"><value>Giá trung bình gia quyền</value></data>
+  <data name="Binance.ContractTickers.OpenPrice" xml:space="preserve"><value>Giá mở cửa</value></data>
+  <data name="Binance.ContractTickers.HighPrice" xml:space="preserve"><value>Cao nhất 24h</value></data>
+  <data name="Binance.ContractTickers.LowPrice" xml:space="preserve"><value>Thấp nhất 24h</value></data>
+  <data name="Binance.ContractTickers.Volume" xml:space="preserve"><value>Khối lượng cơ sở</value></data>
+  <data name="Binance.ContractTickers.QuoteVolume" xml:space="preserve"><value>Khối lượng định giá</value></data>
+  <data name="Binance.ContractTickers.TradeCount" xml:space="preserve"><value>Số lượng giao dịch</value></data>
+  <data name="Bybit.ContractTickers.Title" xml:space="preserve"><value>Hợp đồng tương lai Bybit</value></data>
+  <data name="Bybit.ContractTickers.SearchPlaceholder" xml:space="preserve"><value>Tìm mã hợp đồng Bybit...</value></data>
+  <data name="Bybit.ContractTickers.NoDataFound" xml:space="preserve"><value>Không tìm thấy dữ liệu hợp đồng Bybit.</value></data>
+  <data name="Bybit.ContractTickers.Symbol" xml:space="preserve"><value>Mã giao dịch</value></data>
+  <data name="Bybit.ContractTickers.LastPrice" xml:space="preserve"><value>Giá cuối</value></data>
+  <data name="Bybit.ContractTickers.PriceChangePercent" xml:space="preserve"><value>Thay đổi 24h (%)</value></data>
+  <data name="Bybit.ContractTickers.IndexPrice" xml:space="preserve"><value>Giá chỉ số</value></data>
+  <data name="Bybit.ContractTickers.MarkPrice" xml:space="preserve"><value>Giá đánh dấu</value></data>
+  <data name="Bybit.ContractTickers.HighPrice24h" xml:space="preserve"><value>Cao nhất 24h</value></data>
+  <data name="Bybit.ContractTickers.LowPrice24h" xml:space="preserve"><value>Thấp nhất 24h</value></data>
+  <data name="Bybit.ContractTickers.Volume24h" xml:space="preserve"><value>Khối lượng 24h</value></data>
+  <data name="Bybit.ContractTickers.Turnover24h" xml:space="preserve"><value>Giá trị giao dịch 24h</value></data>
+  <data name="Bybit.ContractTickers.OpenInterest" xml:space="preserve"><value>Khối lượng hợp đồng mở</value></data>
+  <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Tỷ lệ funding</value></data>
+  <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Thời điểm funding tiếp theo</value></data>
+  <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Mở trang TCBS Potential Stocks</value></data>
 </root>

@@ -7,10 +7,12 @@ You are working on the ThaiX solution.
 
 ## Technology Stack
 
-- .NET 10 / C# 14
+- Application target: .NET 11 / C# 15
+- Build toolchain: .NET SDK 11.0.100 (`global.json`); all application and test projects target `net11.0`.
 - ASP.NET Core (Minimal API)
 - Blazor WebAssembly (ThaiX.Client)
-- EF Core 10 + SQL Server
+- EF Core 11 + MySQL/MariaDB
+- The application currently uses Oracle `MySql.EntityFrameworkCore` `11.0.0-preview` for EF Core 11. This prerelease provider is a known compatibility risk; verify MariaDB/MySQL integration tests and move to a stable Oracle provider when available.
 - MediatR 12 (CQRS)
 - FluentValidation 11
 - Manual DTO projection (LINQ Select)
@@ -83,8 +85,8 @@ You are working on the ThaiX solution.
 - Focus exclusively on code implementation.
 - Use XML documentation comments `///` for public APIs.
 - `docs/` is for project/product documentation only.
-- AI agent documentation, workflows, prompts, and maintenance docs must be created/updated under `.github/` only.
-- If any shared agent asset under `.agents/`, `.github/`, `.cursor/`, `.trae/`, or `.continue/` is changed, apply the equivalent change to every relevant runtime folder in the same turn.
+- Canonical Codex/shared agent skills and rules live under `.agents/`; GitHub Copilot-specific instructions, prompts, and mirrors live under `.github/`.
+- If a shared agent asset under `.agents/` is changed, synchronize the corresponding assets in runtime folders that are actually present in this checkout, currently `.github/` and `.cursor/`. Do not create absent runtime directories merely to mirror assets.
 - Before changing a skill, prompt, instruction, or rule, read the corresponding agent asset in each runtime folder and preserve runtime-specific conventions.
 
 ## Architectural Audit (After Every Change)
@@ -95,6 +97,17 @@ You are working on the ThaiX solution.
 4. **Data Access**: EF in Infrastructure only. AsNoTracking in reads. No client-side filtering.
 5. **Package Governance**: Versions in `Directory.Packages.props`. No unmanaged version drift.
 6. **Internationalization**: Localization in boundary layers only. Stable error codes.
+
+## Verified Runtime Facts
+
+- The current EF Core application database and presentation integration-test fixture use MariaDB/MySQL; the integration fixture uses Testcontainers.MariaDb 11.4.
+- MediatR pipeline order: LoggingBehavior -> ValidationBehavior -> TransactionBehavior -> QueryCachingBehavior -> CommandCacheInvalidationBehavior -> Handler.
+- Identity permission claims use `permission`; JWT validation copies each `scope` value into a `permission` claim. The Blazor client currently reads `scope` claims. See `.agents/rules/repository-facts.md` before changing this contract.
+
+## Agent Delivery Workflow
+
+- If the user requests a PR, create a branch, commit the completed changes on it, and open the PR against `master`; do not merge unless requested.
+- Do not ask for confirmation when the task is clear; ask only for blocking ambiguity or required destructive actions.
 
 ## Feature Development Workflow
 
@@ -116,12 +129,103 @@ You are working on the ThaiX solution.
 - Full-page CRUD navigation | Browser `confirm()` | `eval()` | Hardcoded UI strings
 - Public setters on entities | Direct event publishing (bypass Outbox)
 
-## Git Commit Policy (STRICT)
 
-- **NEVER automatically commit changes**.
-- **NEVER stage files (git add) without explicit user instruction**.
-- **NEVER run git commit unless explicitly requested by the user**.
-- Git operations are the user's responsibility, not the AI's.
+## Git Commit Message Policy
+
+# Git Commit Message Rules
+
+Use **Conventional Commits 1.0.0** for all commits.
+
+## Format
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+## Allowed types
+
+- `feat`: add a user-visible capability.
+- `fix`: correct a bug or incorrect behavior.
+- `docs`: documentation-only changes.
+- `style`: formatting or whitespace only; no behavior change.
+- `refactor`: code restructuring without behavior change.
+- `perf`: performance improvement.
+- `test`: add or change tests without changing production behavior.
+- `build`: build system or dependency changes.
+- `ci`: CI/CD workflow or automation changes.
+- `chore`: maintenance that does not fit the types above.
+- `revert`: revert a previous commit.
+
+## Subject rules
+
+- Use imperative mood: `Add`, `Fix`, `Update`, not `Added` or `Fixed`.
+- Keep the subject concise; target **72 characters or fewer**.
+- Start the description with a lowercase letter unless a proper noun or technical identifier requires otherwise.
+- Do not end the subject with a period.
+- Describe the intent/result, not the implementation history.
+- Do not use vague subjects such as `update code`, `fix stuff`, or `changes`.
+- Do not include issue/PR numbers in the subject unless the repository workflow explicitly requires them.
+
+## Scope
+
+Use a short, meaningful scope when it improves clarity, for example:
+
+- `feat(auth): add refresh token rotation`
+- `fix(portfolio): handle stale price alerts`
+- `ci(deploy): pin production image tag`
+
+Do not force a scope when the change is cross-cutting or the scope adds no information.
+
+## Body
+
+- Add a body when the reason, trade-off, migration note, or non-obvious impact cannot be understood from the subject.
+- Wrap body lines at approximately 100 characters.
+- Explain **why**, not a line-by-line description of the diff.
+- Keep the body factual and concise.
+
+## Breaking changes
+
+Breaking changes MUST be explicit:
+
+- Add `!` before the colon: `feat(api)!: remove legacy endpoint`; and/or
+- Add a footer: `BREAKING CHANGE: <description>`.
+
+Explain migration impact when applicable.
+
+## Footers
+
+Use footers for machine-readable metadata such as:
+
+```
+BREAKING CHANGE: remove the v1 authentication contract
+Refs: #123
+Reviewed-by: ...
+```
+
+Do not add trailers that are unsupported by the repository workflow.
+
+## Agent behavior
+
+- Do not create commits unless committing is part of the user's requested workflow (for example, opening a PR).
+- When a PR is requested, commit the finished changes and open the PR against `master`; do not merge unless requested.
+- Before committing, inspect the staged diff and ensure the commit contains one coherent logical change.
+- Prefer one focused commit over a mixed commit containing unrelated changes.
+- Do not use `git commit --amend`, `--no-verify`, or history rewriting unless explicitly requested.
+- If a change is too broad for one coherent commit, split it into logical commits.
+- For merge commits, use the Git-generated merge message unless the user explicitly requests a custom message.
+- For reverts, use `revert: <original subject>` and preserve the standard revert metadata.
+- Commit messages MUST be English and ASCII-only, consistent with the repository encoding policy.
+
+## Git Commit Policy
+
+- Do not create commits unless committing is part of the user's requested workflow (for example, opening a PR).
+- Stage and commit changes when the user delegates a PR workflow.
+- When a PR is requested, open it against `master`; do not merge unless requested.
+- Do not treat Git operations as the user's responsibility when the user explicitly delegates them.
 
 <!-- AGENT_SHARED_RULES:START -->
 # Shared Agent Rules (Canonical)
@@ -129,7 +233,7 @@ You are working on the ThaiX solution.
 These rules are single-source and must be synchronized to all agent runtimes.
 
 - `docs/` is reserved for project/product documentation only.
-- AI agent docs, workflows, prompts, and maintenance guides must live under `.github/` only.
+- Canonical shared agent skills and rules live under `.agents/`; Copilot-specific instructions, prompts, and runtime mirrors live under `.github/`.
 - Agent asset changes must follow `.github/AGENT_SYNC_POLICY.md` and keep `.agents`, `.github`, `.cursor`, `.trae`, and `.continue` synchronized where the asset type exists.
 - Never create/update agent-operation documents under `docs/`.
 <!-- AGENT_SHARED_RULES:END -->

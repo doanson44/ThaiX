@@ -1,40 +1,34 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-using ThaiX.Client.Models.Ai;
-using ThaiX.Client.Models.ApiClients;
-using ThaiX.Client.Models.AssetPositions;
-using ThaiX.Client.Models.Auth;
-using ThaiX.Client.Models.Blog;
-using ThaiX.Client.Models.Contacts;
-using ThaiX.Client.Models.CredentialAccounts;
-using ThaiX.Client.Models.ExpenseTracker;
+using System.Globalization;
 using ThaiX.Client.Models.ExternalData;
-using ThaiX.Client.Models.JsonBins;
-using ThaiX.Client.Models.Lottery;
-using ThaiX.Client.Models.MasterData;
-using ThaiX.Client.Models.MarketScanner;
-using ThaiX.Client.Models.Notes;
-using ThaiX.Client.Models.Notifications;
-using ThaiX.Client.Models.Portfolios;
-using ThaiX.Client.Models.PriceAlerts;
-using ThaiX.Client.Models.Resumes;
-using ThaiX.Client.Models.Slack;
-using ThaiX.Client.Models.Trading;
-using ThaiX.Client.Models.Users;
-using ThaiX.Client.Services.Api;
-using ThaiX.Client.Services.Notifications;
 
 
 namespace ThaiX.Client.Services.Http.Demo;
 
 public sealed partial class DemoResponseFactory
 {
+    private static decimal? ParseDemoDecimal(string? value) =>
+        decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+
     private HttpResponseMessage HandleExternalData(string method, string path, string query, int pageNumber, int pageSize)
     {
         if (method == "POST")
         {
+            if (path.Contains("investing/vnindex/analysis/verdict", StringComparison.OrdinalIgnoreCase))
+            {
+                return DemoEnvelope.SuccessData(new VnIndexVerdictResponseDto
+                {
+                    Commentary = "Demo VNINDEX verdict: the daily trend is bullish, momentum is positive, and the setup favors a measured long bias. Wait for confirmation near the entry zone, invalidate below the stated stop, and keep position risk within the trading plan."
+                });
+            }
+
+            if (path.Equals("api/external-data/market/assessment", StringComparison.OrdinalIgnoreCase))
+            {
+                return DemoEnvelope.SuccessData(new CombinedMarketAssessmentResponseDto
+                {
+                    Commentary = "DEMO CROSS-MARKET ASSESSMENT\n\nVIX: volatility is in a neutral regime; no volatility shock is indicated by the supplied demo snapshot.\n\nVNINDEX: the technical profile is bullish with positive momentum. Prefer confirmation above the recent range and define invalidation before entry.\n\nBitcoin: momentum is strong and the trend is bullish, but crypto volatility warrants smaller position sizing.\n\nGold: the trend is bullish with a constructive pullback setup, providing a defensive asset perspective.\n\nPortfolio view: risk appetite is positive but not uniform across assets. Avoid concentration, use independent stop levels, and treat all figures as synthetic demo data."
+                });
+            }
+
             if (path.Contains("yahoo-finance/vix/verdict", StringComparison.OrdinalIgnoreCase))
             {
                 return DemoEnvelope.SuccessData(new VixVerdictDto
@@ -65,6 +59,17 @@ public sealed partial class DemoResponseFactory
         if (path.Contains("chainbroker/db/unlocks", StringComparison.OrdinalIgnoreCase))
         {
             return _store.WithLock(() => DemoEnvelope.Paged(_store.ChainBrokerUnlocks.ToList(), pageNumber, pageSize));
+        }
+
+        if (path.Equals("api/external-data/market/dashboard", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.SuccessData(new MarketDashboardResponseDto
+            {
+                Vix = DemoDataGenerators.DemoVix(),
+                VnIndex = DemoDataGenerators.DemoVnIndexAnalysis(),
+                Bitcoin = DemoDataGenerators.DemoBitcoinAnalysis(),
+                Gold = DemoDataGenerators.DemoGoldAnalysis()
+            });
         }
 
         if (path.Contains("market/commodities", StringComparison.OrdinalIgnoreCase))
@@ -203,6 +208,21 @@ public sealed partial class DemoResponseFactory
             }));
         }
 
+        if (path.Contains("mexc/gold-analysis", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.SuccessData(DemoDataGenerators.DemoGoldAnalysis());
+        }
+
+        if (path.Contains("mexc/bitcoin-analysis", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.SuccessData(DemoDataGenerators.DemoBitcoinAnalysis());
+        }
+
+        if (path.Contains("investing/vnindex/analysis", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.SuccessData(DemoDataGenerators.DemoVnIndexAnalysis());
+        }
+
         if (path.Contains("yahoo-finance/vix", StringComparison.OrdinalIgnoreCase))
         {
             return DemoEnvelope.SuccessData(DemoDataGenerators.DemoVix());
@@ -281,15 +301,95 @@ public sealed partial class DemoResponseFactory
             });
         }
 
+        if (path.Contains("mexc/funding-rate/history/", StringComparison.OrdinalIgnoreCase))
+        {
+            var symbol = path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "BTC_USDT";
+            var requestedPage = int.TryParse(GetQueryValue(query, "pageNum"), out var pageNum) ? Math.Max(1, pageNum) : pageNumber;
+            var requestedPageSize = int.TryParse(GetQueryValue(query, "pageSize"), out var requestedSize) ? Math.Clamp(requestedSize, 1, 100) : 12;
+            var startTime = long.TryParse(GetQueryValue(query, "startTime"), out var start) ? start : DateTimeOffset.UtcNow.AddDays(-7).ToUnixTimeMilliseconds();
+            var endTime = long.TryParse(GetQueryValue(query, "endTime"), out var end) ? end : DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var rows = Enumerable.Range(0, requestedPageSize)
+                .Select(i => new MexcContractFundingRateHistoryItemDto
+                {
+                    Symbol = symbol,
+                    FundingRate = 0.0001m * (i - 4),
+                    SettleTime = startTime + (endTime - startTime) * (i + 1) / requestedPageSize,
+                    CollectCycle = 8
+                })
+                .ToList();
+
+            return DemoEnvelope.SuccessData(new MexcContractFundingRateHistoryResponseDto
+            {
+                Symbol = symbol,
+                PageNum = requestedPage,
+                PageSize = requestedPageSize,
+                TotalCount = rows.Count,
+                TotalPage = 1,
+                CurrentPage = requestedPage,
+                Data = rows,
+                Success = true,
+                Message = "Demo mode"
+            });
+        }
+
         if (path.Contains("binance/funding-rates", StringComparison.OrdinalIgnoreCase) ||
             path.Contains("mexc/funding-rate", StringComparison.OrdinalIgnoreCase))
         {
             return DemoEnvelope.SuccessData(DemoDataGenerators.DemoFundingRates());
         }
 
-        if (path.Contains("binance/futures-ticker-24hr", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("binance/spot-ticker-24hr", StringComparison.OrdinalIgnoreCase) ||
-            path.Contains("bybit/linear-tickers", StringComparison.OrdinalIgnoreCase) ||
+        if (path.Contains("binance/futures-ticker-24hr", StringComparison.OrdinalIgnoreCase))
+        {
+            var tickers = DemoDataGenerators.DemoExchangeTickers().Data;
+            return DemoEnvelope.SuccessData(new BinanceFuturesTicker24HrResponseDto
+            {
+                Success = true,
+                Message = "Demo mode",
+                Data = tickers.Select(ticker => new BinanceFuturesTickerDto
+                {
+                    Symbol = ticker.Symbol,
+                    LastPrice = ParseDemoDecimal(ticker.LastPrice),
+                    PriceChange = ParseDemoDecimal(ticker.PriceChange),
+                    PriceChangePercent = ParseDemoDecimal(ticker.PriceChangePercent),
+                    HighPrice = ParseDemoDecimal(ticker.HighPrice),
+                    LowPrice = ParseDemoDecimal(ticker.LowPrice),
+                    Volume = ParseDemoDecimal(ticker.Volume),
+                    QuoteVolume = ParseDemoDecimal(ticker.QuoteVolume),
+                    WeightedAvgPrice = ParseDemoDecimal(ticker.LastPrice),
+                    OpenPrice = ParseDemoDecimal(ticker.LastPrice),
+                    Count = 1000
+                }).ToList()
+            });
+        }
+
+        if (path.Contains("bybit/linear-tickers", StringComparison.OrdinalIgnoreCase))
+        {
+            var tickers = DemoDataGenerators.DemoExchangeTickers().Data;
+            return DemoEnvelope.SuccessData(new BybitLinearTickersResponseDto
+            {
+                Success = true,
+                Message = "Demo mode",
+                Data = tickers.Select(ticker => new BybitLinearTickerDto
+                {
+                    Symbol = ticker.Symbol,
+                    LastPrice = ticker.LastPrice,
+                    Price24hPcnt = ParseDemoDecimal(ticker.PriceChangePercent) is { } changePercent
+                        ? (changePercent / 100m).ToString("G", CultureInfo.InvariantCulture)
+                        : null,
+                    HighPrice24h = ticker.HighPrice,
+                    LowPrice24h = ticker.LowPrice,
+                    Volume24h = ticker.Volume,
+                    Turnover24h = ticker.QuoteVolume,
+                    IndexPrice = ticker.LastPrice,
+                    MarkPrice = ticker.LastPrice,
+                    OpenInterest = ticker.Volume,
+                    FundingRate = "0.0001",
+                    NextFundingTime = 1800000000000L.ToString(CultureInfo.InvariantCulture)
+                }).ToList()
+            });
+        }
+
+        if (path.Contains("binance/spot-ticker-24hr", StringComparison.OrdinalIgnoreCase) ||
             path.Contains("bybit/spot-tickers", StringComparison.OrdinalIgnoreCase))
         {
             var symbol = GetQueryValue(query, "symbol");
@@ -303,6 +403,42 @@ public sealed partial class DemoResponseFactory
         {
             var symbol = path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "BTCUSDT";
             return DemoEnvelope.SuccessData(DemoDataGenerators.DemoOrderBook(symbol));
+        }
+
+        if (path.Contains("mexc/contract-kline/", StringComparison.OrdinalIgnoreCase) &&
+            GetQueryValue(query, "start") is not null &&
+            GetQueryValue(query, "end") is not null)
+        {
+            var symbol = path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "BTC_USDT";
+            var interval = GetQueryValue(query, "interval") ?? "Min1";
+            var start = long.TryParse(GetQueryValue(query, "start"), out var parsedStart) ? parsedStart : DateTimeOffset.UtcNow.AddHours(-24).ToUnixTimeSeconds();
+            var end = long.TryParse(GetQueryValue(query, "end"), out var parsedEnd) ? parsedEnd : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var count = 48;
+            var step = Math.Max(1, (end - start) / count);
+            var opens = Enumerable.Range(0, count).Select(i => 65_000m + i * 12m).ToList();
+            var data = new MexcContractKlineDataDto
+            {
+                Time = Enumerable.Range(0, count).Select(i => start + i * step).ToList(),
+                Open = opens,
+                Close = opens.Select((value, i) => value + (i % 3 - 1) * 8m).ToList(),
+                High = opens.Select(value => value + 35m).ToList(),
+                Low = opens.Select(value => value - 30m).ToList(),
+                Vol = Enumerable.Range(0, count).Select(i => 100m + i * 2m).ToList(),
+                Amount = opens.Select((value, i) => value * (100m + i * 2m)).ToList(),
+                RealOpen = opens,
+                RealClose = opens.Select((value, i) => value + (i % 3 - 1) * 8m).ToList(),
+                RealHigh = opens.Select(value => value + 35m).ToList(),
+                RealLow = opens.Select(value => value - 30m).ToList()
+            };
+
+            return DemoEnvelope.SuccessData(new MexcContractKlineResponseDto
+            {
+                Symbol = symbol,
+                Interval = interval,
+                Data = data,
+                Success = true,
+                Message = "Demo mode"
+            });
         }
 
         if (path.Contains("mexc/contract-kline/", StringComparison.OrdinalIgnoreCase) ||
@@ -433,14 +569,10 @@ public sealed partial class DemoResponseFactory
             }));
         }
 
-        return DemoEnvelope.SuccessData(new
-        {
-            success = true,
-            message = "Demo mode",
-            data = Array.Empty<object>(),
-            demo = true,
-            path
-        });
+        return DemoEnvelope.Failure(
+            "DEMO_EXTERNAL_DATA_ENDPOINT_NOT_MAPPED",
+            $"No demo response is configured for GET {path}.",
+            System.Net.HttpStatusCode.NotImplemented);
     }
 
     private static List<PriceComparisonPeriodDto> BuildPriceComparisonPeriods()

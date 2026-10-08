@@ -1,0 +1,745 @@
+@namespace ThaiX.Client.Components.Games.MilitaryTowerDefense
+@using ThaiX.Client.Services.Games.MilitaryTowerDefense
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject MilitaryFlumpLibrary Flump
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="military-board"
+     @ref="_boardElement"
+     data-enemy-count="@Simulation.Enemies.Count"
+     data-simulation-tick="@Simulation.Tick"
+     role="grid"
+     aria-label="@L[ResourceKeys.Games.MilitaryBoard]">
+    <div class="military-board__path-layer" aria-hidden="true">
+        @foreach (var tile in _pathTiles)
+        {
+            <div class="military-board__path-tile"
+                 style="@GetPathTileStyle(tile, _pathAtlasId)"></div>
+        }
+    </div>
+
+    <svg class="military-board__svg"
+         viewBox="0 0 800 480"
+         preserveAspectRatio="xMidYMid meet">
+        @foreach (var draw in _terrainDraws)
+        {
+            if (draw.Kind == MilitaryFlumpDrawKind.Bitmap)
+            {
+                <image href="@GetImagePath(draw.BitmapId)"
+                       x="0"
+                       y="0"
+                       width="@Format(draw.Width)"
+                       height="@Format(draw.Height)"
+                       transform="@GetMatrix(draw.Matrix)"
+                       preserveAspectRatio="none" />
+            }
+            else if (draw.Alpha > 0)
+            {
+                <rect x="@Format(draw.MinX)"
+                      y="@Format(draw.MinY)"
+                      width="@Format(draw.MaxX - draw.MinX)"
+                      height="@Format(draw.MaxY - draw.MinY)"
+                      rx="@Format(draw.CornerRadius)"
+                      fill="@GetFill(draw)"
+                      transform="@GetMatrix(draw.Matrix)" />
+            }
+        }
+
+        @foreach (var decal in Simulation.Decals)
+        {
+            <svg class="military-board__decal"
+                 x="@Format(decal.Position.X - decal.Strip.Size * 0.5)"
+                 y="@Format(decal.Position.Y - decal.Strip.Size * 0.5)"
+                 width="@Format(decal.Strip.Size)"
+                 height="@Format(decal.Strip.Size)"
+                 viewBox="@GetFrameViewBox(decal.Strip, decal.Frame)"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+                <image href="@GetImagePath(GetStripCharId(decal.Strip))"
+                       x="0"
+                       y="0"
+                       width="@Format(decal.Strip.Size * decal.Strip.FrameCount)"
+                       height="@Format(decal.Strip.Size)"
+                       preserveAspectRatio="none" />
+            </svg>
+        }
+
+        @foreach (var cell in VisibleCells)
+        {
+            var isPath = _walkable.Contains(cell);
+            var isBlocked = _blocked.Contains(cell);
+            var cellCenter = ToCellCenter(cell);
+
+            <rect class="@GetCellClass(isPath, isBlocked)"
+                  x="@Format(cell.X * MilitaryPath.DefaultGridCellSize)"
+                  y="@Format(cell.Y * MilitaryPath.DefaultGridCellSize)"
+                  width="@Format(MilitaryPath.DefaultGridCellSize)"
+                  height="@Format(MilitaryPath.DefaultGridCellSize)"
+                  role="gridcell"
+                  aria-label="@L[ResourceKeys.Games.MilitaryGridCell, cell.X + 1, cell.Y + 1]"
+                  @onclick="() => HandleCellClick(isPath, isBlocked, cellCenter)" />
+        }
+
+        @if (SelectedTower is not null)
+        {
+            <circle class="@GetRangeRingClass()"
+                    cx="@Format(SelectedTower.Position.X)"
+                    cy="@Format(SelectedTower.Position.Y)"
+                    r="@Format(SelectedTower.Range)"
+                    aria-hidden="true" />
+        }
+        @if (MovingTower is not null && MovingTowerPosition is MilitaryPoint movingPosition)
+        {
+            <circle class="military-board__range military-board__range--moving"
+                    cx="@Format(movingPosition.X)"
+                    cy="@Format(movingPosition.Y)"
+                    r="@Format(MovingTower.Range)"
+                    aria-hidden="true" />
+        }
+
+        @if (MovingTower is not null && MovingTowerPosition is MilitaryPoint ghostPosition)
+        {
+            var ghostArt = MilitaryActorArtCatalog.ForTower(MovingTower.Definition.Id);
+            <g class="military-board__tower military-board__tower--moving"
+               transform="@GetTranslate(ghostPosition)"
+               aria-hidden="true">
+                <image href="@ghostArt.Path"
+                       x="@Format(-ghostArt.Width * 0.5)"
+                       y="@Format(-ghostArt.Height * 0.5)"
+                       width="@Format(ghostArt.Width)"
+                       height="@Format(ghostArt.Height)"
+                       preserveAspectRatio="xMidYMid meet" />
+            </g>
+        }
+
+        @foreach (var actor in GetSortedActors())
+        {
+            var tower = actor.Tower;
+            var enemy = actor.Enemy;
+            if (tower is not null)
+            {
+                var towerId = tower.Id;
+                var towerArt = MilitaryActorArtCatalog.ForTower(tower.Definition.Id);
+                <g class="@GetTowerClass(tower)"
+                   transform="@GetTranslate(tower.Position)"
+                   role="button"
+                   aria-label="@L[ResourceKeys.Games.MilitarySelectTower, tower.Definition.Id]"
+                   aria-pressed="@(SelectedTowerId == towerId)"
+                   @onclick="() => TowerSelected.InvokeAsync(towerId)">
+                    <image href="@towerArt.Path"
+                           x="@Format(-towerArt.Width * 0.5)"
+                           y="@Format(-towerArt.Height * 0.5)"
+                           width="@Format(towerArt.Width)"
+                           height="@Format(towerArt.Height)"
+                           preserveAspectRatio="xMidYMid meet" />
+                </g>
+            }
+            else if (enemy is not null)
+            {
+                var enemyId = enemy.Id;
+                var enemyArt = MilitaryActorArtCatalog.ForEnemy(enemy.Definition.Id);
+                <g class="@GetEnemyClass(enemy)"
+                   transform="@GetTranslate(enemy.Position)"
+                   role="button"
+                   aria-label="@L[ResourceKeys.Games.MilitaryEnemy, enemy.Definition.Id]"
+                   @onclick="() => HandleEnemySelected(enemyId)">
+                    @if (enemy.IsFrozen && !enemy.Definition.IsMetal)
+                    {
+                        @foreach (var draw in GetFrozenDraws(enemy))
+                        {
+                            <image href="@GetImagePath(draw.BitmapId)"
+                                   x="0"
+                                   y="0"
+                                   width="@Format(draw.Width)"
+                                   height="@Format(draw.Height)"
+                                   transform="@GetMatrix(draw.Matrix)" />
+                        }
+                    }
+                    else
+                    {
+                        <g transform="@GetEnemyArtTransform(enemy)">
+                            <image href="@enemyArt.Path"
+                                   x="@Format(-enemyArt.Width * 0.5)"
+                                   y="@Format(-enemyArt.Height * 0.5)"
+                                   width="@Format(enemyArt.Width)"
+                                   height="@Format(enemyArt.Height)"
+                                   preserveAspectRatio="xMidYMid meet" />
+                        </g>
+                        @if (enemy.IsFrozen)
+                        {
+                            @foreach (var draw in GetFrozenDraws(enemy))
+                            {
+                                <image href="@GetImagePath(draw.BitmapId)"
+                                       x="0"
+                                       y="0"
+                                       width="@Format(draw.Width)"
+                                       height="@Format(draw.Height)"
+                                       transform="@GetMatrix(draw.Matrix)" />
+                            }
+                        }
+                    }
+                    <g aria-hidden="true">
+                        <text class="military-board__health-text"
+                              x="14"
+                              y="-23"
+                              text-anchor="end">@Math.Max(0, Math.Floor(enemy.Health))</text>
+                    </g>
+                </g>
+            }
+        }
+
+        @if (ManualShooterPosition is MilitaryPoint shooterPosition)
+        {
+            var shooterArt = MilitaryActorArtCatalog.ForTower("tower3");
+            <g class="military-board__manual-shooter"
+               transform="@GetTranslate(shooterPosition)"
+               aria-hidden="true">
+                <image href="@shooterArt.Path"
+                       x="@Format(-shooterArt.Width * 0.5)"
+                       y="@Format(-shooterArt.Height * 0.5)"
+                       width="@Format(shooterArt.Width)"
+                       height="@Format(shooterArt.Height)"
+                       preserveAspectRatio="xMidYMid meet" />
+            </g>
+        }
+
+        @foreach (var supportProjectile in Simulation.SupportProjectiles)
+        {
+            <svg class="military-board__projectile-actor"
+                 x="@Format(supportProjectile.Impact.X - 16)"
+                 y="@Format(supportProjectile.Impact.Y - 16)"
+                 width="32"
+                 height="32"
+                 viewBox="@GetFrameViewBox(MilitarySpriteStrip.Shadow, supportProjectile.Frame)"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+                <image href="@GetImagePath(GetStripCharId(MilitarySpriteStrip.Shadow))"
+                       x="0"
+                       y="0"
+                       width="@Format(MilitarySpriteStrip.Shadow.Size * MilitarySpriteStrip.Shadow.FrameCount)"
+                       height="@Format(MilitarySpriteStrip.Shadow.Size)"
+                       preserveAspectRatio="none" />
+            </svg>
+            <svg class="military-board__projectile-actor"
+                 x="@Format(supportProjectile.Impact.X - 16)"
+                 y="@Format(supportProjectile.Impact.Y - supportProjectile.Height - 16)"
+                 width="32"
+                 height="32"
+                 viewBox="@GetFrameViewBox(MilitarySpriteStrip.Shell, supportProjectile.Frame)"
+                 preserveAspectRatio="none"
+                 aria-hidden="true">
+                <image href="@GetImagePath(GetStripCharId(MilitarySpriteStrip.Shell))"
+                       x="0"
+                       y="0"
+                       width="@Format(MilitarySpriteStrip.Shell.Size * MilitarySpriteStrip.Shell.FrameCount)"
+                       height="@Format(MilitarySpriteStrip.Shell.Size)"
+                       preserveAspectRatio="none" />
+            </svg>
+        }
+
+        @foreach (var projectile in Simulation.Projectiles)
+        {
+            var projectileId = projectile.Id;
+            @if (projectile.Profile.Kind == MilitaryProjectileKind.HomingMissile)
+            {
+                <g @key="projectileId"
+                   class="military-board__projectile-actor"
+                   transform="@GetTranslate(new MilitaryPoint(projectile.Position.X, projectile.Position.Y - projectile.Height))"
+                   aria-hidden="true">
+                    @foreach (var draw in GetMissileDraws(projectile))
+                    {
+                        <image href="@GetImagePath(draw.BitmapId)"
+                               x="0"
+                               y="0"
+                               width="@Format(draw.Width)"
+                               height="@Format(draw.Height)"
+                               transform="@GetMatrix(draw.Matrix)" />
+                    }
+                </g>
+            }
+            else if (projectile.Profile.Sprite is { } strip)
+            {
+                <svg @key="projectileId"
+                     class="military-board__projectile-actor"
+                     x="@Format(projectile.Position.X - strip.Size * 0.5)"
+                     y="@Format(projectile.Position.Y - projectile.Height - strip.Size * 0.5)"
+                     width="@Format(strip.Size)"
+                     height="@Format(strip.Size)"
+                     viewBox="@GetFrameViewBox(strip, projectile.Frame)"
+                     preserveAspectRatio="none"
+                     aria-hidden="true">
+                    <image href="@GetImagePath(GetStripCharId(strip))"
+                           x="0"
+                           y="0"
+                           width="@Format(strip.Size * strip.FrameCount)"
+                           height="@Format(strip.Size)"
+                           preserveAspectRatio="none" />
+                </svg>
+            }
+        }
+
+        @foreach (var particle in Simulation.Particles)
+        {
+            var strip = particle.Strip;
+            var particleKey = particle.GetHashCode();
+            <g @key="particleKey"
+               class="@(particle.Glow ? "military-board__particle military-board__particle--glow" : "military-board__particle")">
+                <svg x="@Format(particle.X - strip.Size * 0.5)"
+                     y="@Format(particle.Y - strip.Size * 0.5)"
+                     width="@Format(strip.Size)"
+                     height="@Format(strip.Size)"
+                     viewBox="@GetFrameViewBox(strip, particle.Frame)"
+                     preserveAspectRatio="none"
+                     aria-hidden="true">
+                    <image href="@GetImagePath(GetStripCharId(strip))"
+                           x="0"
+                           y="0"
+                           width="@Format(strip.Size * strip.FrameCount)"
+                           height="@Format(strip.Size)"
+                           preserveAspectRatio="none" />
+                </svg>
+            </g>
+        }
+
+        @foreach (var spark in Simulation.Sparks)
+        {
+            var sparkKey = spark.GetHashCode();
+            <line @key="sparkKey"
+                  class="military-board__spark"
+                  x1="@Format(spark.X)"
+                  y1="@Format(spark.Y)"
+                  x2="@Format(spark.X - spark.VelocityX)"
+                  y2="@Format(spark.Y - spark.VelocityY)"
+                  opacity="@Format(Math.Clamp(spark.Life / 10, 0, 1))" />
+        }
+
+        @foreach (var trace in Simulation.CombatTraces)
+        {
+            if (trace.Kind == MilitaryCombatTraceKind.Lightning)
+            {
+                var traceKey = trace.GetHashCode();
+                <polyline @key="traceKey"
+                          class="military-board__beam"
+                          points="@GetBeamPoints(trace)"
+                          opacity="@Format(Math.Clamp(trace.LifeRemaining / 100, 0.1, 1))" />
+            }
+            else
+            {
+                foreach (var segment in BuildTracerSegments(trace))
+                {
+                    <line class="@GetTraceClass(trace)"
+                          x1="@Format(segment.X1)"
+                          y1="@Format(segment.Y1)"
+                          x2="@Format(segment.X2)"
+                          y2="@Format(segment.Y2)"
+                          stroke="@segment.Color"
+                          stroke-width="@Format(segment.Width)"
+                          opacity="@Format(Math.Clamp(segment.Alpha, 0, 1))" />
+                }
+            }
+        }
+    </svg>
+</div>
+
+@code {
+    private static readonly MilitaryGridPoint[] VisibleCells =
+        Enumerable.Range(0, MilitaryLevelMapDefinition.BuildableHeight)
+            .SelectMany(y => Enumerable.Range(0, MilitaryLevelMapDefinition.BuildableWidth)
+                .Select(x => new MilitaryGridPoint(x, y)))
+            .ToArray();
+
+    private IReadOnlyList<MilitaryFlumpDraw> _terrainDraws = [];
+    private IReadOnlyList<(int Mask, int CellX, int CellY)> _pathTiles = [];
+    private int _pathAtlasId;
+    private string? _loadedLevelId;
+    private HashSet<MilitaryGridPoint> _walkable = [];
+    private HashSet<MilitaryGridPoint> _blocked = [];
+    private ElementReference _boardElement;
+    private DotNetObjectReference<MilitaryBoard>? _pointerReference;
+    private IJSObjectReference? _pointerModule;
+    private bool _pointerAttached;
+
+    [Parameter, EditorRequired]
+    public MilitaryLevelMapDefinition Level { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public MilitaryGameSimulation Simulation { get; set; } = default!;
+
+    [Parameter]
+    public bool IsPlacementEnabled { get; set; }
+
+    /// <summary>When set, every cell (path, blocked or buildable) reports a selection.</summary>
+    [Parameter]
+    public bool AllowNonBuildableSelection { get; set; }
+
+    [Parameter]
+    public long? SelectedTowerId { get; set; }
+
+    [Parameter]
+    public MilitaryTower? MovingTower { get; set; }
+
+    [Parameter]
+    public MilitaryPoint? MovingTowerPosition { get; set; }
+
+    [Parameter]
+    public EventCallback<MilitaryPoint> CellSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<long> TowerSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<long> EnemySelected { get; set; }
+
+    [Parameter]
+    public bool EnemySelectionEnabled { get; set; } = true;
+
+    /// <summary>Legacy Manualtower1 position for the Sniper Elite bonus missions.</summary>
+    [Parameter]
+    public MilitaryPoint? ManualShooterPosition { get; set; }
+
+    /// <summary>Last aim point of the manual turret, used for the turret frame.</summary>
+    [Parameter]
+    public MilitaryPoint? ManualShooterAim { get; set; }
+
+    /// <summary>Reports exact pointer stage coordinates while the enemy selection is disabled.</summary>
+    [Parameter]
+    public bool EnablePointerTracking { get; set; }
+
+    [Parameter]
+    public EventCallback<MilitaryPoint> PointerMoved { get; set; }
+
+    [Parameter]
+    public EventCallback<MilitaryPoint> PointerClicked { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Flump.EnsureLoadedAsync(Navigation.BaseUri);
+        LoadTerrain();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!EnablePointerTracking || _pointerAttached)
+            return;
+
+        _pointerModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/militaryPointer.js");
+        _pointerReference ??= DotNetObjectReference.Create(this);
+        await _pointerModule.InvokeVoidAsync("attach", _boardElement, _pointerReference);
+        _pointerAttached = true;
+    }
+
+    [JSInvokable]
+    public Task OnMilitaryPointerMove(double x, double y) =>
+        PointerMoved.HasDelegate
+            ? PointerMoved.InvokeAsync(new MilitaryPoint(x, y))
+            : Task.CompletedTask;
+
+    [JSInvokable]
+    public Task OnMilitaryPointerClick(double x, double y) =>
+        PointerClicked.HasDelegate
+            ? PointerClicked.InvokeAsync(new MilitaryPoint(x, y))
+            : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_pointerAttached && _pointerModule is not null)
+        {
+            try
+            {
+                await _pointerModule.InvokeVoidAsync("detach", _boardElement);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        _pointerReference?.Dispose();
+    }
+
+    private MilitaryTower? SelectedTower =>
+        SelectedTowerId is long id
+            ? Simulation.Towers.FirstOrDefault(tower => tower.Id == id)
+            : null;
+
+    private void LoadTerrain()
+    {
+        if (_loadedLevelId == Level.Id)
+            return;
+
+        _loadedLevelId = Level.Id;
+        _walkable = Level.WalkableCells.ToHashSet();
+        _blocked = Level.BlockedCells.ToHashSet();
+        _terrainDraws = [];
+
+        var symbolName = Flump.GetLevelSymbol(Level.LevelNumber, Level.IsBonus);
+        var symbolId = Flump.GetSymbolId(symbolName);
+        if (symbolId is int terrainId)
+            _terrainDraws = Flump.GetDraws(terrainId, 0);
+
+        _pathAtlasId = Flump.GetSymbolId(GetPathAtlasName(Level.LevelNumber)) ?? 87;
+        _pathTiles = BuildPathTiles();
+    }
+
+    private IReadOnlyList<(MilitaryTower? Tower, MilitaryEnemy? Enemy)> GetSortedActors()
+    {
+        var actors = new List<(double Y, MilitaryTower? Tower, MilitaryEnemy? Enemy)>(
+            Simulation.Towers.Count + Simulation.Enemies.Count);
+        foreach (var tower in Simulation.Towers)
+            if (!tower.IsHeld)
+                actors.Add((tower.Position.Y, tower, null));
+        foreach (var enemy in Simulation.Enemies)
+            actors.Add((enemy.Position.Y, null, enemy));
+
+        return actors
+            .OrderBy(actor => actor.Y)
+            .Select(actor => (actor.Tower, actor.Enemy))
+            .ToArray();
+    }
+
+    private IReadOnlyList<(int Mask, int CellX, int CellY)> BuildPathTiles()
+    {
+        var walkable = new bool[MilitaryLevelMapDefinition.GridWidth, MilitaryLevelMapDefinition.GridHeight];
+        foreach (var cell in Level.WalkableCells)
+        {
+            if (cell.X >= 0 && cell.X < MilitaryLevelMapDefinition.GridWidth
+                && cell.Y >= 0 && cell.Y < MilitaryLevelMapDefinition.GridHeight)
+                walkable[cell.X, cell.Y] = true;
+        }
+
+        var tiles = new List<(int Mask, int CellX, int CellY)>(Level.WalkableCells.Count);
+        foreach (var cell in Level.WalkableCells)
+        {
+            if (cell.X < 0 || cell.X >= MilitaryLevelMapDefinition.GridWidth
+                || cell.Y < 0 || cell.Y >= MilitaryLevelMapDefinition.GridHeight)
+                continue;
+
+            var mask = 0;
+            if (!IsWalkable(walkable, cell.X, cell.Y - 1)) mask += 1;
+            if (!IsWalkable(walkable, cell.X + 1, cell.Y)) mask += 2;
+            if (!IsWalkable(walkable, cell.X, cell.Y + 1)) mask += 4;
+            if (!IsWalkable(walkable, cell.X - 1, cell.Y)) mask += 8;
+
+            tiles.Add((mask, cell.X, cell.Y));
+        }
+
+        return tiles;
+    }
+
+    private static bool IsWalkable(bool[,] walkable, int x, int y) =>
+        x >= 0 && x < MilitaryLevelMapDefinition.GridWidth
+        && y >= 0 && y < MilitaryLevelMapDefinition.GridHeight
+        && walkable[x, y];
+
+    private static string GetPathAtlasName(int levelNumber) => levelNumber switch
+    {
+        1 => "pathGrids",
+        2 or 3 or 4 or 6 or 9 or 11 or 13 or 14 => "sandGrid",
+        5 => "iceGrid",
+        12 => "rockGrid",
+        7 or 8 or 10 => "pathGrids",
+        _ => "pathGrids"
+    };
+
+    private static string GetPathTileStyle((int Mask, int CellX, int CellY) tile, int atlasId)
+    {
+        var left = (tile.CellX * MilitaryPath.DefaultGridCellSize - 8) / 800.0 * 100;
+        var top = (tile.CellY * MilitaryPath.DefaultGridCellSize - 8) / 480.0 * 100;
+        var width = 48.0 / 800.0 * 100;
+        var height = 48.0 / 480.0 * 100;
+        var positionX = tile.Mask * 100.0 / 15.0;
+
+        return FormattableString.Invariant(
+            $"left:{left:0.####}%;top:{top:0.####}%;width:{width:0.####}%;height:{height:0.####}%;background-image:url('{GetImagePath(atlasId)}');background-position:{positionX:0.####}% 0%;");
+    }
+
+    private IEnumerable<MilitaryFlumpDraw> GetFrozenDraws(MilitaryEnemy enemy)
+    {
+        var symbolName = enemy.Definition.IsMetal ? "FrozenVehicle" : "FrozenSoldier";
+        var symbolId = Flump.GetSymbolId(symbolName);
+        if (symbolId is not int rootId)
+            yield break;
+
+        var offset = new MilitaryFlumpMatrix(1, 0, 0, 1, 0, 3);
+        foreach (var draw in Flump.GetDraws(rootId, enemy.FrozenFrame))
+            yield return Compose(draw, offset);
+    }
+
+    private static MilitaryFlumpDraw Compose(MilitaryFlumpDraw draw, MilitaryFlumpMatrix matrix) =>
+        draw with { Matrix = MilitaryFlumpMatrix.Multiply(matrix, draw.Matrix) };
+
+    private static string GetEnemyArtTransform(MilitaryEnemy enemy) =>
+        Math.Cos(enemy.MovementAngle) < 0 ? "scale(-1 1)" : string.Empty;
+
+    private string GetCellClass(bool isPath, bool isBlocked)
+    {
+        if (AllowNonBuildableSelection)
+            return "military-board__cell military-board__cell--selectable";
+
+        if (isPath)
+            return "military-board__cell military-board__cell--path";
+
+        return isBlocked
+            ? "military-board__cell military-board__cell--blocked"
+            : "military-board__cell military-board__cell--buildable";
+    }
+
+    private Task HandleCellClick(bool isPath, bool isBlocked, MilitaryPoint center)
+    {
+        if (AllowNonBuildableSelection)
+            return CellSelected.InvokeAsync(center);
+
+        if (IsPlacementEnabled && !isPath && !isBlocked)
+            return CellSelected.InvokeAsync(center);
+
+        return Task.CompletedTask;
+    }
+
+    private Task HandleEnemySelected(long enemyId)
+    {
+        if (!EnemySelectionEnabled || !EnemySelected.HasDelegate)
+            return Task.CompletedTask;
+
+        return EnemySelected.InvokeAsync(enemyId);
+    }
+
+    private string GetTowerClass(MilitaryTower tower)
+    {
+        var classes = tower.Definition.IsSupport
+            ? "military-board__tower military-board__tower--support"
+            : "military-board__tower";
+
+        return SelectedTowerId == tower.Id
+            ? $"{classes} military-board__tower--selected"
+            : classes;
+    }
+
+    private static string GetEnemyClass(MilitaryEnemy enemy) =>
+        $"military-board__enemy military-board__enemy--{enemy.Definition.Id.ToLowerInvariant()}";
+
+    private string GetRangeRingClass() =>
+        IsPlacementEnabled
+            ? "military-board__range military-board__range--blocked"
+            : "military-board__range";
+
+    private IEnumerable<MilitaryFlumpDraw> GetMissileDraws(MilitaryProjectile projectile)
+    {
+        var symbolId = Flump.GetSymbolId("Missile");
+        if (symbolId is not int rootId)
+            yield break;
+
+        var target = projectile.TargetId is long targetId
+            ? Simulation.Enemies.FirstOrDefault(enemy => enemy.Id == targetId)
+            : null;
+        var angle = target is null
+            ? 0
+            : Math.Atan2(
+                target.Position.Y - projectile.Position.Y,
+                target.Position.X - projectile.Position.X) * 180 / Math.PI;
+        var frame = Math.Clamp((int)Math.Round((angle + 180) / 5), 0, 71);
+
+        foreach (var placement in Flump.GetPlacements(rootId, 0))
+        {
+            var childFrame = placement.Name == "msl" ? frame : 0;
+            foreach (var draw in Flump.GetDraws(placement.CharId, childFrame))
+                yield return Compose(draw, placement.Matrix);
+        }
+    }
+
+    private int GetStripCharId(MilitarySpriteStrip strip) =>
+        Flump.GetSymbolId(strip.Symbol) ?? 0;
+
+    private static string GetFrameViewBox(MilitarySpriteStrip strip, int frame) =>
+        FormattableString.Invariant(
+            $"{Math.Clamp(frame, 0, strip.FrameCount - 1) * strip.Size} 0 {strip.Size} {strip.Size}");
+
+    private sealed record MilitaryTraceSegment(
+        double X1,
+        double Y1,
+        double X2,
+        double Y2,
+        double Width,
+        string Color,
+        double Alpha);
+
+    private static IReadOnlyList<MilitaryTraceSegment> BuildTracerSegments(MilitaryCombatTrace trace)
+    {
+        var startX = trace.Start.X;
+        var startY = trace.Start.Y;
+        var endX = trace.End.X;
+        var endY = trace.End.Y;
+        var midX = (startX + endX) * 0.5;
+        var midY = (startY + endY) * 0.5;
+        var quarterX = (startX + midX) * 0.5;
+        var quarterY = (startY + midY) * 0.5;
+        var threeQuarterX = (endX + midX) * 0.5;
+        var threeQuarterY = (endY + midY) * 0.5;
+        var life = trace.LifeRemaining;
+        var weight = trace.Weight;
+
+        return
+        [
+            new(startX, startY, quarterX, quarterY,
+                weight * Random.Shared.NextDouble(), "#FFCC77", life * 0.04),
+            new(quarterX, quarterY, midX, midY,
+                weight * Random.Shared.NextDouble(), "#FFCC77", life * 0.01),
+            new(midX, midY, threeQuarterX, threeQuarterY,
+                weight * Random.Shared.NextDouble(), "#FFFFF7", life * 0.03),
+            new(threeQuarterX, threeQuarterY, endX, endY,
+                weight * Random.Shared.NextDouble(), "#FFCC77", life * 0.05)
+        ];
+    }
+
+    private static string GetBeamPoints(MilitaryCombatTrace trace)
+    {
+        var x = trace.Start.X;
+        var y = trace.Start.Y;
+        var stepX = -(trace.Start.X - trace.End.X) / 10;
+        var stepY = -(trace.Start.Y - trace.End.Y) / 10;
+        var points = new List<string>(11) { FormattableString.Invariant($"{x:0.##},{y:0.##}") };
+
+        for (var index = 0; index < 9; index++)
+        {
+            var jitterX = -6 + Random.Shared.NextDouble() * 12;
+            var jitterY = -6 + Random.Shared.NextDouble() * 12;
+            jitterY -= Math.Sin(index * 0.5) * 5;
+            x += stepX + jitterX;
+            y += stepY + jitterY;
+            points.Add(FormattableString.Invariant($"{x:0.##},{y:0.##}"));
+        }
+
+        points.Add(FormattableString.Invariant($"{trace.End.X:0.##},{trace.End.Y:0.##}"));
+        return string.Join(' ', points);
+    }
+
+    private static string GetTraceClass(MilitaryCombatTrace trace) =>
+        trace.Kind switch
+        {
+            MilitaryCombatTraceKind.Sniper => "military-board__trace military-board__trace--sniper",
+            MilitaryCombatTraceKind.Shotgun => "military-board__trace military-board__trace--shotgun",
+            MilitaryCombatTraceKind.EnergyBeam => "military-board__trace military-board__trace--beam",
+            _ => "military-board__trace"
+        };
+
+    private static string GetImagePath(int bitmapId) =>
+        $"games/military-tower-defense/assets/img/{bitmapId}.png";
+
+    private static string GetFill(MilitaryFlumpDraw draw) =>
+        FormattableString.Invariant($"rgba({draw.Red},{draw.Green},{draw.Blue},{(draw.Alpha / 255.0):0.###})");
+
+    private static string GetMatrix(MilitaryFlumpMatrix matrix) =>
+        FormattableString.Invariant(
+            $"matrix({matrix.A:0.######},{matrix.B:0.######},{matrix.C:0.######},{matrix.D:0.######},{matrix.Tx:0.######},{matrix.Ty:0.######})");
+
+    private static string GetTranslate(MilitaryPoint position) =>
+        FormattableString.Invariant($"translate({position.X:0.##},{position.Y:0.##})");
+
+    private static string Format(double value) =>
+        value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static MilitaryPoint ToCellCenter(MilitaryGridPoint cell) =>
+        new(
+            cell.X * MilitaryPath.DefaultGridCellSize + MilitaryPath.DefaultGridCellSize * 0.5,
+            cell.Y * MilitaryPath.DefaultGridCellSize + MilitaryPath.DefaultGridCellSize * 0.5);
+}

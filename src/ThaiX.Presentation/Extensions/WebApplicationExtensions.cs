@@ -1,9 +1,9 @@
 using Hangfire;
 using Hangfire.Storage;
-using System.Linq.Expressions;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Serilog;
+using System.Linq.Expressions;
 using ThaiX.Application.Common.Interfaces;
 using ThaiX.Infrastructure.BackgroundJobs;
 using ThaiX.Infrastructure.Configuration;
@@ -180,6 +180,14 @@ public static class WebApplicationExtensions
                     job => job.RunAsync(CancellationToken.None),
                     cron,
                     options),
+
+            [HangfireJobIds.EmailOtpChallengeCleanupJob] = (jobId, queue, cron, options) =>
+                ScheduleRecurringJob<EmailOtpChallengeCleanupJob>(
+                    jobId,
+                    queue,
+                    job => job.CleanupExpiredChallenges(CancellationToken.None),
+                    cron,
+                    options),
         };
 
     /// <summary>
@@ -187,6 +195,9 @@ public static class WebApplicationExtensions
     /// </summary>
     public static WebApplication ConfigureMiddlewarePipeline(this WebApplication app)
     {
+        // Forwarded headers must run before rate limiting, HTTPS redirection, and request logging.
+        app.UseForwardedHeaders();
+
         var requestLocalizationOptions = app.Services
             .GetRequiredService<IOptions<RequestLocalizationOptions>>()
             .Value;
@@ -211,6 +222,7 @@ public static class WebApplicationExtensions
 
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseMiddleware<AgentDiscoveryMiddleware>();
 
         ConfigureStaticFileStorage(app);
         ConfigureSwagger(app);
@@ -230,12 +242,14 @@ public static class WebApplicationExtensions
         app.MapTokenEndpoints();
         app.MapAccountEndpoints();
         app.MapHealthEndpoints();
+        app.MapSystemLogEndpoints();
         app.MapUserEndpoints();
         app.MapApiClientEndpoints();
         app.MapMasterDataEndpoints();
         app.MapContactEndpoints();
         app.MapFileEndpoints();
         app.MapExternalDataEndpoints();
+        app.MapCmsxProxyTesterEndpoints();
         app.MapAiEndpoints();
         app.MapSlackEndpoints();
         app.MapTelegramEndpoints();
@@ -260,7 +274,11 @@ public static class WebApplicationExtensions
         app.MapLotteryEndpoints();
         app.MapJsonBinEndpoints();
         app.MapJsonBinPublicEndpoints();
+        app.MapGameEndpoints();
+        app.MapPublicHtmlEndpoints();
         app.MapExpenseTrackerEndpoints();
+        app.MapAgentDiscoveryEndpoints();
+        app.MapAgentDiscoveryMetadataEndpoints();
 
         return app;
     }
@@ -270,39 +288,85 @@ public static class WebApplicationExtensions
     /// </summary>
     public static WebApplication ScheduleHangfireJobs(this WebApplication app)
     {
-        var hangfireConfig = BindHangfireConfiguration(app.Configuration);
-
-        if (!hangfireConfig.Enabled || !hangfireConfig.Server.Enabled)
+        try
         {
-            return app;
+            var hangfireConfig = BindHangfireConfiguration(app.Configuration);
+
+            if (!hangfireConfig.Enabled || !hangfireConfig.Server.Enabled)
+            {
+                return app;
+            }
+
+            ScheduleConfiguredHangfireJobs(app, hangfireConfig);
         }
-
-        RemoveStaleRecurringJobs(hangfireConfig);
-
-        var timeZone = app.Services.GetRequiredService<IDateTimeProvider>().TimeZone;
-        var recurringJobOptions = new RecurringJobOptions { TimeZone = timeZone };
-
-        foreach (var (jobId, jobConfig) in hangfireConfig.RecurringJobs)
+        catch (Exception ex)
         {
-            if (!jobConfig.Enabled)
-            {
-                Log.Information("Hangfire recurring job '{JobId}' is disabled", jobId);
-                continue;
-            }
-
-            if (!JobSchedulers.TryGetValue(jobId, out var schedule))
-            {
-                Log.Warning("Unknown Hangfire recurring job: {JobId}", jobId);
-                continue;
-            }
-
-            schedule(jobId, jobConfig.Queue, jobConfig.CronExpression, recurringJobOptions);
-            Log.Information(
-                "Hangfire recurring job '{JobId}' scheduled: {Cron}, Queue: {Queue}, TimeZone: {TimeZone}",
-                jobId, jobConfig.CronExpression, jobConfig.Queue, timeZone.Id);
+            Log.Error(
+                ex,
+                "Hangfire: failed to initialize recurring job scheduling. Continuing application startup.");
         }
 
         return app;
+    }
+
+    private static void ScheduleConfiguredHangfireJobs(
+        WebApplication app,
+        HangfireConfiguration hangfireConfig)
+    {
+        try
+        {
+            RemoveStaleRecurringJobs(hangfireConfig);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(
+                ex,
+                "Hangfire: failed to remove stale recurring jobs during startup. Continuing without cleanup.");
+        }
+
+        var defaultTimeZone = app.Services.GetRequiredService<IDateTimeProvider>().TimeZone;
+
+        try
+        {
+            foreach (var (jobId, jobConfig) in hangfireConfig.RecurringJobs)
+            {
+                if (!jobConfig.Enabled)
+                {
+                    Log.Information("Hangfire recurring job '{JobId}' is disabled", jobId);
+                    continue;
+                }
+
+                if (!JobSchedulers.TryGetValue(jobId, out var schedule))
+                {
+                    Log.Warning("Unknown Hangfire recurring job: {JobId}", jobId);
+                    continue;
+                }
+
+                var jobTimeZone = ResolveJobTimeZone(jobConfig.TimeZone, defaultTimeZone);
+                var recurringJobOptions = new RecurringJobOptions { TimeZone = jobTimeZone };
+
+                try
+                {
+                    schedule(jobId, jobConfig.Queue, jobConfig.CronExpression, recurringJobOptions);
+                    Log.Information(
+                        "Hangfire recurring job '{JobId}' scheduled: {Cron}, Queue: {Queue}, TimeZone: {TimeZone}",
+                        jobId, jobConfig.CronExpression, jobConfig.Queue, jobTimeZone.Id);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(
+                        ex,
+                        "Hangfire: failed to schedule recurring job '{JobId}'. Continuing startup.",
+                        jobId);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(
+                ex,
+                "Hangfire: failed while scheduling recurring jobs. Continuing application startup.");
+        }
     }
 
     #region Private Helpers
@@ -327,6 +391,29 @@ public static class WebApplicationExtensions
             FileProvider = new PhysicalFileProvider(storagePath),
             RequestPath = requestPath
         });
+    }
+
+    private static TimeZoneInfo ResolveJobTimeZone(string? timeZoneId, TimeZoneInfo fallback)
+    {
+        if (string.IsNullOrWhiteSpace(timeZoneId))
+        {
+            return fallback;
+        }
+
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            Log.Warning(
+                ex,
+                "Hangfire: time zone '{TimeZoneId}' is unavailable on this platform. Using {FallbackTimeZone} for recurring job scheduling.",
+                timeZoneId,
+                fallback.Id);
+
+            return fallback;
+        }
     }
 
     private static void RemoveStaleRecurringJobs(HangfireConfiguration hangfireConfig)
@@ -369,6 +456,7 @@ public static class WebApplicationExtensions
             options.SwaggerEndpoint("/swagger/v1/swagger.json", "ThaiX API v1");
             options.RoutePrefix = "swagger";
             options.DocumentTitle = "ThaiX API Documentation";
+            options.HeadContent = """<link rel="icon" type="image/svg+xml" href="/favicon.svg" />""";
             options.DefaultModelsExpandDepth(-1);
         });
 
@@ -392,9 +480,10 @@ public static class WebApplicationExtensions
             {
                 new HangfireDashboardAuthorizationFilter(
                     hangfireConfig.Dashboard.RequiredPermission,
-                    isDevelopment: app.Environment.IsDevelopment())
+                    app.Services.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>())
             },
             AppPath = hangfireConfig.Dashboard.AppPath,
+            FaviconPath = "/favicon.svg",
             StatsPollingInterval = hangfireConfig.Dashboard.StatsPollingInterval,
             DisplayStorageConnectionString = hangfireConfig.Dashboard.DisplayStorageConnectionString,
             IsReadOnlyFunc = _ => hangfireConfig.Dashboard.ReadOnly

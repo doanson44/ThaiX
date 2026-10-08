@@ -1,5 +1,6 @@
 using Hangfire;
-using Hangfire.MySql;
+using Hangfire.Server;
+using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -18,7 +19,9 @@ using ThaiX.Infrastructure.Caching;
 using ThaiX.Infrastructure.Configuration;
 using ThaiX.Infrastructure.ExternalApis.Core;
 using ThaiX.Infrastructure.ExternalApis.Options;
+using ThaiX.Infrastructure.ExternalApis.Playwright;
 using ThaiX.Infrastructure.ExternalApis.Providers;
+using ThaiX.Infrastructure.ExternalApis.Parsing;
 using ThaiX.Infrastructure.ExternalApis.Resilience;
 using ThaiX.Infrastructure.ExternalApis.Transport;
 using ThaiX.Infrastructure.Identity;
@@ -29,6 +32,7 @@ using ThaiX.Infrastructure.Security;
 using ThaiX.Infrastructure.Services;
 using ThaiX.Infrastructure.Services.Ai;
 using ThaiX.Infrastructure.Services.BotCommands;
+using ThaiX.Infrastructure.Services.Games;
 using ThaiX.Infrastructure.Services.Indicators;
 using ThaiX.Infrastructure.Services.MarketData;
 using ThaiX.Infrastructure.Services.MarketScanner;
@@ -63,6 +67,16 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
+        services.AddOptions<Authentication.EmailOtpOptions>()
+            .BindConfiguration(Authentication.EmailOtpOptions.SectionName)
+            .Validate(x => x.CodeLength is >= 4 and <= 9, "Email OTP code length must be between 4 and 9.")
+            .Validate(x => x.ExpirationMinutes > 0, "Email OTP expiration must be positive.")
+            .Validate(x => TimeSpan.FromMinutes(x.ExpirationMinutes) >= TimeSpan.FromSeconds(x.ResendCooldownSeconds), "Email OTP expiration must not be shorter than its resend cooldown.")
+            .Validate(x => x.MaximumAttempts > 0, "Email OTP maximum attempts must be positive.")
+            .Validate(x => x.ResendCooldownSeconds >= 0, "Email OTP resend cooldown cannot be negative.")
+            .Validate(x => x.RetentionDays > 0, "Email OTP retention must be positive.")
+            .ValidateOnStart();
+
         // Options
         services.AddOptions<EmailSettings>()
             .BindConfiguration(EmailSettings.SectionName)
@@ -88,6 +102,11 @@ public static class DependencyInjection
             .BindConfiguration(BotCommandSettings.SectionName)
             .ValidateOnStart();
 
+        services.AddOptions<SeedSettings>()
+            .BindConfiguration(SeedSettings.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddOptions<AiSettings>()
             .BindConfiguration(AiSettings.SectionName)
             .ValidateDataAnnotations()
@@ -109,14 +128,21 @@ public static class DependencyInjection
         services.Configure<ProxyOptions>(
             configuration.GetSection(ProxyOptions.SectionName));
 
+        services.Configure<BrowserOptions>(
+            configuration.GetSection(BrowserOptions.SectionName));
+
         // Core services
         services
+            .AddSingleton<ITcbsPotentialStocksParser, TcbsPotentialStocksParserAdapter>()
             .AddScoped<IJsonBinService, JsonBinService>()
+            .AddScoped<IMarketScannerExchangeSettingsService, MarketScannerExchangeSettingsService>()
             .AddSingleton<IEncryptionService, AesEncryptionService>()
             .AddSingleton<ICredentialPasswordEncryptionService, CredentialPasswordEncryptionService>()
             .AddSingleton<IDateTimeProvider, DateTimeProviderService>()
             .AddScoped<ICurrentUserService, CurrentUserService>()
+            .AddScoped<IGuestIdentityTokenService, GuestIdentityTokenService>()
             .AddScoped<IAuthenticationService, Authentication.AuthenticationService>()
+            .AddScoped<IEmailOtpService, Authentication.EmailOtpService>()
             .AddScoped<IIdentityUserService, Services.IdentityUserService>()
             .AddScoped<Identity.IdentityUserService>()
             .AddScoped<ApiClientService>()
@@ -183,7 +209,9 @@ public static class DependencyInjection
         // Storage
         services
             .AddSingleton<IFileStorage, LocalFileStorage>()
+            .AddSingleton<ISystemLogReader, SystemLogReader>()
             .AddSingleton<IFileUrlProvider, StorageFileUrlProvider>();
+
 
         // Cache
         services
@@ -201,11 +229,15 @@ public static class DependencyInjection
             })
             .AddTransient<ExternalApiResilienceHandler>();
 
-        services.AddHttpClient<HttpTransport>()
+        // Per-request timeout is enforced by ExternalApiResilienceHandler; the default HttpClient.Timeout (100s)
+        // would otherwise cap it and cancel requests before the configured timeout elapses.
+        services.AddHttpClient<HttpTransport>(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .AddHttpMessageHandler<ExternalApiResilienceHandler>();
 
         services.AddHttpClient<ProxyTransport>((sp, client) =>
         {
+            client.Timeout = Timeout.InfiniteTimeSpan;
+
             var options = sp.GetRequiredService<IOptions<ProxyOptions>>().Value;
 
             if (!string.IsNullOrWhiteSpace(options.BaseUrl))
@@ -214,6 +246,11 @@ public static class DependencyInjection
         .AddHttpMessageHandler<ExternalApiResilienceHandler>();
 
         services
+            .AddSingleton<BrowserSession>()
+            .AddSingleton<BrowserTransport>();
+
+        services
+            .AddScoped<ICmsxProxyDiagnosticService, CmsxProxyDiagnosticService>()
             .AddScoped<IApiTransport, ApiTransportRouter>()
             .AddScoped<ExternalApiService>()
             .AddScoped<CafeFApiProvider>()
@@ -222,6 +259,7 @@ public static class DependencyInjection
             .AddScoped<DragonCapitalApiProvider>()
             .AddScoped<SacombankApiProvider>()
             .AddScoped<YahooFinanceApiProvider>()
+            .AddScoped<InvestingApiProvider>()
             .AddScoped<CoinGeckoApiProvider>()
             .AddScoped<MexcApiProvider>()
             .AddScoped<IWealthClubApiProvider>()
@@ -234,17 +272,17 @@ public static class DependencyInjection
             .AddScoped<IIndicatorService, IndicatorService>()
             .AddScoped<IExternalMarketDataService, ExternalMarketDataService>();
 
-        AddHangfire(services, configuration, connectionString);
+        AddHangfire(services, configuration);
 
         return services;
     }
 
     private static void AddHangfire(
         IServiceCollection services,
-        IConfiguration configuration,
-        string connectionString)
+        IConfiguration configuration)
     {
         services.Configure<HangfireConfiguration>(configuration.GetSection(HangfireConfiguration.SectionName));
+        services.AddBackgroundJobs();
 
         var hangfireConfig = new HangfireConfiguration();
         configuration.GetSection(HangfireConfiguration.SectionName).Bind(hangfireConfig);
@@ -253,6 +291,9 @@ public static class DependencyInjection
         {
             return;
         }
+
+        var hangfireConnectionString = configuration.GetConnectionString("HangfireConnection")
+            ?? throw new InvalidOperationException("Connection string 'HangfireConnection' not found.");
 
         // Register Hangfire services
         services.AddHangfire(config => config
@@ -264,7 +305,11 @@ public static class DependencyInjection
                 Attempts = hangfireConfig.RetryAttempts,
                 LogEvents = true
             })
-            .UseStorage(new MySqlStorage(connectionString, new MySqlStorageOptions
+            .UseFilter(new FailedJobExpirationFilter(TimeSpan.FromDays(hangfireConfig.FailedJobExpirationDays))
+            {
+                Order = 1
+            })
+            .UseSqlServerStorage(hangfireConnectionString, new SqlServerStorageOptions
             {
                 QueuePollInterval = hangfireConfig.Storage.QueuePollInterval,
                 JobExpirationCheckInterval = hangfireConfig.Storage.JobExpirationCheckInterval,
@@ -272,8 +317,8 @@ public static class DependencyInjection
                 PrepareSchemaIfNecessary = hangfireConfig.Storage.PrepareSchemaIfNecessary,
                 DashboardJobListLimit = hangfireConfig.Storage.DashboardJobListLimit,
                 TransactionTimeout = hangfireConfig.Storage.TransactionTimeout,
-                TablesPrefix = "Hangfire_"
-            })));
+                SchemaName = hangfireConfig.SchemaName
+            }));
 
         // Register Hangfire server (if enabled)
         if (hangfireConfig.Server.Enabled)
@@ -286,8 +331,28 @@ public static class DependencyInjection
             });
         }
 
-        // Register background jobs
+        // Market scanner
+        services.Configure<MarketScannerOptions>(configuration.GetSection(MarketScannerOptions.SectionName));
+        services.AddSingleton<IMarketSnapshotCache, InMemoryMarketSnapshotCache>();
+        services.AddSingleton<IMarketSignalCooldownService, InMemoryMarketSignalCooldownService>();
+        services.AddTransient<IMarketSignalDetector, PricePumpDetector>();
+        services.AddTransient<IMarketSignalDetector, FundingFlipDetector>();
+        services.AddTransient<IMarketSignalDetector, FundingMultipleDetector>();
+        services.AddTransient<IMarketSignalDetector, VolumeSpikeDetector>();
+
+        // Price alert checker
+        services.Configure<PriceAlertCheckerOptions>(configuration.GetSection(PriceAlertCheckerOptions.SectionName));
+        services.Configure<AffiliateOptions>(configuration.GetSection(AffiliateOptions.SectionName));
+    }
+
+    /// <summary>
+    /// Registers background job classes. Kept separate from the Hangfire storage/server setup so jobs stay
+    /// resolvable when the server is disabled by configuration or substituted in tests.
+    /// </summary>
+    public static IServiceCollection AddBackgroundJobs(this IServiceCollection services)
+    {
         services.AddSingleton<IHangfireJobState, HangfireJobState>();
+
         services.AddScoped<OutboxProcessorJob>();
         services.AddScoped<ContactImportJobProcessor>();
         services.AddScoped<IContactImportJobScheduler, ContactImportJobScheduler>();
@@ -300,28 +365,14 @@ public static class DependencyInjection
         services.AddScoped<Power655PredictJob>();
         services.AddScoped<TopStocksWeeklySuggestionJob>();
         services.AddScoped<MexcSpotWeeklySuggestionJob>();
-
-        // Market scanner
-        services.Configure<MarketScannerOptions>(configuration.GetSection(MarketScannerOptions.SectionName));
-        services.AddSingleton<IMarketSnapshotCache, InMemoryMarketSnapshotCache>();
-        services.AddSingleton<IMarketSignalCooldownService, InMemoryMarketSignalCooldownService>();
-        services.AddTransient<IMarketSignalDetector, PricePumpDetector>();
-        services.AddTransient<IMarketSignalDetector, FundingFlipDetector>();
-        services.AddTransient<IMarketSignalDetector, FundingMultipleDetector>();
-        services.AddTransient<IMarketSignalDetector, VolumeSpikeDetector>();
+        services.AddScoped<PersistWeeklySuggestionReportJob>();
         services.AddScoped<MexcMarketScannerJob>();
-
-        // Price alert checker
-        services.Configure<PriceAlertCheckerOptions>(configuration.GetSection(PriceAlertCheckerOptions.SectionName));
-        services.Configure<AffiliateOptions>(configuration.GetSection(AffiliateOptions.SectionName));
         services.AddScoped<PriceAlertCheckerJob>();
         services.AddScoped<BotTradeSuggestionAsyncJob>();
-
-        // Blog
         services.AddScoped<ScheduledPostPublisherJob>();
-
-        // JsonBin
         services.AddScoped<JsonBinExpiredCleanupJob>();
+        services.AddScoped<EmailOtpChallengeCleanupJob>();
+
+        return services;
     }
 }
-

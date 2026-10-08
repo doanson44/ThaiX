@@ -1,6 +1,6 @@
 # ThaiX Repository Guidelines
 
-You are working on the ThaiX solution — a .NET 10 / C# 14 Clean Architecture + DDD + CQRS application with Blazor WASM frontend and Minimal API backend.
+You are working on the ThaiX solution — a .NET 11 / C# 15 Clean Architecture + DDD + CQRS application with Blazor WASM frontend and Minimal API backend. The repository pins .NET SDK 11.0.100 in `global.json`; all application and test projects target `net11.0` and therefore default to C# 15. The .NET 11 SDK installation includes the runtime required to run `net11.0` applications and tests.
 
 ## Project Structure
 
@@ -11,28 +11,36 @@ src/
 ├── ThaiX.Infrastructure/  # EF Core, Hangfire, external APIs, background jobs (depends on Application + Domain)
 ├── ThaiX.Presentation/    # Minimal API endpoints (depends on Application + Infrastructure)
 └── ThaiX.Client/          # Blazor WASM, Radzen + Bootstrap 5.3 (depends on Presentation API)
-    ├── Pages/             # Routable pages, organized by menu group
-    │   ├── Account/       #   /account/* (Profile, ChangePassword, 2FA, PersonalData)
-    │   ├── Administration/#   /admin/* (Users, SlackCommands, AiTester)
-    │   ├── Auth/          #   /auth/* (Login, Register, ForgotPassword, ...)
-    │   ├── Crm/           #   /crm/* (Contacts, Notes)
-    │   ├── Home/          #   / (Home)
-    │   ├── MarketData/    #   /market-data/* (Overview, BankRates, TcbsTop10, Mexc)
-    │   ├── MarketResearch/#   /market-research/* (VnDirect, DragonCapital, ChainBroker)
-    │   ├── MasterData/    #   /master-data/* (Countries, Cities, Districts, Banks)
-    │   ├── Notification/  #   /notifications/* (Sender, Schedules)
-    │   ├── Portfolio/     #   /portfolio/* (List, Detail, PriceAlerts, MarketScanner)
-    │   └── Security/      #   /security/* (ApiClients, CredentialAccounts)
-    ├── Components/        # Reusable components, organized by menu group
+    ├── Pages/             # Routable pages, organized by feature/menu area
+    │   ├── Account/
+    │   ├── Admin/
     │   ├── Administration/
-    │   ├── Crm/           #   Contacts/, Notes/
-    │   ├── MarketData/    #   Dashboard/
-    │   ├── MarketResearch/#   Market/
+    │   ├── Auth/
+    │   ├── Crm/
+    │   ├── Games/
+    │   ├── MarketData/
+    │   ├── MarketResearch/
     │   ├── MasterData/
     │   ├── Notification/
-    │   ├── Portfolio/     #   Portfolios/
+    │   ├── Portfolio/
+    │   ├── Public/
     │   ├── Security/
-    │   └── Shared/        #   AsyncSearchSelect, DebouncedSearchBox, ...
+    │   ├── Tools/
+    │   ├── Home.razor
+    │   └── NotFound.razor
+    ├── Components/        # Reusable components, organized by feature area
+    │   ├── Account/
+    │   ├── Administration/
+    │   ├── Blog/
+    │   ├── MarketData/
+    │   ├── MarketResearch/
+    │   ├── MasterData/
+    │   ├── Notification/
+    │   ├── Portfolio/
+    │   ├── Resume/
+    │   ├── Security/
+    │   ├── Shared/
+    │   └── Tools/
     ├── Layout/
     ├── Constants/         #   RouteSegments, ResourceKeys
     ├── Services/
@@ -41,7 +49,9 @@ src/
 
 ## Technology Stack
 
-.NET 10 / C# 14 | ASP.NET Core Minimal API | Blazor WebAssembly | EF Core 10 + SQL Server | MediatR 12 (CQRS) | FluentValidation 11 | Hangfire | Serilog | Radzen Blazor + Bootstrap 5.3 | ASP.NET Core Identity | Directory.Packages.props (centralized packages)
+.NET 11 / C# 15 | ASP.NET Core Minimal API | Blazor WebAssembly | EF Core 11 + MySQL/MariaDB (Oracle provider 11.0.0-preview; prerelease) | MediatR 12 (CQRS) | FluentValidation 11 | Hangfire | Serilog | Radzen Blazor + Bootstrap 5.3 | ASP.NET Core Identity | Directory.Packages.props (centralized packages)
+
+The application/Identity database uses Oracle MySQL EF Core via `UseMySQL()` (MariaDB/MySQL). Hangfire storage is separate: SQL Server via `HangfireConnection` and `UseSqlServerStorage()`; it does not fall back to `DefaultConnection`.
 
 ## Mandatory Dependency Rules
 
@@ -113,10 +123,105 @@ dotnet watch run --non-interactive             # Run Presentation (cd src/ThaiX.
 - Return consistent error contracts from API endpoints.
 - Keep error `code` values stable and machine-readable.
 
+
+## Agent Delivery Workflow
+
+- Inspect the affected source and applicable instructions before editing; keep the diff focused.
+- Run the narrowest relevant verification and report commands and results accurately. Do not claim checks that were not run.
+- When the user requests a pull request, create a task branch from `master`, commit the completed changes on it, and open a PR targeting `master`. Do not merge the PR unless explicitly requested.
+- Do not ask for confirmation when the requested scope and implementation path are clear. Ask only when a genuinely blocking ambiguity or destructive external action requires it.
+
+## Git Commit Message Policy
+
+# Git Commit Message Rules
+
+Use **Conventional Commits 1.0.0** for all commits.
+
+## Format
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+## Allowed types
+
+- `feat`: add a user-visible capability.
+- `fix`: correct a bug or incorrect behavior.
+- `docs`: documentation-only changes.
+- `style`: formatting or whitespace only; no behavior change.
+- `refactor`: code restructuring without behavior change.
+- `perf`: performance improvement.
+- `test`: add or change tests without changing production behavior.
+- `build`: build system or dependency changes.
+- `ci`: CI/CD workflow or automation changes.
+- `chore`: maintenance that does not fit the types above.
+- `revert`: revert a previous commit.
+
+## Subject rules
+
+- Use imperative mood: `Add`, `Fix`, `Update`, not `Added` or `Fixed`.
+- Keep the subject concise; target **72 characters or fewer**.
+- Start the description with a lowercase letter unless a proper noun or technical identifier requires otherwise.
+- Do not end the subject with a period.
+- Describe the intent/result, not the implementation history.
+- Do not use vague subjects such as `update code`, `fix stuff`, or `changes`.
+- Do not include issue/PR numbers in the subject unless the repository workflow explicitly requires them.
+
+## Scope
+
+Use a short, meaningful scope when it improves clarity, for example:
+
+- `feat(auth): add refresh token rotation`
+- `fix(portfolio): handle stale price alerts`
+- `ci(deploy): pin production image tag`
+
+Do not force a scope when the change is cross-cutting or the scope adds no information.
+
+## Body
+
+- Add a body when the reason, trade-off, migration note, or non-obvious impact cannot be understood from the subject.
+- Wrap body lines at approximately 100 characters.
+- Explain **why**, not a line-by-line description of the diff.
+- Keep the body factual and concise.
+
+## Breaking changes
+
+Breaking changes MUST be explicit:
+
+- Add `!` before the colon: `feat(api)!: remove legacy endpoint`; and/or
+- Add a footer: `BREAKING CHANGE: <description>`.
+
+Explain migration impact when applicable.
+
+## Footers
+
+Use footers for machine-readable metadata such as:
+
+```
+BREAKING CHANGE: remove the v1 authentication contract
+Refs: #123
+Reviewed-by: ...
+```
+
+Do not add trailers that are unsupported by the repository workflow.
+
+## Agent behavior
+
+- Before committing, inspect the staged diff and ensure the commit contains one coherent logical change.
+- Prefer one focused commit over a mixed commit containing unrelated changes.
+- Do not use `git commit --amend`, `--no-verify`, or history rewriting unless explicitly requested.
+- If a change is too broad for one coherent commit, split it into logical commits.
+- For merge commits, use the Git-generated merge message unless the user explicitly requests a custom message.
+- For reverts, use `revert: <original subject>` and preserve the standard revert metadata.
+- Commit messages MUST be English and ASCII-only, consistent with the repository encoding policy.
+
 ## Git Policy
 
-- NEVER auto-commit changes. NEVER stage files (git add) without explicit user instruction.
-- Git operations are the user's responsibility.
+- Perform Git operations when the user explicitly delegates them (including a requested branch/commit/PR workflow); otherwise do not create commits or pull requests on your own.
 
 ## Agent Customizations
 

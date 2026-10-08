@@ -39,7 +39,9 @@ public static class RouteCatalog
         "/tools",
         "/tools/json-formatter",
         "/tools/markdown-preview",
-        "/tools/position-size"
+        "/tools/position-size",
+        "/games",
+        "/games/2048"
     ];
 
     // Rendered under MainLayout, requires the admin session established by AuthFixture.
@@ -53,9 +55,12 @@ public static class RouteCatalog
         "/account/enable-authenticator",
         "/admin/users",
         "/admin/command-tester",
+        "/admin/cmsx-proxy-tester",
+        "/admin/system-logs",
         "/admin/ai-tester",
         "/admin/resume",
         "/admin/json-bins",
+        "/admin/public-html",
         "/admin/json-bins/create",
         $"/admin/json-bins/{SmokeEntityId}",
         "/admin/blog/posts",
@@ -70,6 +75,7 @@ public static class RouteCatalog
         "/master-data/districts",
         "/master-data/banks",
         "/market-data/bank-interest-rates",
+        "/market-data/bank-deposit-rates",
         "/market-data/sacombank-exchange-rates",
         "/market-data/tcbs-top10",
         "/market-data/mexc/spot-ticker-socket",
@@ -103,6 +109,7 @@ public static class RouteCatalog
     [
         ("/", true),
         ("/blog", false),
+        ("/games", false),
         ("/master-data/countries", true),
         ("/portfolio/list", true),
         ("/portfolio/expense-tracker", true),
