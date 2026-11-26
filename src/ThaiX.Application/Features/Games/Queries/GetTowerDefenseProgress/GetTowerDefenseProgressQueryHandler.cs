@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using System.Text;
 using System.Text.Json;
 using ThaiX.Application.Common.Interfaces;
-using ThaiX.Application.Features.Games;
 
 namespace ThaiX.Application.Features.Games.Queries.GetTowerDefenseProgress;
 
