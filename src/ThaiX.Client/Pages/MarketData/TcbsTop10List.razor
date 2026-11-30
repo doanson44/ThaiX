@@ -225,7 +225,7 @@
                 <div class="modal-body">
                     <p>@L[RK.TcbsTop10.ManualSyncDescription]</p>
                     <label class="form-label">@L[RK.TcbsTop10.ManualSyncHtmlLabel]</label>
-                    <RadzenTextArea @bind-Value="_manualHtml" Rows="16"
+                    <RadzenTextArea @bind-Value="_manualHtml" @bind-Value:after="OnManualHtmlChanged" Rows="16"
                                     Style="width:100%;font-family:monospace"
                                     Placeholder="@L[RK.TcbsTop10.ManualSyncHtmlPlaceholder]" />
                     @if (_manualPreview is not null)
@@ -399,6 +399,11 @@
         {
             _isManualSyncing = false;
         }
+    }
+
+    private void OnManualHtmlChanged()
+    {
+        _manualPreview = null;
     }
 
     private void CloseManualSyncDialog()
