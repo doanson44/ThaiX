@@ -71,9 +71,9 @@ public sealed class FrontlineWaveScheduler
         var spawned = new List<FrontlineSpawnRequest>();
 
         var initialSpawnerCount = _activeSpawners.Count;
-        for (var index = 0; index < initialSpawnerCount && index < _activeSpawners.Count; index++)
+        for (var processed = 0; processed < initialSpawnerCount; processed++)
         {
-            var spawner = _activeSpawners[index];
+            var spawner = _activeSpawners[0];
             spawner.ElapsedUnits += elapsedUnits;
             if (spawner.ElapsedUnits >= spawner.Group.SpawnIntervalUnits)
             {
@@ -82,8 +82,9 @@ public sealed class FrontlineWaveScheduler
                 spawned.Add(new FrontlineSpawnRequest(spawner.Group.EnemyType, spawner.WaveNumber));
             }
 
-            if (spawner.Remaining <= 0)
-                _activeSpawners.RemoveAt(index);
+            _activeSpawners.RemoveAt(0);
+            if (spawner.Remaining > 0)
+                _activeSpawners.Add(spawner);
         }
 
         if (!AllGroupsDispatched)
