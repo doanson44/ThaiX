@@ -5,7 +5,7 @@ using ThaiX.Application.Common.Interfaces.Messaging;
 namespace ThaiX.Application.Features.TcbsTop10.Commands.ManualSyncPotentialStocks;
 
 [InvalidateCache(ThaiX.Application.Common.Caching.CacheGroups.TcbsTop10Data)]
-public sealed record ManualSyncPotentialStocksCommand(string Html, bool PreviewOnly)
+public sealed record ManualSyncPotentialStocksCommand(string Html)
     : IAppCommand<ManualSyncPotentialStocksResult>;
 
 public sealed record ManualSyncPotentialStocksResult(

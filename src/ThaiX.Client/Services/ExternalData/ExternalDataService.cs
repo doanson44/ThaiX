@@ -566,10 +566,12 @@ public sealed class ExternalDataService : IExternalDataService
         bool previewOnly,
         CancellationToken cancellationToken = default)
     {
-        const string Endpoint = "tcbs-top10/manual-sync";
-        var path = $"{ExternalDataBase}/{Endpoint}";
+        var endpoint = previewOnly
+            ? "tcbs-top10/manual-sync/preview"
+            : "tcbs-top10/manual-sync";
+        var path = $"{ExternalDataBase}/{endpoint}";
         using var response = await _httpClient.PostAsJsonAsync(
-            path, new { Html = html, PreviewOnly = previewOnly }, cancellationToken);
+            path, new { Html = html }, cancellationToken);
         var result = await ApiResponseReader.ReadSuccessDataAsync<ManualSyncPotentialStocksResultDto>(
             response, cancellationToken);
         if (!previewOnly)

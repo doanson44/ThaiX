@@ -29,27 +29,19 @@ public sealed class ManualSyncPotentialStocksCommandHandler(
             .ThenByDescending(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
 
-        var current = TcbsTop10Portfolio.DeriveCurrentHoldings(history, int.MaxValue)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var fetchedTickers = fetched.Select(x => x.Ticker)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var added = fetchedTickers.Where(t => !current.Contains(t))
-            .OrderBy(t => t, StringComparer.Ordinal).ToArray();
-        var removed = current.Where(t => !fetchedTickers.Contains(t))
-            .OrderBy(t => t, StringComparer.Ordinal).ToArray();
-
-        if (request.PreviewOnly || (added.Length == 0 && removed.Length == 0))
+        var diff = PotentialStocksDiffCalculator.Calculate(fetched, history);
+        if (diff.Unchanged)
             return new ManualSyncPotentialStocksResult(
-                fetched.Count, 0, added, removed, added.Length == 0 && removed.Length == 0);
+                fetched.Count, 0, diff.AddedTickers, diff.RemovedTickers, true);
 
         var detectedOn = DateOnly.FromDateTime(
             DateTimeOffset.UtcNow.ToOffset(VietnamOffset).DateTime);
         var portfolio = TcbsTop10Portfolio.Create(
             null, detectedOn, detectedOn, TcbsPortfolioSource.TcbsPotentialStocks);
 
-        foreach (var ticker in added)
+        foreach (var ticker in diff.AddedTickers)
             portfolio.AddTicker(ticker, TcbsPortfolioChangeType.Added);
-        foreach (var ticker in removed)
+        foreach (var ticker in diff.RemovedTickers)
             portfolio.AddTicker(ticker, TcbsPortfolioChangeType.Removed);
         foreach (var stock in fetched)
             portfolio.AddPdf(stock.Url);
@@ -57,6 +49,6 @@ public sealed class ManualSyncPotentialStocksCommandHandler(
         dbContext.TcbsTop10Portfolios.Add(portfolio);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ManualSyncPotentialStocksResult(fetched.Count, 1, added, removed, false);
+        return new ManualSyncPotentialStocksResult(fetched.Count, 1, diff.AddedTickers, diff.RemovedTickers, false);
     }
 }
