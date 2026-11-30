@@ -834,6 +834,18 @@
   <data name="TcbsTop10.ImageYtdPerformance" xml:space="preserve"><value>Hiệu suất YTD</value></data>
   <data name="TcbsTop10.Images" xml:space="preserve"><value>Hình ảnh</value></data>
   <data name="TcbsTop10.SyncButton" xml:space="preserve"><value>Đồng bộ dữ liệu</value></data>
+  <data name="TcbsTop10.ManualSyncButton" xml:space="preserve"><value>Đồng bộ thủ công</value></data>
+  <data name="TcbsTop10.ManualSyncTitle" xml:space="preserve"><value>Đồng bộ PotentialStocks thủ công</value></data>
+  <data name="TcbsTop10.ManualSyncDescription" xml:space="preserve"><value>Dán HTML đã render từ flow TCBS PotentialStocks. Xem trước các mã được nhận diện trước khi lưu.</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlLabel" xml:space="preserve"><value>HTML đã render</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlPlaceholder" xml:space="preserve"><value>Dán toàn bộ HTML của trang PotentialStocks vào đây...</value></data>
+  <data name="TcbsTop10.ManualSyncPreview" xml:space="preserve"><value>Xem trước</value></data>
+  <data name="TcbsTop10.ManualSyncConfirm" xml:space="preserve"><value>Xác nhận và đồng bộ</value></data>
+  <data name="TcbsTop10.ManualSyncCancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="TcbsTop10.ManualSyncPreviewResult" xml:space="preserve"><value>Nhận diện {0} mã. Thêm: {1}. Loại bỏ: {2}.</value></data>
+  <data name="TcbsTop10.ManualSyncSuccess" xml:space="preserve"><value>Đã lưu đồng bộ thủ công. Thêm: {0}. Loại bỏ: {1}.</value></data>
+  <data name="TcbsTop10.ManualSyncUnchanged" xml:space="preserve"><value>Danh sách PotentialStocks không thay đổi. Không tạo bản ghi lịch sử mới.</value></data>
+  <data name="TcbsTop10.ManualSyncFailed" xml:space="preserve"><value>Đồng bộ PotentialStocks thủ công thất bại. Kiểm tra HTML có chứa liên kết PDF TCBS.</value></data>
   <data name="TcbsTop10.SyncSuccess" xml:space="preserve"><value>Đã xếp hàng công việc đồng bộ thành công.</value></data>
   <data name="TcbsTop10.SyncFailed" xml:space="preserve"><value>Không thể kích hoạt đồng bộ.</value></data>
   <data name="TcbsTop10.CurrentHoldings" xml:space="preserve"><value>Danh mục đang nắm giữ</value></data>

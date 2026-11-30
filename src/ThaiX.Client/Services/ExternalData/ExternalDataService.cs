@@ -561,6 +561,22 @@ public sealed class ExternalDataService : IExternalDataService
         await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
     }
 
+    public async Task<ManualSyncPotentialStocksResultDto> ManualSyncTcbsPotentialStocksAsync(
+        string html,
+        bool previewOnly,
+        CancellationToken cancellationToken = default)
+    {
+        const string Endpoint = "tcbs-top10/manual-sync";
+        var path = $"{ExternalDataBase}/{Endpoint}";
+        using var response = await _httpClient.PostAsJsonAsync(
+            path, new { Html = html, PreviewOnly = previewOnly }, cancellationToken);
+        var result = await ApiResponseReader.ReadSuccessDataAsync<ManualSyncPotentialStocksResultDto>(
+            response, cancellationToken);
+        if (!previewOnly)
+            await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
+        return result;
+    }
+
     public Task<DragonCapitalFundPortfolioDto> GetDragonCapitalFundPortfolioAsync(
         string fundCode,
         CancellationToken cancellationToken = default)

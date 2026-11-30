@@ -132,6 +132,7 @@ public static class DependencyInjection
 
         // Core services
         services
+            .AddSingleton<ITcbsPotentialStocksParser, TcbsPotentialStocksParserAdapter>()
             .AddScoped<IJsonBinService, JsonBinService>()
             .AddScoped<IMarketScannerExchangeSettingsService, MarketScannerExchangeSettingsService>()
             .AddSingleton<IEncryptionService, AesEncryptionService>()

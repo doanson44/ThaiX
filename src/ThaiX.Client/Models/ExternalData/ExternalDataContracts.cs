@@ -600,6 +600,15 @@ public sealed record ChainBrokerUnlockDto
     public decimal? PriceChange1y { get; init; }
 }
 
+public sealed record ManualSyncPotentialStocksResultDto
+{
+    public int ParsedCount { get; init; }
+    public int InsertedCount { get; init; }
+    public IReadOnlyList<string> AddedTickers { get; init; } = [];
+    public IReadOnlyList<string> RemovedTickers { get; init; } = [];
+    public bool Unchanged { get; init; }
+}
+
 public sealed record TcbsTop10PortfoliosResult
 {
     public required IReadOnlyList<TcbsTop10PortfolioDto> Portfolios { get; init; }
