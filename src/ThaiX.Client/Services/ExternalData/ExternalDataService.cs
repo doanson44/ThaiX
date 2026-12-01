@@ -537,6 +537,12 @@ public sealed class ExternalDataService : IExternalDataService
         await _cache.InvalidateGroupAsync(CacheGroups.ChainBrokerUnlocks, cancellationToken);
     }
 
+    public async Task<string> GetTcbsPotentialStocksPageUrlAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync("api/public/tcbs-potential-stocks-config", cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<string>(response, cancellationToken);
+    }
+
     public Task<TcbsTop10PortfoliosResult> GetTcbsTop10PortfoliosAsync(CancellationToken cancellationToken = default)
     {
         const string Endpoint = "tcbs-top10/portfolios";
