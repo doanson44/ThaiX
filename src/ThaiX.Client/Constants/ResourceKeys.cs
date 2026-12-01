@@ -1426,6 +1426,7 @@ public static class ResourceKeys
         public const string Images = "TcbsTop10.Images";
         public const string SyncButton = "TcbsTop10.SyncButton";
         public const string ManualSyncButton = "TcbsTop10.ManualSyncButton";
+        public const string OpenPotentialStocksPage = "TcbsTop10.OpenPotentialStocksPage";
         public const string ManualSyncTitle = "TcbsTop10.ManualSyncTitle";
         public const string ManualSyncDescription = "TcbsTop10.ManualSyncDescription";
         public const string ManualSyncHtmlLabel = "TcbsTop10.ManualSyncHtmlLabel";
