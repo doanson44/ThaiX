@@ -2337,4 +2337,5 @@
   <data name="Bybit.ContractTickers.OpenInterest" xml:space="preserve"><value>Open Interest</value></data>
   <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Funding Rate</value></data>
   <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Next Funding Time</value></data>
+  <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Open TCBS Potential Stocks</value></data>
 </root>
