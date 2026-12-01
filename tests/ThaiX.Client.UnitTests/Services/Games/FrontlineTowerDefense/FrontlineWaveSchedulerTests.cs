@@ -65,23 +65,23 @@ public sealed class FrontlineWaveSchedulerTests
     }
 
     [Fact]
-    public void Advance_WhenSpawnerRemovesItself_SkipsNextSpawnerForCurrentFrame()
+    public void Advance_WhenSpawnerRemovesItself_ProcessesNextSpawnerInCurrentFrame()
     {
         var scheduler = new FrontlineWaveScheduler(new FrontlineWaveSchedule(
         [
             new FrontlineWaveGroup("first", 1, 10, 0),
-            new FrontlineWaveGroup("second", 1, 10, 0)
+            new FrontlineWaveGroup("second", 2, 10, 0)
         ]));
-        scheduler.TryStartNextGroup();
 
-        scheduler.Advance(0, false);
+        scheduler.Advance(500, enemiesRemain: false);
+        scheduler.Advance(0, enemiesRemain: false);
         scheduler.ActiveSpawnerCount.Should().Be(2);
 
-        var firstFrame = scheduler.Advance(10, true);
-        firstFrame.Should().ContainSingle(request => request.EnemyType == "first");
+        var firstFrame = scheduler.Advance(10, enemiesRemain: true);
+        firstFrame.Select(request => request.EnemyType).Should().BeEquivalentTo("first", "second");
         scheduler.ActiveSpawnerCount.Should().Be(1);
 
-        var secondFrame = scheduler.Advance(10, true);
+        var secondFrame = scheduler.Advance(10, enemiesRemain: true);
         secondFrame.Should().ContainSingle(request => request.EnemyType == "second");
         scheduler.ActiveSpawnerCount.Should().Be(0);
     }
@@ -122,10 +122,10 @@ public sealed class FrontlineWaveSchedulerTests
     {
         var scheduler = new FrontlineWaveScheduler(new FrontlineWaveSchedule(
         [
-            new FrontlineWaveGroup("first", 1, 10, 0)
+            new FrontlineWaveGroup("first", 2, 10, 0)
         ]));
         scheduler.TryStartNextGroup();
-        scheduler.Advance(0, false);
+        scheduler.Advance(0, false).Should().ContainSingle();
 
         var spawnRequests = scheduler.Advance(10, false);
 
