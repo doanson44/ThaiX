@@ -1,6 +1,6 @@
 using Hangfire;
-using Hangfire.SqlServer;
 using Hangfire.Server;
+using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -21,6 +21,7 @@ using ThaiX.Infrastructure.ExternalApis.Core;
 using ThaiX.Infrastructure.ExternalApis.Options;
 using ThaiX.Infrastructure.ExternalApis.Playwright;
 using ThaiX.Infrastructure.ExternalApis.Providers;
+using ThaiX.Infrastructure.ExternalApis.Parsing;
 using ThaiX.Infrastructure.ExternalApis.Resilience;
 using ThaiX.Infrastructure.ExternalApis.Transport;
 using ThaiX.Infrastructure.Identity;
@@ -31,8 +32,8 @@ using ThaiX.Infrastructure.Security;
 using ThaiX.Infrastructure.Services;
 using ThaiX.Infrastructure.Services.Ai;
 using ThaiX.Infrastructure.Services.BotCommands;
-using ThaiX.Infrastructure.Services.Indicators;
 using ThaiX.Infrastructure.Services.Games;
+using ThaiX.Infrastructure.Services.Indicators;
 using ThaiX.Infrastructure.Services.MarketData;
 using ThaiX.Infrastructure.Services.MarketScanner;
 using ThaiX.Infrastructure.Services.MarketScanner.Detectors;
@@ -132,6 +133,7 @@ public static class DependencyInjection
 
         // Core services
         services
+            .AddSingleton<ITcbsPotentialStocksParser, TcbsPotentialStocksParserAdapter>()
             .AddScoped<IJsonBinService, JsonBinService>()
             .AddScoped<IMarketScannerExchangeSettingsService, MarketScannerExchangeSettingsService>()
             .AddSingleton<IEncryptionService, AesEncryptionService>()
@@ -374,4 +376,3 @@ public static class DependencyInjection
         return services;
     }
 }
-

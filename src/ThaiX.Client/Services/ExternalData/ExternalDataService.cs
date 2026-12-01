@@ -537,6 +537,12 @@ public sealed class ExternalDataService : IExternalDataService
         await _cache.InvalidateGroupAsync(CacheGroups.ChainBrokerUnlocks, cancellationToken);
     }
 
+    public async Task<string> GetTcbsPotentialStocksPageUrlAsync(CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync("api/public/tcbs-potential-stocks-config", cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<string>(response, cancellationToken);
+    }
+
     public Task<TcbsTop10PortfoliosResult> GetTcbsTop10PortfoliosAsync(CancellationToken cancellationToken = default)
     {
         const string Endpoint = "tcbs-top10/portfolios";
@@ -559,6 +565,24 @@ public sealed class ExternalDataService : IExternalDataService
         var response = await _httpClient.PostAsync(path, null, cancellationToken);
         await ApiResponseReader.ReadSuccessDataAsync<object>(response, cancellationToken);
         await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
+    }
+
+    public async Task<ManualSyncPotentialStocksResultDto> ManualSyncTcbsPotentialStocksAsync(
+        string html,
+        bool previewOnly,
+        CancellationToken cancellationToken = default)
+    {
+        var endpoint = previewOnly
+            ? "tcbs-top10/manual-sync/preview"
+            : "tcbs-top10/manual-sync";
+        var path = $"{ExternalDataBase}/{endpoint}";
+        using var response = await _httpClient.PostAsJsonAsync(
+            path, new { Html = html }, cancellationToken);
+        var result = await ApiResponseReader.ReadSuccessDataAsync<ManualSyncPotentialStocksResultDto>(
+            response, cancellationToken);
+        if (!previewOnly)
+            await _cache.InvalidateGroupAsync(CacheGroups.TcbsTop10, cancellationToken);
+        return result;
     }
 
     public Task<DragonCapitalFundPortfolioDto> GetDragonCapitalFundPortfolioAsync(
