@@ -835,6 +835,18 @@
   <data name="TcbsTop10.ImageYtdPerformance" xml:space="preserve"><value>YTD Performance</value></data>
   <data name="TcbsTop10.Images" xml:space="preserve"><value>Images</value></data>
   <data name="TcbsTop10.SyncButton" xml:space="preserve"><value>Sync Data</value></data>
+  <data name="TcbsTop10.ManualSyncButton" xml:space="preserve"><value>Manual Sync</value></data>
+  <data name="TcbsTop10.ManualSyncTitle" xml:space="preserve"><value>Manual PotentialStocks Sync</value></data>
+  <data name="TcbsTop10.ManualSyncDescription" xml:space="preserve"><value>Paste the rendered HTML from the TCBS PotentialStocks flow. Preview detected tickers before saving.</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlLabel" xml:space="preserve"><value>Rendered HTML</value></data>
+  <data name="TcbsTop10.ManualSyncHtmlPlaceholder" xml:space="preserve"><value>Paste the complete PotentialStocks page HTML here...</value></data>
+  <data name="TcbsTop10.ManualSyncPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="TcbsTop10.ManualSyncConfirm" xml:space="preserve"><value>Confirm and Sync</value></data>
+  <data name="TcbsTop10.ManualSyncCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TcbsTop10.ManualSyncPreviewResult" xml:space="preserve"><value>Detected {0} tickers. Added: {1}. Removed: {2}.</value></data>
+  <data name="TcbsTop10.ManualSyncSuccess" xml:space="preserve"><value>Manual sync saved. Added: {0}. Removed: {1}.</value></data>
+  <data name="TcbsTop10.ManualSyncUnchanged" xml:space="preserve"><value>The PotentialStocks list is unchanged. No history record was created.</value></data>
+  <data name="TcbsTop10.ManualSyncFailed" xml:space="preserve"><value>Manual PotentialStocks sync failed. Check that the HTML contains TCBS PDF links.</value></data>
   <data name="TcbsTop10.SyncSuccess" xml:space="preserve"><value>Sync job queued successfully.</value></data>
   <data name="TcbsTop10.SyncFailed" xml:space="preserve"><value>Failed to trigger sync.</value></data>
   <data name="TcbsTop10.CurrentHoldings" xml:space="preserve"><value>Current Holdings</value></data>
@@ -2325,4 +2337,5 @@
   <data name="Bybit.ContractTickers.OpenInterest" xml:space="preserve"><value>Open Interest</value></data>
   <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Funding Rate</value></data>
   <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Next Funding Time</value></data>
+  <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Open TCBS Potential Stocks</value></data>
 </root>

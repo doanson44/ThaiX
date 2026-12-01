@@ -20,6 +20,20 @@ public static class PublicConfigurationEndpoints
         .AllowAnonymous()
         .WithName("GetPublicDonateConfiguration");
 
+        endpoints.MapGet("/api/public/tcbs-potential-stocks-config", (IConfiguration configuration) =>
+        {
+            var configuredUrl = configuration["ExternalApis:Providers:IWealthClub:Endpoints:PotentialStocks:Url"];
+            var url = Uri.TryCreate(configuredUrl, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                && !uri.Host.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)
+                    ? uri.AbsoluteUri
+                    : string.Empty;
+
+            return Results.Ok(ApiResponse<string>.SuccessResult(url));
+        })
+        .AllowAnonymous()
+        .WithName("GetPublicTcbsPotentialStocksConfiguration");
+
         return endpoints;
     }
 

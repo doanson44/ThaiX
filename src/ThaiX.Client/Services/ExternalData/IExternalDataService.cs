@@ -81,8 +81,10 @@ public interface IExternalDataService
     Task TriggerChainBrokerFundsSyncAsync(CancellationToken cancellationToken = default);
     Task TriggerChainBrokerProjectsSyncAsync(CancellationToken cancellationToken = default);
     Task TriggerChainBrokerUnlocksSyncAsync(CancellationToken cancellationToken = default);
+    Task<string> GetTcbsPotentialStocksPageUrlAsync(CancellationToken cancellationToken = default);
     Task<TcbsTop10PortfoliosResult> GetTcbsTop10PortfoliosAsync(CancellationToken cancellationToken = default);
     Task TriggerTcbsTop10SyncAsync(CancellationToken cancellationToken = default);
+    Task<ManualSyncPotentialStocksResultDto> ManualSyncTcbsPotentialStocksAsync(string html, bool previewOnly, CancellationToken cancellationToken = default);
     Task<DragonCapitalFundPortfolioDto> GetDragonCapitalFundPortfolioAsync(string fundCode, CancellationToken cancellationToken = default);
     Task<TradeSuggestionDto> GetTradeSuggestionAsync(GetTradeSuggestionRequest request, CancellationToken cancellationToken = default);
     Task<TradeVerdictDto> GetTradeVerdictAsync(GetTradeVerdictRequest request, CancellationToken cancellationToken = default);

@@ -53,6 +53,8 @@ using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetVnDirectTech
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetVnDirectTopStocks;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetYahooFinanceVix;
 using ThaiX.Application.Features.TcbsTop10.Queries.GetTcbsTop10Portfolios;
+using ThaiX.Application.Features.TcbsTop10.Commands.ManualSyncPotentialStocks;
+using ThaiX.Application.Features.TcbsTop10.Queries.PreviewPotentialStocksHtml;
 using ThaiX.Presentation.Extensions;
 using ThaiX.Presentation.Models;
 using ThaiX.Presentation.Resources;
@@ -1621,6 +1623,40 @@ public static class ExternalDataEndpoints
         .WithName("GetTcbsTop10Portfolios")
         .WithDescription("Get all TCBS Top 10 monthly portfolio updates from the local database (synced daily), sorted by most recent first. Returns full data including added/removed tickers and image GUIDs.");
 
+        // POST /api/external-data/tcbs-top10/manual-sync/preview
+        group.MapPost("/manual-sync/preview", async (
+            ManualSyncTcbsPotentialStocksRequest request,
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                new PreviewPotentialStocksHtmlQuery(request.Html), cancellationToken);
+            var response = ApiResponse<ManualSyncPotentialStocksResult>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.TcbsTop10DataSync)
+        .WithName("PreviewTcbsPotentialStocksHtml")
+        .WithDescription("Preview tickers detected in rendered TCBS PotentialStocks HTML.");
+
+        // POST /api/external-data/tcbs-top10/manual-sync
+        group.MapPost("/manual-sync", async (
+            ManualSyncTcbsPotentialStocksRequest request,
+            IMediator mediator,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                new ManualSyncPotentialStocksCommand(request.Html), cancellationToken);
+            var response = ApiResponse<ManualSyncPotentialStocksResult>.SuccessResult(result);
+            response.Metadata.CorrelationId = httpContext.GetCorrelationId();
+            return Results.Ok(response);
+        })
+        .RequireAuthorization(Domain.Common.Constants.Permissions.TcbsTop10DataSync)
+        .WithName("ManualSyncTcbsPotentialStocks")
+        .WithDescription("Manually sync rendered TCBS PotentialStocks HTML.");
+
         // POST /api/external-data/tcbs-top10/sync
         group.MapPost("/sync", (
             IBackgroundJobClient jobClient,
@@ -1638,6 +1674,8 @@ public static class ExternalDataEndpoints
         .WithDescription("Manually trigger the TCBS Top 10 sync job. Returns the Hangfire job ID. Requires TcbsTop10Data.Sync permission.");
     }
 }
+
+public sealed record ManualSyncTcbsPotentialStocksRequest(string Html);
 
 public sealed record GetInvestingVnIndexVerdictRequest
 {

@@ -29,6 +29,22 @@
                           IsBusy="@_isSyncing"
                           Disabled="@_isSyncing"
                           Click="OnSyncClickAsync" />
+            <ThaiXButton Text="@L[RK.TcbsTop10.ManualSyncButton]"
+                          Icon="upload"
+                          ButtonStyle="ButtonStyle.Primary"
+                          Size="ButtonSize.Small"
+                          IsBusy="@_isManualSyncing"
+                          Disabled="@_isManualSyncing"
+                          Click="@(() => _showManualSyncDialog = true)" />
+            @if (!string.IsNullOrWhiteSpace(_potentialStocksPageUrl))
+            {
+                <a href="@_potentialStocksPageUrl"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-outline-secondary btn-sm">
+                    @L[RK.TcbsTop10.OpenPotentialStocksPage]
+                </a>
+            }
         }
     </RadzenStack>
 
@@ -205,6 +221,58 @@
 }
 </RadzenCard>
 
+@if (_showManualSyncDialog)
+{
+    <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@L[RK.TcbsTop10.ManualSyncTitle]</h5>
+                    <button type="button" class="btn-close" aria-label="@L[RK.Common.Close]"
+                            @onclick="CloseManualSyncDialog" />
+                </div>
+                <div class="modal-body">
+                    <p>@L[RK.TcbsTop10.ManualSyncDescription]</p>
+                    <label class="form-label">@L[RK.TcbsTop10.ManualSyncHtmlLabel]</label>
+                    <RadzenTextArea @bind-Value="_manualHtml" @bind-Value:after="OnManualHtmlChanged" Rows="16"
+                                    Style="width:100%;font-family:monospace"
+                                    Placeholder="@L[RK.TcbsTop10.ManualSyncHtmlPlaceholder]" />
+                    @if (_manualPreview is not null)
+                    {
+                        <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Class="mt-3">
+                            @L[RK.TcbsTop10.ManualSyncPreviewResult,
+                                _manualPreview.ParsedCount,
+                                string.Join(", ", _manualPreview.AddedTickers),
+                                string.Join(", ", _manualPreview.RemovedTickers)]
+                            @if (_manualPreview.Unchanged)
+                            {
+                                <div>@L[RK.TcbsTop10.ManualSyncUnchanged]</div>
+                            }
+                        </RadzenAlert>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <RadzenButton Text="@L[RK.TcbsTop10.ManualSyncCancel]"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Click="CloseManualSyncDialog"
+                                  Disabled="@_isManualSyncing" />
+                    <RadzenButton Text="@L[RK.TcbsTop10.ManualSyncPreview]"
+                                  Icon="preview"
+                                  ButtonStyle="ButtonStyle.Secondary"
+                                  Click="PreviewManualSyncAsync"
+                                  Disabled="@(_isManualSyncing || string.IsNullOrWhiteSpace(_manualHtml))" />
+                    <RadzenButton Text="@L[RK.TcbsTop10.ManualSyncConfirm]"
+                                  Icon="sync"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Click="ConfirmManualSyncAsync"
+                                  Disabled="@(_isManualSyncing || _manualPreview is null || _manualPreview.Unchanged)" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
 @if (_previewUrl is not null)
 {
     <div class="modal d-block" tabindex="-1" @onclick="CloseImagePreview">
@@ -235,12 +303,29 @@
     private string? _previewUrl;
     private bool _isLoading;
     private bool _isSyncing;
+    private bool _isManualSyncing;
+    private bool _showManualSyncDialog;
+    private string _manualHtml = string.Empty;
+    private ManualSyncPotentialStocksResultDto? _manualPreview;
     private bool _canSync;
+    private string? _potentialStocksPageUrl;
 
     protected override async Task OnInitializedAsync()
     {
         var auth = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         _canSync = auth.User.HasClaim("scope", PermissionNames.TcbsTop10DataSync);
+
+        if (_canSync && !ApiConnectivity.IsDemoMode)
+        {
+            try
+            {
+                _potentialStocksPageUrl = await ExternalDataService.GetTcbsPotentialStocksPageUrlAsync();
+            }
+            catch
+            {
+                _potentialStocksPageUrl = null;
+            }
+        }
 
         _isLoading = true;
         try
@@ -284,6 +369,70 @@
         {
             _isSyncing = false;
         }
+    }
+
+    private async Task PreviewManualSyncAsync()
+    {
+        _isManualSyncing = true;
+        _manualPreview = null;
+        try
+        {
+            _manualPreview = await ExternalDataService.ManualSyncTcbsPotentialStocksAsync(
+                _manualHtml, previewOnly: true);
+        }
+        catch
+        {
+            NotificationService.NotifyError(L[RK.TcbsTop10.ManualSyncFailed]);
+        }
+        finally
+        {
+            _isManualSyncing = false;
+        }
+    }
+
+    private async Task ConfirmManualSyncAsync()
+    {
+        if (_manualPreview is null || _manualPreview.Unchanged)
+            return;
+
+        _isManualSyncing = true;
+        try
+        {
+            var result = await ExternalDataService.ManualSyncTcbsPotentialStocksAsync(
+                _manualHtml, previewOnly: false);
+            CloseManualSyncDialog();
+            if (result.InsertedCount == 0)
+                NotificationService.NotifyInfo(L[RK.TcbsTop10.ManualSyncUnchanged]);
+            else
+                NotificationService.NotifySuccess(L[
+                    RK.TcbsTop10.ManualSyncSuccess,
+                    string.Join(", ", result.AddedTickers),
+                    string.Join(", ", result.RemovedTickers)]);
+
+            var portfolios = await ExternalDataService.GetTcbsTop10PortfoliosAsync();
+            _portfolios = portfolios.Portfolios;
+            _currentHoldings = portfolios.CurrentHoldings;
+        }
+        catch
+        {
+            NotificationService.NotifyError(L[RK.TcbsTop10.ManualSyncFailed]);
+        }
+        finally
+        {
+            _isManualSyncing = false;
+        }
+    }
+
+    private void OnManualHtmlChanged()
+    {
+        _manualPreview = null;
+    }
+
+    private void CloseManualSyncDialog()
+    {
+        _showManualSyncDialog = false;
+        _manualHtml = string.Empty;
+        _manualPreview = null;
     }
 
     private string GetImageUrl(Guid fileGuid) =>
