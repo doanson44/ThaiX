@@ -36,6 +36,16 @@
                           IsBusy="@_isManualSyncing"
                           Disabled="@_isManualSyncing"
                           Click="@(() => _showManualSyncDialog = true)" />
+            @if (!string.IsNullOrWhiteSpace(_potentialStocksPageUrl))
+            {
+                <a href="@_potentialStocksPageUrl"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-outline-secondary btn-sm">
+                    <span class="rzi rzi-open-in-new-window me-1" aria-hidden="true"></span>
+                    @L[RK.TcbsTop10.OpenPotentialStocksPage]
+                </a>
+            }
         }
     </RadzenStack>
 
@@ -299,11 +309,24 @@
     private string _manualHtml = string.Empty;
     private ManualSyncPotentialStocksResultDto? _manualPreview;
     private bool _canSync;
+    private string? _potentialStocksPageUrl;
 
     protected override async Task OnInitializedAsync()
     {
         var auth = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         _canSync = auth.User.HasClaim("scope", PermissionNames.TcbsTop10DataSync);
+
+        if (_canSync && !ApiConnectivity.IsDemoMode)
+        {
+            try
+            {
+                _potentialStocksPageUrl = await ExternalDataService.GetTcbsPotentialStocksPageUrlAsync();
+            }
+            catch
+            {
+                _potentialStocksPageUrl = null;
+            }
+        }
 
         _isLoading = true;
         try
