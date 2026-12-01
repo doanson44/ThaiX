@@ -2336,4 +2336,5 @@
   <data name="Bybit.ContractTickers.OpenInterest" xml:space="preserve"><value>Khối lượng hợp đồng mở</value></data>
   <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Tỷ lệ funding</value></data>
   <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Thời điểm funding tiếp theo</value></data>
+  <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Mở trang TCBS Potential Stocks</value></data>
 </root>
