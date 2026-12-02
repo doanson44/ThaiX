@@ -31,6 +31,10 @@ Session memory from the port of the games to Blazor (PR #153). Read this before 
 - The guard exists because `@onkeydown:preventDefault` applies to every key and would swallow Tab.
 - Pointer position is not available without script, so boards use one clickable SVG element per
   cell, and Breakout / Pong use hold-to-move zones instead of following the pointer.
+- Frontline Tower Defense additionally uses two small script modules that the flash port needs:
+  `wwwroot/js/frontlineAudio.js` (pooled `HTMLAudio` playback that mirrors the legacy `Soundbox`)
+  and `wwwroot/js/frontlinePointer.js` (translates pointer position into the 800x480 stage used by
+  the Sniper Elite missions). Do not grow them beyond audio playback and pointer translation.
 
 ## Razor pitfalls hit during the port
 
@@ -71,10 +75,10 @@ Session memory from the port of the games to Blazor (PR #153). Read this before 
   finish within its time limit and gave no result. Treat browser behavior as unverified until
   `GamesSmokeTests` passes and each game is play-tested on desktop and touch.
 - Sudoku has a single fixed puzzle.
-- Tower Defense art is original vector art: every sprite is a `<g id="td-...">` in the board's
-  `<defs>`, drawn facing +X and placed with `<use>` plus a `rotate()`. Do not import art, maps or
-  names from an existing commercial game. A static mock rendered in headless Chromium is a quick
-  way to review sprite changes while the local app cannot be browser tested.
+- Tower Defense and Frontline share the 16 actor PNGs in
+  `wwwroot/images/games/tower-defense/`; Frontline's mapping lives in
+  `FrontlineActorArtCatalog`. Terrain, HUD, projectiles and effects still use their game-specific
+  renderers. When adding an actor, register its shared-art mapping and test every catalog entry.
 - Tower Defense (added after PR #153) was not run in a browser either, and its balance numbers
   (tower cost, damage, range, wave health growth of 1.18 per wave) are reasoned, not play-tested.
 - On 2026-11-11 the local `visual-tests` profile served pages that never became idle for any game:
