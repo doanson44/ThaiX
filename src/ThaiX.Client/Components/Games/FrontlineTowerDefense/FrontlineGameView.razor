@@ -76,7 +76,7 @@
                         TowerSelected="@OnTowerSelected"
                         ManualShooterPosition="@(Sniper?.ShooterPosition)"
                         ManualShooterAim="@(Sniper is null ? null : Sniper.PointerAim ?? Sniper.LastAim)"
-                        EnablePointerTracking="@(Sniper is not null || _movingTowerId is not null)"
+                        EnablePointerTracking="@(Sniper is not null || _movingTowerId is not null || _selectedBuildTower is not null)"
                         PointerMoved="@OnPointerMoved"
                         PointerClicked="@OnPointerClicked" />
 
@@ -133,8 +133,8 @@
                 <button @key="tower.Id"
                         type="button"
                         class="@GetBuildButtonClass(tower.Id)"
-                        style="@GetSupportSlotStyle(tower.Id, 40, 40);opacity:@GetBuildButtonOpacity(unlocked, affordable)"
-                        disabled="@(Sniper is not null || !unlocked || Session.State is not FrontlineGameSessionState.Playing and not FrontlineGameSessionState.Paused)"
+                        style="@GetSupportSlotStyle(tower.Id, 40, 40);opacity:@GetSupportButtonOpacity(unlocked, affordable, tower)"
+                        disabled="@(Sniper is not null || !unlocked || !Session.Simulation.IsSupportReady(tower.Id) || Session.State is not FrontlineGameSessionState.Playing and not FrontlineGameSessionState.Paused)"
                         @onclick="() => SelectBuildTower(tower)"
                         aria-label="@L[GetTowerNameKey(tower.Id)]"
                         title="@L[GetTowerNameKey(tower.Id)] @tower.BuildCost">
@@ -419,7 +419,7 @@
             ["rg"] = tower is null ? "00" : Number(Math.Round(tower.Range)),
             ["dg"] = tower is null ? "00" : Number(Math.Round(tower.Damage)),
             ["rf"] = tower is null ? "00" : Number(Math.Round(tower.RateOfFire)),
-            ["ucost"] = tower is null ? "00" : Number(Math.Floor(tower.SaleValue))
+            ["ucost"] = tower is null ? "00" : Number(Math.Floor(tower.SaleValue * 0.5))
         };
 
         return _hudValues;
@@ -504,8 +504,7 @@
 
         // The legacy counter reads the tower list, which already holds the tower being placed,
         // so a pending purchase counts as a tower.
-        var towerCount = Session.Simulation.Towers.Count(tower => !tower.Definition.IsSupport)
-            + (_selectedBuildTower is null ? 0 : 1);
+        var towerCount = Session.Simulation.Towers.Count(tower => !tower.Definition.IsSupport);
         var step = Tutorial.Evaluate(
             SelectedTower,
             towerCount,
@@ -705,6 +704,14 @@
     private static string GetBuildButtonOpacity(bool unlocked, bool affordable) =>
         unlocked ? (affordable ? "1" : "0.2") : "0";
 
+    private string GetSupportButtonOpacity(
+        bool unlocked,
+        bool affordable,
+        FrontlineTowerArchetype tower) =>
+        GetBuildButtonOpacity(
+            unlocked && Session.Simulation.IsSupportReady(tower.Id),
+            affordable);
+
     private static IReadOnlyDictionary<string, string> GetTowerCostValues(FrontlineTowerArchetype tower) =>
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -744,27 +751,14 @@
 
     private void SelectBuildTower(FrontlineTowerArchetype tower)
     {
-        if (_movingTowerId is not null)
+        if (_movingTowerId is not null || _selectedBuildTower is not null)
             return;
 
-        // Clicking the already-selected tower cancels the selection and refunds it.
-        if (_selectedBuildTower is not null && _selectedBuildTower.Id == tower.Id)
-        {
-            Session.Simulation.AddFunds(_selectedBuildTower.BuildCost);
-            _selectedBuildTower = null;
+        if (!Session.Simulation.TryBeginBuildTower(tower.CreateDefinition(), out var towerId))
             return;
-        }
-
-        var previous = _selectedBuildTower;
-        if (!Session.Simulation.TrySpendFunds(tower.BuildCost))
-            return;
-
-        // Switching to another tower refunds the previous selection after the new
-        // selection is confirmed affordable, so a failed switch leaves funds intact.
-        if (previous is not null)
-            Session.Simulation.AddFunds(previous.BuildCost);
 
         _selectedBuildTower = tower;
+        _movingTowerId = towerId;
         _selectedTowerId = null;
     }
 
@@ -774,22 +768,13 @@
         {
             if (Session.Simulation.TryCompleteMoveTower(movingTowerId, position))
             {
+                _selectedTowerId = _selectedBuildTower is { IsSupport: false }
+                    ? movingTowerId
+                    : null;
                 _movingTowerId = null;
                 _movingTowerPosition = null;
+                _selectedBuildTower = null;
             }
-        }
-        else if (_selectedBuildTower is not null
-            && Session.Simulation.TryBuildTower(
-                _selectedBuildTower.CreateDefinition(),
-                position,
-                costAlreadyPaid: true))
-        {
-            // The legacy buildTower selects the freshly dropped tower so the upgrade panel
-            // opens immediately (support strikes are not selectable).
-            _selectedTowerId = _selectedBuildTower.IsSupport
-                ? null
-                : Session.Simulation.Towers.LastOrDefault()?.Id;
-            _selectedBuildTower = null;
         }
 
         return InvokeAsync(StateHasChanged);
@@ -826,7 +811,7 @@
     {
         Sniper?.AimAt(aim);
         if (_movingTowerId is not null)
-            _movingTowerPosition = aim;
+            _movingTowerPosition = FrontlineGameSimulation.SnapToCellCenter(aim);
 
         return InvokeAsync(StateHasChanged);
     }

@@ -147,7 +147,11 @@ else
                 if (currentState is FrontlineGameSessionState.Victory
                     or FrontlineGameSessionState.Defeat
                     or FrontlineGameSessionState.RouteUnavailable)
+                {
+                    await Audio.StopLevelNoiseAsync();
+                    await Audio.StartMenuMusicAsync();
                     break;
+                }
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

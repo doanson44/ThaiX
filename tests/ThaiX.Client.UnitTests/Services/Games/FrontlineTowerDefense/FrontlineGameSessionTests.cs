@@ -35,15 +35,15 @@ public sealed class FrontlineGameSessionTests
     }
 
     [Fact]
-    public void Advance_AfterManuallyStartingWave_SpawnsFirstEnemyImmediately()
+    public void TryStartNextWave_DoesNotAdvanceSimulationOrSpawnEnemy()
     {
         var session = CreateSession();
 
         session.TryStartNextWave().Should().BeTrue();
 
         session.CurrentWave.Should().Be(1);
-        session.Simulation.Enemies.Should().ContainSingle()
-            .Which.Definition.Id.Should().Be("enemy3");
+        session.Simulation.Enemies.Should().BeEmpty();
+        session.Simulation.Tick.Should().Be(0);
     }
 
     [Fact]
@@ -298,14 +298,14 @@ public sealed class FrontlineGameSessionTests
     public void FireAt_WhenFundsReachZero_AllowsOneFinalShot()
     {
         var level = FrontlineLevelMapCatalog.Find("bonus-01")!;
-        var progress = FrontlinePlayerProgress.CreateNew();
+        var progress = FrontlinePlayerProgress.Load(
+            FrontlinePlayerProgress.CreateNew().ToLegacySaveData() with { StartingFunds = 0 });
         progress.UnlockLevel(level.UnlockIndex);
         var session = new FrontlineSniperMissionSession(
             level,
             FrontlineWaveCatalog.Find(level.Id)!,
             progress,
             new Random(42));
-        session.Simulation.TrySpendFunds(session.Simulation.Funds).Should().BeTrue();
         session.Advance(500);
         session.Advance(500);
 

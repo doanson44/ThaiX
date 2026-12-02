@@ -11,34 +11,42 @@ public sealed class FrontlineGameSimulationTests
     ]);
 
     [Fact]
-    public void TryBuildTower_WhenCostWasReservedOnSelection_DoesNotChargeAgain()
+    public void TryBeginBuildTower_WhenSupportStrikeIsRecharging_IsRejected()
     {
-        var simulation = new FrontlineGameSimulation(Path, 100);
-        var definition = FrontlineTowerCatalog.Find("tower2")!.CreateDefinition();
+        var simulation = new FrontlineGameSimulation(Path, 0);
+        var definition = FrontlineTowerCatalog.Find("suptower1")!.CreateDefinition();
 
-        simulation.TrySpendFunds(definition.Cost).Should().BeTrue();
-        simulation.Funds.Should().Be(50);
-
-        simulation.TryBuildTower(definition, new FrontlinePoint(50, 50), costAlreadyPaid: true)
-            .Should().BeTrue();
-
-        simulation.Funds.Should().Be(50);
-        simulation.Towers.Single().SaleValue.Should().Be(25);
+        simulation.TryBeginBuildTower(definition, out _).Should().BeFalse();
+        simulation.Towers.Should().BeEmpty();
     }
 
     [Fact]
-    public void TryBuildTower_WhenReservedTowerIsDroppedOnBlockedCell_KeepsReservedCost()
+    public void TryBeginBuildTower_WhenSupportStrikeIsCharged_CreatesHeldTowerAndResetsCharge()
     {
-        var level = FrontlineLevelMapCatalog.Find("level-01")!;
-        var simulation = new FrontlineGameSimulation(Path, 100, levelMap: level);
+        var simulation = new FrontlineGameSimulation(Path, 0);
+        var definition = FrontlineTowerCatalog.Find("suptower1")!.CreateDefinition();
+        for (var tick = 0; tick < 477; tick++)
+            simulation.Advance(8);
+
+        simulation.IsSupportReady(definition.Id).Should().BeTrue();
+        simulation.TryBeginBuildTower(definition, out var towerId).Should().BeTrue();
+
+        simulation.Towers.Should().ContainSingle(tower => tower.Id == towerId && tower.IsHeld);
+        simulation.GetSupportCharge(definition.Id).Should().Be(0);
+    }
+
+    [Fact]
+    public void TryCompleteMoveTower_WhenHeldBuildTowerIsDropped_SnapsTowerToCellCenter()
+    {
+        var simulation = new FrontlineGameSimulation(Path, 100);
         var definition = FrontlineTowerCatalog.Find("tower2")!.CreateDefinition();
+        simulation.TryBeginBuildTower(definition, out var towerId).Should().BeTrue();
 
-        simulation.TrySpendFunds(definition.Cost).Should().BeTrue();
-        simulation.TryBuildTower(definition, new FrontlinePoint(48, 16), costAlreadyPaid: true)
-            .Should().BeFalse();
+        simulation.TryCompleteMoveTower(towerId, new FrontlinePoint(49, 17)).Should().BeTrue();
 
+        simulation.Towers.Single().Position.Should().Be(new FrontlinePoint(48, 16));
+        simulation.Towers.Single().IsHeld.Should().BeFalse();
         simulation.Funds.Should().Be(50);
-        simulation.Towers.Should().BeEmpty();
     }
 
     [Fact]

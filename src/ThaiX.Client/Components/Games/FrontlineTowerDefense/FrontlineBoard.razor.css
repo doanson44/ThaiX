@@ -36,12 +36,14 @@
     pointer-events: none;
 }
 
-.frontline-board__cell--buildable {
+.frontline-board__cell--buildable,
+.frontline-board__cell--selectable {
     pointer-events: auto;
     cursor: crosshair;
 }
 
-.frontline-board__cell--buildable:hover {
+.frontline-board__cell--buildable:hover,
+.frontline-board__cell--selectable:hover {
     fill: rgba(255, 255, 255, 0.08);
 }
 

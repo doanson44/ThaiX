@@ -567,6 +567,13 @@
         if (symbolId is not int rootId)
             yield break;
 
+        if (enemy.IsFrozen && !enemy.Definition.IsMetal)
+        {
+            foreach (var draw in GetFrozenDraws(enemy))
+                yield return draw;
+            yield break;
+        }
+
         var angleDegrees = enemy.DesiredAngleDegrees;
         foreach (var placement in Flump.GetPlacements(rootId, 0))
         {
@@ -579,6 +586,22 @@
             foreach (var draw in Flump.GetDraws(placement.CharId, childFrame))
                 yield return Compose(draw, placement.Matrix);
         }
+
+        if (enemy.IsFrozen)
+            foreach (var draw in GetFrozenDraws(enemy))
+                yield return draw;
+    }
+
+    private IEnumerable<FrontlineFlumpDraw> GetFrozenDraws(FrontlineEnemy enemy)
+    {
+        var symbolName = enemy.Definition.IsMetal ? "FrozenVehicle" : "FrozenSoldier";
+        var symbolId = Flump.GetSymbolId(symbolName);
+        if (symbolId is not int rootId)
+            yield break;
+
+        var offset = new FrontlineFlumpMatrix(1, 0, 0, 1, 0, 3);
+        foreach (var draw in Flump.GetDraws(rootId, enemy.FrozenFrame))
+            yield return Compose(draw, offset);
     }
 
     private IEnumerable<FrontlineFlumpDraw> GetManualShooterDraws()
@@ -636,7 +659,7 @@
             ? 0
             : Math.Atan2(
                 target.Position.Y - tower.Position.Y,
-                target.Position.X - tower.Position.X) * 180 / Math.PI;
+                target.Position.X - tower.Position.X) * 180 / 3.16;
 
         var frame = (int)Math.Round((angle + 180) / 5);
         return Math.Clamp(frame, 0, 71);
@@ -645,8 +668,11 @@
     private static FrontlineFlumpDraw Compose(FrontlineFlumpDraw draw, FrontlineFlumpMatrix matrix) =>
         draw with { Matrix = FrontlineFlumpMatrix.Multiply(matrix, draw.Matrix) };
 
-    private static string GetCellClass(bool isPath, bool isBlocked)
+    private string GetCellClass(bool isPath, bool isBlocked)
     {
+        if (AllowNonBuildableSelection)
+            return "frontline-board__cell frontline-board__cell--selectable";
+
         if (isPath)
             return "frontline-board__cell frontline-board__cell--path";
 

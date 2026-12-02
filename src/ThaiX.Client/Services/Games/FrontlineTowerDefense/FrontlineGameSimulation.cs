@@ -157,6 +157,7 @@ public sealed class FrontlineEnemy
     public double PoisonDuration { get; private set; }
     public double FreezeDuration { get; private set; }
     public bool IsFrozen { get; private set; }
+    public int FrozenFrame { get; private set; }
     public FrontlinePoint Position { get; private set; }
     /// <summary>Direction of movement in radians, used to pick the facing sprite frame.</summary>
     public double MovementAngle { get; private set; }
@@ -260,6 +261,8 @@ public sealed class FrontlineEnemy
         if (CoreTemperature < LowerTemperature)
         {
             FreezeDuration = Math.Abs(CoreTemperature * 0.2);
+            if (!IsFrozen)
+                FrozenFrame = (int)(Id % 5);
             IsFrozen = true;
         }
 
@@ -476,6 +479,7 @@ public sealed class FrontlineGameSimulation
     private readonly List<FrontlineDecal> _decals = [];
     private readonly List<FrontlineSpark> _sparks = [];
     private readonly List<FrontlineSound> _sounds = [];
+    private readonly Dictionary<string, double> _supportCharges = new(StringComparer.Ordinal);
     private readonly List<object> _projectileActors = [];
     private readonly List<object> _renderElements = [];
     private readonly Random _random;
@@ -525,6 +529,10 @@ public sealed class FrontlineGameSimulation
     public IReadOnlyList<FrontlineSound> Sounds => _sounds;
     public int ActiveProjectileCount => _projectiles.Count + _areaEffects.Count;
     public int ActiveSupportProjectileCount => _supportProjectiles.Count;
+    public double GetSupportCharge(string towerId) =>
+        _supportCharges.GetValueOrDefault(towerId);
+    public bool IsSupportReady(string towerId) =>
+        GetSupportCharge(towerId) >= 100;
     public int ActiveAreaEffectCount => _areaEffects.Count;
 
     internal void AddCombatTrace(
@@ -612,32 +620,13 @@ public sealed class FrontlineGameSimulation
         return drained;
     }
 
-    public bool TryBuildTower(FrontlineTowerDefinition definition, FrontlinePoint position, bool costAlreadyPaid = false)
+    public bool TryBuildTower(FrontlineTowerDefinition definition, FrontlinePoint position)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (Status is FrontlineGameStatus.Victory or FrontlineGameStatus.Defeat
-            || string.IsNullOrWhiteSpace(definition.Id)
+            || !IsValidTowerDefinition(definition)
             || !IsValidPosition(position)
-            || definition.Cost < 0
-            || !double.IsFinite(definition.Range) || definition.Range <= 0
-            || !double.IsFinite(definition.Damage) || definition.Damage <= 0
-            || !double.IsFinite(definition.RateOfFire) || definition.RateOfFire <= 0
-            || !double.IsFinite(definition.DamageUpgradeScale) || definition.DamageUpgradeScale < 0
-            || !double.IsFinite(definition.StatusUpgradeScale) || definition.StatusUpgradeScale < 0
-            || !double.IsFinite(definition.MetalDamageUpgradeScale) || definition.MetalDamageUpgradeScale < 0
-            || (definition.ProjectileProfile is { } projectileProfile
-                && (!double.IsFinite(projectileProfile.Speed) || projectileProfile.Speed <= 0
-                    || !double.IsFinite(projectileProfile.CollisionRadius) || projectileProfile.CollisionRadius <= 0
-                    || !double.IsFinite(projectileProfile.SplashRadius) || projectileProfile.SplashRadius < 0
-                    || !double.IsFinite(projectileProfile.SplashDamageScale) || projectileProfile.SplashDamageScale < 0
-                    || !double.IsFinite(projectileProfile.StartOffset) || projectileProfile.StartOffset < 0
-                    || !double.IsFinite(projectileProfile.VerticalOffset)
-                    || !double.IsFinite(projectileProfile.Gravity) || projectileProfile.Gravity <= 0
-                    || !double.IsFinite(projectileProfile.VerticalVelocityScale) || projectileProfile.VerticalVelocityScale < 0
-                    || (projectileProfile.Lifetime is double lifetime
-                        && (!double.IsFinite(lifetime) || lifetime <= 0))))
-            || (definition.IsSupport && definition.ShotLimit <= 0)
-            || (!costAlreadyPaid && Funds < definition.Cost))
+            || Funds < definition.Cost)
             return false;
 
         var cell = ToGridCell(position);
@@ -653,9 +642,35 @@ public sealed class FrontlineGameSimulation
                 return false;
         }
 
-        if (!costAlreadyPaid)
-            Funds -= definition.Cost;
+        Funds -= definition.Cost;
         _towers.Add(new FrontlineTower(_nextTowerId++, definition, cell, ToCellCenter(cell)));
+        return true;
+    }
+
+    public bool TryBeginBuildTower(FrontlineTowerDefinition definition, out long towerId)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        towerId = 0;
+        if (Status is FrontlineGameStatus.Victory or FrontlineGameStatus.Defeat
+            || !IsValidTowerDefinition(definition)
+            || Funds < definition.Cost
+            || (definition.IsSupport && !IsSupportReady(definition.Id)))
+            return false;
+
+        Funds -= definition.Cost;
+        if (definition.IsSupport)
+            _supportCharges[definition.Id] = 0;
+
+        var tower = new FrontlineTower(
+            _nextTowerId++,
+            definition,
+            new FrontlineGridPoint(-1, -1),
+            default)
+        {
+            IsHeld = true
+        };
+        _towers.Add(tower);
+        towerId = tower.Id;
         return true;
     }
 
@@ -712,10 +727,11 @@ public sealed class FrontlineGameSimulation
             return false;
 
         var cell = ToGridCell(position);
-        if (_towers.Any(candidate => candidate.Id != towerId
-                && !candidate.Definition.IsSupport
-                && candidate.Cell == cell)
-            || (LevelMap is not null && !LevelMap.IsBuildable(cell)))
+        if (!tower.Definition.IsSupport
+            && (_towers.Any(candidate => candidate.Id != towerId
+                    && !candidate.Definition.IsSupport
+                    && candidate.Cell == cell)
+                || (LevelMap is not null && !LevelMap.IsBuildable(cell))))
             return false;
 
         tower.Cell = cell;
@@ -767,6 +783,36 @@ public sealed class FrontlineGameSimulation
         double.IsFinite(position.X) && double.IsFinite(position.Y)
         && position.X >= 0 && position.Y >= 0;
 
+    private static bool IsValidTowerDefinition(FrontlineTowerDefinition definition) =>
+        !string.IsNullOrWhiteSpace(definition.Id)
+        && definition.Cost >= 0
+        && double.IsFinite(definition.Range) && definition.Range > 0
+        && double.IsFinite(definition.Damage) && definition.Damage > 0
+        && double.IsFinite(definition.RateOfFire) && definition.RateOfFire > 0
+        && double.IsFinite(definition.DamageUpgradeScale) && definition.DamageUpgradeScale >= 0
+        && double.IsFinite(definition.StatusUpgradeScale) && definition.StatusUpgradeScale >= 0
+        && double.IsFinite(definition.MetalDamageUpgradeScale) && definition.MetalDamageUpgradeScale >= 0
+        && (!definition.IsSupport || definition.ShotLimit > 0)
+        && (definition.ProjectileProfile is not { } projectileProfile
+            || (double.IsFinite(projectileProfile.Speed) && projectileProfile.Speed > 0
+                && double.IsFinite(projectileProfile.CollisionRadius) && projectileProfile.CollisionRadius > 0
+                && double.IsFinite(projectileProfile.SplashRadius) && projectileProfile.SplashRadius >= 0
+                && double.IsFinite(projectileProfile.SplashDamageScale) && projectileProfile.SplashDamageScale >= 0
+                && double.IsFinite(projectileProfile.StartOffset) && projectileProfile.StartOffset >= 0
+                && double.IsFinite(projectileProfile.VerticalOffset)
+                && double.IsFinite(projectileProfile.Gravity) && projectileProfile.Gravity > 0
+                && double.IsFinite(projectileProfile.VerticalVelocityScale) && projectileProfile.VerticalVelocityScale >= 0
+                && (projectileProfile.Lifetime is not double lifetime
+                    || double.IsFinite(lifetime) && lifetime > 0)));
+
+    private void AdvanceSupportCharges(double elapsedUnits)
+    {
+        foreach (var tower in FrontlineTowerCatalog.Support)
+            _supportCharges[tower.Id] = Math.Min(
+                100,
+                GetSupportCharge(tower.Id) + elapsedUnits * 0.02625);
+    }
+
     private static FrontlineGridPoint ToGridCell(FrontlinePoint position) =>
         new((int)Math.Floor(Math.Min(position.X, 640) / FrontlinePath.DefaultGridCellSize),
             (int)Math.Floor(position.Y / FrontlinePath.DefaultGridCellSize));
@@ -774,6 +820,9 @@ public sealed class FrontlineGameSimulation
     private static FrontlinePoint ToCellCenter(FrontlineGridPoint cell) =>
         new(cell.X * FrontlinePath.DefaultGridCellSize + FrontlinePath.DefaultGridCellSize * 0.5,
             cell.Y * FrontlinePath.DefaultGridCellSize + FrontlinePath.DefaultGridCellSize * 0.5);
+
+    public static FrontlinePoint SnapToCellCenter(FrontlinePoint position) =>
+        ToCellCenter(ToGridCell(position));
 
     public bool SpawnEnemy(FrontlineEnemyDefinition definition) =>
         SpawnEnemy(definition, Path);
@@ -813,6 +862,7 @@ public sealed class FrontlineGameSimulation
             return;
 
         Tick++;
+        AdvanceSupportCharges(elapsedUnits);
         if (Status == FrontlineGameStatus.Running)
             MoveEnemies(elapsedUnits);
 
@@ -1021,26 +1071,6 @@ public sealed class FrontlineGameSimulation
         AddParticle(FrontlineSpriteStrip.Smoke, position,
             -0.5 + Random.Shared.NextDouble(), -Random.Shared.NextDouble(), 0.2, 10);
         AddDecal(FrontlineSpriteStrip.Crater, position);
-    }
-
-    public bool TrySpendFunds(int amount)
-    {
-        if (amount < 0)
-            throw new ArgumentOutOfRangeException(nameof(amount));
-
-        if (Funds < amount)
-            return false;
-
-        Funds -= amount;
-        return true;
-    }
-
-    public void AddFunds(int amount)
-    {
-        if (amount < 0)
-            throw new ArgumentOutOfRangeException(nameof(amount));
-
-        Funds += amount;
     }
 
     public bool TrySpendSniperShot()

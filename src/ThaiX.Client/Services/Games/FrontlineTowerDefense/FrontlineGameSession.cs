@@ -86,13 +86,8 @@ public sealed class FrontlineGameSession
 
     public bool TryStartNextWave()
     {
-        if (State != FrontlineGameSessionState.Playing || !_waveScheduler.TryStartNextGroup())
-            return false;
-
-        // Process the first spawn synchronously so the wave button never leaves the
-        // player waiting for the next game-loop timer tick to see the first enemy.
-        Advance(0);
-        return true;
+        return State == FrontlineGameSessionState.Playing
+            && _waveScheduler.TryStartNextGroup();
     }
 
     public bool SetSpeedMultiplier(double multiplier)
@@ -118,7 +113,10 @@ public sealed class FrontlineGameSession
             ? 0
             : Math.Min(elapsedMilliseconds * 0.08 * SpeedMultiplier, 8);
         Simulation.AdvanceBeforeWaveScheduler(elapsedUnits);
-        var spawnRequests = _waveScheduler.Advance(elapsedUnits, Simulation.Enemies.Count > 0);
+        var spawnRequests = _waveScheduler.Advance(
+            elapsedUnits,
+            Simulation.Enemies.Count > 0,
+            elapsedMilliseconds);
         foreach (var request in spawnRequests)
         {
             var archetype = FrontlineEnemyCatalog.Find(request.EnemyType)

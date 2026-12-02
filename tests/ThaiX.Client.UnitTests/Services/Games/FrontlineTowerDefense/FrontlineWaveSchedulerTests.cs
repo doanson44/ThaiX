@@ -20,7 +20,7 @@ public sealed class FrontlineWaveSchedulerTests
     }
 
     [Fact]
-    public void TryStartNextGroup_WhenCooldownIsReady_StartsWaveImmediately()
+    public void TryStartNextGroup_WhenCooldownIsReady_StartsWaveWithoutSpawning()
     {
         var scheduler = new FrontlineWaveScheduler(FrontlineWaveCatalog.Find("level-01")!.ToSchedule());
 
@@ -30,10 +30,10 @@ public sealed class FrontlineWaveSchedulerTests
         scheduler.CanManuallyStart.Should().BeFalse();
 
         for (var tick = 0; tick < 199; tick++)
-            scheduler.Advance(0, enemiesRemain: false);
+            scheduler.Advance(0, enemiesRemain: false, elapsedMilliseconds: 1000d / 42d);
 
         scheduler.CanManuallyStart.Should().BeFalse();
-        scheduler.Advance(0, enemiesRemain: false);
+        scheduler.Advance(0, enemiesRemain: false, elapsedMilliseconds: 1000d / 42d);
         scheduler.CanManuallyStart.Should().BeTrue();
         scheduler.TryStartNextGroup().Should().BeTrue();
         scheduler.CurrentGroup.Should().Be(2);
@@ -41,13 +41,15 @@ public sealed class FrontlineWaveSchedulerTests
     }
 
     [Fact]
-    public void TryStartNextGroup_WhenManuallyStarted_SpawnsFirstEnemyOnNextAdvance()
+    public void TryStartNextGroup_WhenManuallyStarted_WaitsForSpawnInterval()
     {
         var scheduler = new FrontlineWaveScheduler(FrontlineWaveCatalog.Find("level-01")!.ToSchedule());
 
         scheduler.TryStartNextGroup().Should().BeTrue();
 
-        var spawned = scheduler.Advance(0, enemiesRemain: false);
+        scheduler.Advance(0, enemiesRemain: false).Should().BeEmpty();
+        scheduler.Advance(14, enemiesRemain: false).Should().BeEmpty();
+        var spawned = scheduler.Advance(1, enemiesRemain: false);
 
         spawned.Should().ContainSingle().Which.EnemyType.Should().Be("enemy3");
         scheduler.ActiveSpawnerCount.Should().Be(1);
@@ -125,7 +127,7 @@ public sealed class FrontlineWaveSchedulerTests
             new FrontlineWaveGroup("first", 2, 10, 0)
         ]));
         scheduler.TryStartNextGroup();
-        scheduler.Advance(0, false).Should().ContainSingle();
+        scheduler.Advance(10, false).Should().ContainSingle();
 
         var spawnRequests = scheduler.Advance(10, false);
 

@@ -96,18 +96,37 @@ else
             case FrontlineShellScreen.WarMart:
                 <FrontlineFlumpScene SymbolName="Mart"
                                      Values="@GetWarMartValues()"
-                                     ExcludeNames="@WarMartExclusions"
+                                     ExcludeNames="@(_pendingPurchase is null ? WarMartExclusions : null)"
                                      TextColorOverrides="@WarMartTextColors"
                                      TextScaleOverrides="@WarMartTextScales"
                                      TextOffsetXOverrides="@WarMartTextOffsets" />
                 @foreach (var slot in _shopSlots)
                 {
+                    if (slot.Owned)
+                    {
+                        <FrontlineFlumpScene SymbolName="SoldOut"
+                                             Transform="@slot.Matrix"
+                                             Class="frontline-sold-out-art" />
+                    }
                     <button type="button"
                             class="frontline-hotspot"
                             style="@GetHotspotStyle(slot.BuyX, slot.BuyY, 65, 24)"
-                            disabled="@(!slot.CanBuy)"
-                            @onclick="() => PurchaseAsync(slot)"
+                            disabled="@(!slot.CanBuy || _pendingPurchase is not null)"
+                            @onclick="() => RequestPurchase(slot)"
                             aria-label="@slot.Name"></button>
+                }
+                @if (_pendingPurchase is not null)
+                {
+                    <button type="button"
+                            class="frontline-hotspot"
+                            style="@GetHotspotStyle(192, 184, 160, 48)"
+                            @onclick="ConfirmPurchaseAsync"
+                            aria-label="@L[ResourceKeys.Games.FrontlineBuy]"></button>
+                    <button type="button"
+                            class="frontline-hotspot"
+                            style="@GetHotspotStyle(448, 184, 160, 48)"
+                            @onclick="CancelPurchase"
+                            aria-label="@L[ResourceKeys.Common.Cancel]"></button>
                 }
                 <button type="button"
                         class="frontline-hotspot"
@@ -192,7 +211,9 @@ else
         int SlotNumber,
         double BuyX,
         double BuyY,
-        bool CanBuy);
+        bool CanBuy,
+        bool Owned,
+        FrontlineFlumpMatrix Matrix);
 
     private FrontlinePlayerProgress? _progress;
     private FrontlineLevelMapDefinition? _selectedLevel;
@@ -206,6 +227,7 @@ else
     private double _martLevelsY = 452;
     private bool _audioReady;
     private int _attempt;
+    private ShopSlot? _pendingPurchase;
 
     protected override async Task OnInitializedAsync()
     {
@@ -213,6 +235,12 @@ else
         _progress = await ProgressStore.LoadAsync();
         BuildLevelSlots();
         BuildShopSlots();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await StartMenuMusicAsync();
     }
 
     private static FrontlineWaveSet GetWaveSet(FrontlineLevelMapDefinition level) =>
@@ -313,7 +341,9 @@ else
                 slotNumber,
                 placement.Matrix.Tx + 181.5,
                 placement.Matrix.Ty + 26,
-                _progress.Credits >= item.Cost && !IsOwned(item)));
+                _progress.Credits >= item.Cost && !IsOwned(item),
+                IsOwned(item),
+                placement.Matrix));
         }
 
         _shopSlots = slots.OrderBy(slot => slot.SlotNumber).ToArray();
@@ -357,7 +387,7 @@ else
             ["lvlText"] = slot.Bonus
                 ? L[GetBonusMissionNameKey(slot.LevelNumber)]
                 : slot.ProgressIndex.ToString(CultureInfo.InvariantCulture),
-            ["scoreText"] = (_progress?.LevelScores[slot.ProgressIndex - 1] ?? 0)
+            ["scoreText"] = (_progress?.LevelScores[slot.ProgressIndex] ?? 0)
                 .ToString(CultureInfo.InvariantCulture)
         };
 
@@ -377,6 +407,9 @@ else
             values[path + "/BuyButton/price"] = slot.Item.Cost.ToString(CultureInfo.InvariantCulture);
         }
 
+        if (_pendingPurchase is not null)
+            values["DTool/desc"] = _pendingPurchase.Name;
+
         return values;
     }
 
@@ -387,11 +420,23 @@ else
         _ => false
     };
 
-    private async Task PurchaseAsync(ShopSlot slot)
+    private void RequestPurchase(ShopSlot slot)
     {
-        if (_progress is null || !slot.CanBuy || !_progress.TryPurchase(slot.Item))
+        if (_progress is null || !slot.CanBuy)
             return;
 
+        _pendingPurchase = slot;
+    }
+
+    private void CancelPurchase() => _pendingPurchase = null;
+
+    private async Task ConfirmPurchaseAsync()
+    {
+        var slot = _pendingPurchase;
+        if (_progress is null || slot is null || !_progress.TryPurchase(slot.Item))
+            return;
+
+        _pendingPurchase = null;
         await ProgressStore.SaveAsync(_progress);
         BuildLevelSlots();
         BuildShopSlots();

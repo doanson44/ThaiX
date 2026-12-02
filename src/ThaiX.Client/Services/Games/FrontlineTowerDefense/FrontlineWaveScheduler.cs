@@ -12,18 +12,18 @@ public sealed record FrontlineSpawnRequest(string EnemyType, int WaveNumber);
 
 public sealed class FrontlineWaveScheduler
 {
-    private sealed class ActiveSpawner(FrontlineWaveGroup group, int waveNumber, bool spawnImmediately)
+    private sealed class ActiveSpawner(FrontlineWaveGroup group, int waveNumber)
     {
         public FrontlineWaveGroup Group { get; } = group;
         public int WaveNumber { get; } = waveNumber;
         public int Remaining { get; set; } = group.Count;
-        public double ElapsedUnits { get; set; } = spawnImmediately ? group.SpawnIntervalUnits : 0;
+        public int ElapsedUnits { get; set; }
     }
 
     private readonly Queue<FrontlineWaveGroup> _pendingGroups;
     private readonly List<ActiveSpawner> _activeSpawners = [];
-    private double _nextGroupCountdownUnits = 500;
-    private int _manualStartCooldownTicks = 200;
+    private int _nextGroupCountdownUnits = 500;
+    private double _manualStartCooldownFrames = 200;
 
     public FrontlineWaveScheduler(FrontlineWaveSchedule schedule)
     {
@@ -41,7 +41,7 @@ public sealed class FrontlineWaveScheduler
     public int TotalGroups { get; }
     public int CurrentGroup { get; private set; }
     public int ActiveSpawnerCount => _activeSpawners.Count;
-    public bool CanManuallyStart => _manualStartCooldownTicks >= 200 && _pendingGroups.Count > 0;
+    public bool CanManuallyStart => _manualStartCooldownFrames >= 200 && _pendingGroups.Count > 0;
     public bool AllGroupsDispatched { get; private set; }
     public bool IsComplete { get; private set; }
 
@@ -53,28 +53,35 @@ public sealed class FrontlineWaveScheduler
         if (!CanManuallyStart || !_pendingGroups.TryDequeue(out var nextGroup))
             return false;
 
-        StartGroup(nextGroup, spawnImmediately: true);
-        _manualStartCooldownTicks = 0;
+        StartGroup(nextGroup);
+        _manualStartCooldownFrames = 0;
         return true;
     }
 
-    public IReadOnlyList<FrontlineSpawnRequest> Advance(double elapsedUnits, bool enemiesRemain)
+    public IReadOnlyList<FrontlineSpawnRequest> Advance(
+        double elapsedUnits,
+        bool enemiesRemain,
+        double elapsedMilliseconds = 0)
     {
         if (elapsedUnits < 0 || double.IsNaN(elapsedUnits) || double.IsInfinity(elapsedUnits))
             throw new ArgumentOutOfRangeException(nameof(elapsedUnits));
+        if (elapsedMilliseconds < 0
+            || double.IsNaN(elapsedMilliseconds)
+            || double.IsInfinity(elapsedMilliseconds))
+            throw new ArgumentOutOfRangeException(nameof(elapsedMilliseconds));
 
         if (IsComplete)
             return [];
 
         var wasAllGroupsDispatched = AllGroupsDispatched;
-        _manualStartCooldownTicks++;
+        _manualStartCooldownFrames += elapsedMilliseconds / (1000d / 42d);
         var spawned = new List<FrontlineSpawnRequest>();
 
         var initialSpawnerCount = _activeSpawners.Count;
         for (var processed = 0; processed < initialSpawnerCount; processed++)
         {
             var spawner = _activeSpawners[0];
-            spawner.ElapsedUnits += elapsedUnits;
+            spawner.ElapsedUnits = TruncateToInt32(spawner.ElapsedUnits + elapsedUnits);
             if (spawner.ElapsedUnits >= spawner.Group.SpawnIntervalUnits)
             {
                 spawner.ElapsedUnits = 0;
@@ -89,11 +96,11 @@ public sealed class FrontlineWaveScheduler
 
         if (!AllGroupsDispatched)
         {
-            _nextGroupCountdownUnits -= elapsedUnits;
+            _nextGroupCountdownUnits = TruncateToInt32(_nextGroupCountdownUnits - elapsedUnits);
             if (_nextGroupCountdownUnits <= 0)
             {
                 if (_pendingGroups.TryDequeue(out var nextGroup))
-                    StartGroup(nextGroup, spawnImmediately: false);
+                    StartGroup(nextGroup);
                 else
                     AllGroupsDispatched = true;
             }
@@ -105,10 +112,13 @@ public sealed class FrontlineWaveScheduler
         return spawned;
     }
 
-    private void StartGroup(FrontlineWaveGroup group, bool spawnImmediately)
+    private void StartGroup(FrontlineWaveGroup group)
     {
         CurrentGroup++;
-        _activeSpawners.Add(new ActiveSpawner(group, CurrentGroup, spawnImmediately));
-        _nextGroupCountdownUnits = group.DelayAfterUnits * 2;
+        _activeSpawners.Add(new ActiveSpawner(group, CurrentGroup));
+        _nextGroupCountdownUnits = (int)group.DelayAfterUnits * 2;
     }
+
+    private static int TruncateToInt32(double value) =>
+        (int)Math.Clamp(Math.Truncate(value), int.MinValue, int.MaxValue);
 }
