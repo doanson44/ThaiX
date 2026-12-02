@@ -53,6 +53,59 @@ public sealed class GamesSmokeTests
         }
     }
 
+    [Fact]
+    public async Task FrontlineTowerDefense_CanPlaceTowerOnBoard()
+    {
+        var (context, page) = await _auth.CreatePageAsync(authenticated: true, 1280, 800);
+        await using (context)
+        {
+            var pageErrors = new List<string>();
+            page.PageError += (_, error) => pageErrors.Add(error);
+            await _auth.GotoAsync(page, "/games/frontline-tower-defense", 1280, 800);
+            await page.Locator(".frontline-hotspot[aria-label='PLAY']")
+                .ClickAsync();
+            await page.Locator(".frontline-hotspot[aria-label='Mission 1']")
+                .ClickAsync();
+            await page.Locator(".frontline-board")
+                .WaitForAsync(Visible());
+
+            await page.GetByRole(
+                    AriaRole.Button,
+                    new() { Name = "Rifle Tower", Exact = true })
+                .ClickAsync();
+            await page.Locator(".frontline-board__cell--buildable")
+                .First
+                .ClickAsync();
+
+            await page.Locator(".frontline-board__tower:not(.frontline-board__tower--moving)")
+                .WaitForAsync(Visible());
+            Assert.Equal(
+                1,
+                await page.Locator(".frontline-board__tower:not(.frontline-board__tower--moving)")
+                    .CountAsync());
+
+            await page.GetByRole(
+                    AriaRole.Button,
+                    new() { Name = "OK", Exact = true })
+                .ClickAsync();
+            await page.Locator("button[aria-label='Start next wave']")
+                .ClickAsync();
+            await page.WaitForTimeoutAsync(1500);
+
+            Assert.Empty(pageErrors);
+            Assert.True(
+                await page.Locator(".frontline-board__enemy").CountAsync() > 0,
+                string.Join(
+                    "\n",
+                    await page.Locator(".frontline-game-view").InnerTextAsync(),
+                    $"state={await page.Locator(".frontline-game-view").GetAttributeAsync("data-session-state")}",
+                    $"wave={await page.Locator(".frontline-game-view").GetAttributeAsync("data-wave")}",
+                    $"countdown={await page.Locator(".frontline-game-view").GetAttributeAsync("data-wave-countdown")}",
+                    $"enemies={await page.Locator(".frontline-board").GetAttributeAsync("data-enemy-count")}",
+                    $"tick={await page.Locator(".frontline-board").GetAttributeAsync("data-simulation-tick")}"));
+        }
+    }
+
     private static readonly (int Width, int Height)[] Viewports =
     [
         (375, 812),

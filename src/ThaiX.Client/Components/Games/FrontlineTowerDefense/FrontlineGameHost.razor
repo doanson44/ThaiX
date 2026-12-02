@@ -103,7 +103,7 @@ else
 
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && (Session is not null || SniperSession is not null))
+        if (_gameLoop is null && (Session is not null || SniperSession is not null))
             _gameLoop = RunGameLoopAsync(_lifetime.Token);
 
         return Task.CompletedTask;

@@ -6,7 +6,10 @@
 @inject NavigationManager Navigation
 @inject FrontlineTutorialTracker Tutorial
 
-<div class="frontline-game-view">
+<div class="frontline-game-view"
+     data-session-state="@Session.State"
+     data-wave="@Session.CurrentWave"
+     data-wave-countdown="@Session.NextWaveCountdown">
     @if (Session.State is FrontlineGameSessionState.Victory
         or FrontlineGameSessionState.Defeat
         or FrontlineGameSessionState.RouteUnavailable)

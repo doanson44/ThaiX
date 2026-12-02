@@ -21,9 +21,10 @@ simulation itself uses a 24 Hz timer and scales movement by elapsed time and a s
 with a cap of 8 on the per-tick multiplier. The game world initializes a 25 by 25 grid with 32-pixel cells. The level simulation starts
 with 1,000 level health; an enemy reaching an exit subtracts its remaining health from that
 pool. A direct kill awards its credit value and twice that value as level score. The asset
-library contains bitmap and sound records; the checked-in directory contains 2,193 bitmap
-files and 20 sound files. The runtime currently owns input, simulation, rendering, audio, and
-local persistence.
+library retains bitmap and sound records for terrain, UI, projectiles and effects. Actor
+rendering reuses the shared ThaiX Tower Defense PNG catalog, reducing the Frontline asset set to
+318 bitmap files and 20 sound files. The runtime currently owns input, simulation, rendering,
+audio, and local persistence.
 
 The original save namespace is FD-2-32-317, accessed through the runtime storage prefix
 fd2:so:. The port must preserve compatible player progression where the original serialized
@@ -163,7 +164,9 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 
 - [x] Implement legacy-compatible browser save/load for the verified player progression schema.
 - [x] Replace the active route with a Blazor mission/War-Mart shell, C# game host, and HTML/CSS board renderer.
-- [x] Replace hand-drawn board artwork with a C# Flump renderer (`FrontlineFlumpLibrary`) that flattens the legacy `library.json` sprite timelines and draws the original bitmap frames for terrain, all 11 tower archetypes, all 13 enemy archetypes, turret aim frames, and walk-cycle animation.
+- [x] Replace the hand-drawn board with C# rendering. `FrontlineFlumpLibrary` flattens
+  `library.json` for terrain, UI, projectiles and effects, while `FrontlineActorArtCatalog`
+  maps every tower, support strike and enemy to the shared ThaiX Tower Defense PNG art set.
 - [x] Recreate the legacy decalFX path texturing: bitmasked 48px autotiles from the per-level path atlas (forest/sand/rocky/ice), drawn under the level decorations.
 - [x] Match the legacy playfield ground color (dark green #445720 from the Game symbol's ground rect), replacing the black placeholder background.
 - [x] Render projectiles with original sprites: homing missiles use the Missile symbol aim frames; ballistic shells, tracking poison, and tracking flame use their 10-frame strip atlases.
@@ -191,7 +194,7 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 
 ### Presentation status
 
-- The whole Frontline user interface renders from the original Flump library: menu (frame 0),
+- The Frontline menu and interface chrome render from the original Flump library: menu (frame 0),
   credits (frame 1), mission select with per-level art and lock frames (frame 2), level failed
   (frame 3), War-Mart (`Mart` symbol with the 15 shop slots, `CRED`, `iName`/`iCost`), and the
   victory rundown (frame 5). Interactive children are transparent HTML hotspots placed on the
@@ -201,6 +204,9 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
   and the instruction dialogs all render from the original symbols.
 - Sniper Elite bonus missions use the same game view, HUD, pause page and result frames; only the
   pointer-to-aim board behaviour and the disabled build panel differ, matching the original.
+- Tower, support and enemy board actors use the shared PNG catalog in
+  `wwwroot/images/games/tower-defense/`; the redundant actor-only Flump bitmap subtrees and PNGs
+  were removed while shared HUD, terrain, effect and freeze assets remain.
 - Razor text remains only for accessibility labels and screen-reader summaries.
 
 ### Flump text support

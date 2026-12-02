@@ -5,6 +5,18 @@ namespace ThaiX.Client.UnitTests.Services.Games.FrontlineTowerDefense;
 public sealed class FrontlineTowerCatalogTests
 {
     [Fact]
+    public void ActorArtCatalog_CoversEveryTowerAndEnemy()
+    {
+        foreach (var tower in FrontlineTowerCatalog.All)
+            FrontlineActorArtCatalog.ForTower(tower.Id).Path
+                .Should().StartWith("/images/games/tower-defense/");
+
+        foreach (var enemy in FrontlineEnemyCatalog.Verified)
+            FrontlineActorArtCatalog.ForEnemy(enemy.Id).Path
+                .Should().StartWith("/images/games/tower-defense/");
+    }
+
+    [Fact]
     public void All_ContainsElevenStandardAndThreeSupportTypes()
     {
         FrontlineTowerCatalog.All.Should().HaveCount(14);

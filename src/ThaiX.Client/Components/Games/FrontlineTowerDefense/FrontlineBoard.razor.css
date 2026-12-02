@@ -67,6 +67,10 @@
     filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
 }
 
+.frontline-board__tower--moving {
+    pointer-events: none;
+}
+
 .frontline-board__enemy {
     cursor: pointer;
 }

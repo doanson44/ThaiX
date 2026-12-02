@@ -8,6 +8,8 @@
 
 <div class="frontline-board"
      @ref="_boardElement"
+     data-enemy-count="@Simulation.Enemies.Count"
+     data-simulation-tick="@Simulation.Tick"
      role="grid"
      aria-label="@L[ResourceKeys.Games.FrontlineBoard]">
     <div class="frontline-board__path-layer" aria-hidden="true">
@@ -99,21 +101,16 @@
 
         @if (MovingTower is not null && MovingTowerPosition is FrontlinePoint ghostPosition)
         {
+            var ghostArt = FrontlineActorArtCatalog.ForTower(MovingTower.Definition.Id);
             <g class="frontline-board__tower frontline-board__tower--moving"
                transform="@GetTranslate(ghostPosition)"
                aria-hidden="true">
-                @foreach (var draw in GetTowerDraws(MovingTower))
-                {
-                    @if (draw.Kind == FrontlineFlumpDrawKind.Bitmap)
-                    {
-                        <image href="@GetImagePath(draw.BitmapId)"
-                               x="0"
-                               y="0"
-                               width="@Format(draw.Width)"
-                               height="@Format(draw.Height)"
-                               transform="@GetMatrix(draw.Matrix)" />
-                    }
-                }
+                <image href="@ghostArt.Path"
+                       x="@Format(-ghostArt.Width * 0.5)"
+                       y="@Format(-ghostArt.Height * 0.5)"
+                       width="@Format(ghostArt.Width)"
+                       height="@Format(ghostArt.Height)"
+                       preserveAspectRatio="xMidYMid meet" />
             </g>
         }
 
@@ -124,15 +121,33 @@
             if (tower is not null)
             {
                 var towerId = tower.Id;
+                var towerArt = FrontlineActorArtCatalog.ForTower(tower.Definition.Id);
                 <g class="@GetTowerClass(tower)"
                    transform="@GetTranslate(tower.Position)"
                    role="button"
                    aria-label="@L[ResourceKeys.Games.FrontlineSelectTower, tower.Definition.Id]"
                    aria-pressed="@(SelectedTowerId == towerId)"
                    @onclick="() => TowerSelected.InvokeAsync(towerId)">
-                    @foreach (var draw in GetTowerDraws(tower))
+                    <image href="@towerArt.Path"
+                           x="@Format(-towerArt.Width * 0.5)"
+                           y="@Format(-towerArt.Height * 0.5)"
+                           width="@Format(towerArt.Width)"
+                           height="@Format(towerArt.Height)"
+                           preserveAspectRatio="xMidYMid meet" />
+                </g>
+            }
+            else if (enemy is not null)
+            {
+                var enemyId = enemy.Id;
+                var enemyArt = FrontlineActorArtCatalog.ForEnemy(enemy.Definition.Id);
+                <g class="@GetEnemyClass(enemy)"
+                   transform="@GetTranslate(enemy.Position)"
+                   role="button"
+                   aria-label="@L[ResourceKeys.Games.FrontlineEnemy, enemy.Definition.Id]"
+                   @onclick="() => HandleEnemySelected(enemyId)">
+                    @if (enemy.IsFrozen && !enemy.Definition.IsMetal)
                     {
-                        @if (draw.Kind == FrontlineFlumpDrawKind.Bitmap)
+                        @foreach (var draw in GetFrozenDraws(enemy))
                         {
                             <image href="@GetImagePath(draw.BitmapId)"
                                    x="0"
@@ -142,26 +157,27 @@
                                    transform="@GetMatrix(draw.Matrix)" />
                         }
                     }
-                </g>
-            }
-            else if (enemy is not null)
-            {
-                var enemyId = enemy.Id;
-                <g class="@GetEnemyClass(enemy)"
-                   transform="@GetTranslate(enemy.Position)"
-                   role="button"
-                   aria-label="@L[ResourceKeys.Games.FrontlineEnemy, enemy.Definition.Id]"
-                   @onclick="() => HandleEnemySelected(enemyId)">
-                    @foreach (var draw in GetEnemyDraws(enemy))
+                    else
                     {
-                        @if (draw.Kind == FrontlineFlumpDrawKind.Bitmap)
+                        <g transform="@GetEnemyArtTransform(enemy)">
+                            <image href="@enemyArt.Path"
+                                   x="@Format(-enemyArt.Width * 0.5)"
+                                   y="@Format(-enemyArt.Height * 0.5)"
+                                   width="@Format(enemyArt.Width)"
+                                   height="@Format(enemyArt.Height)"
+                                   preserveAspectRatio="xMidYMid meet" />
+                        </g>
+                        @if (enemy.IsFrozen)
                         {
-                            <image href="@GetImagePath(draw.BitmapId)"
-                                   x="0"
-                                   y="0"
-                                   width="@Format(draw.Width)"
-                                   height="@Format(draw.Height)"
-                                   transform="@GetMatrix(draw.Matrix)" />
+                            @foreach (var draw in GetFrozenDraws(enemy))
+                            {
+                                <image href="@GetImagePath(draw.BitmapId)"
+                                       x="0"
+                                       y="0"
+                                       width="@Format(draw.Width)"
+                                       height="@Format(draw.Height)"
+                                       transform="@GetMatrix(draw.Matrix)" />
+                            }
                         }
                     }
                     <g aria-hidden="true">
@@ -176,21 +192,16 @@
 
         @if (ManualShooterPosition is FrontlinePoint shooterPosition)
         {
+            var shooterArt = FrontlineActorArtCatalog.ForTower("tower3");
             <g class="frontline-board__manual-shooter"
                transform="@GetTranslate(shooterPosition)"
                aria-hidden="true">
-                @foreach (var draw in GetManualShooterDraws())
-                {
-                    @if (draw.Kind == FrontlineFlumpDrawKind.Bitmap)
-                    {
-                        <image href="@GetImagePath(draw.BitmapId)"
-                               x="0"
-                               y="0"
-                               width="@Format(draw.Width)"
-                               height="@Format(draw.Height)"
-                               transform="@GetMatrix(draw.Matrix)" />
-                    }
-                }
+                <image href="@shooterArt.Path"
+                       x="@Format(-shooterArt.Width * 0.5)"
+                       y="@Format(-shooterArt.Height * 0.5)"
+                       width="@Format(shooterArt.Width)"
+                       height="@Format(shooterArt.Height)"
+                       preserveAspectRatio="xMidYMid meet" />
             </g>
         }
 
@@ -543,55 +554,6 @@
             $"left:{left:0.####}%;top:{top:0.####}%;width:{width:0.####}%;height:{height:0.####}%;background-image:url('{GetImagePath(atlasId)}');background-position:{positionX:0.####}% 0%;");
     }
 
-    private IEnumerable<FrontlineFlumpDraw> GetTowerDraws(FrontlineTower tower)
-    {
-        var symbolName = tower.Definition.IsSupport
-            ? $"supportTower_{tower.Definition.Id[^1]}"
-            : tower.Definition.Id;
-        var symbolId = Flump.GetSymbolId(symbolName);
-        if (symbolId is not int rootId)
-            yield break;
-
-        var turretFrame = GetTurretFrame(tower);
-        foreach (var placement in Flump.GetPlacements(rootId, 0))
-        {
-            var childFrame = placement.Name == "turret" ? turretFrame : 0;
-            foreach (var draw in Flump.GetDraws(placement.CharId, childFrame))
-                yield return Compose(draw, placement.Matrix);
-        }
-    }
-
-    private IEnumerable<FrontlineFlumpDraw> GetEnemyDraws(FrontlineEnemy enemy)
-    {
-        var symbolId = Flump.GetSymbolId(enemy.Definition.Id);
-        if (symbolId is not int rootId)
-            yield break;
-
-        if (enemy.IsFrozen && !enemy.Definition.IsMetal)
-        {
-            foreach (var draw in GetFrozenDraws(enemy))
-                yield return draw;
-            yield break;
-        }
-
-        var angleDegrees = enemy.DesiredAngleDegrees;
-        foreach (var placement in Flump.GetPlacements(rootId, 0))
-        {
-            var childFrame = placement.Name switch
-            {
-                "soldier" => GetSoldierFrame(angleDegrees),
-                "hull" => GetVehicleFrame(angleDegrees, enemy.Definition.Id == "Jeep1"),
-                _ => 0
-            };
-            foreach (var draw in Flump.GetDraws(placement.CharId, childFrame))
-                yield return Compose(draw, placement.Matrix);
-        }
-
-        if (enemy.IsFrozen)
-            foreach (var draw in GetFrozenDraws(enemy))
-                yield return draw;
-    }
-
     private IEnumerable<FrontlineFlumpDraw> GetFrozenDraws(FrontlineEnemy enemy)
     {
         var symbolName = enemy.Definition.IsMetal ? "FrozenVehicle" : "FrozenSoldier";
@@ -604,69 +566,11 @@
             yield return Compose(draw, offset);
     }
 
-    private IEnumerable<FrontlineFlumpDraw> GetManualShooterDraws()
-    {
-        var symbolId = Flump.GetSymbolId("Manualtower1");
-        if (symbolId is not int rootId)
-            yield break;
-
-        var turretFrame = GetManualShooterFrame();
-        foreach (var placement in Flump.GetPlacements(rootId, 0))
-        {
-            var childFrame = placement.Name == "turret" ? turretFrame : 0;
-            foreach (var draw in Flump.GetDraws(placement.CharId, childFrame))
-                yield return Compose(draw, placement.Matrix);
-        }
-    }
-
-    private int GetManualShooterFrame()
-    {
-        if (ManualShooterPosition is not FrontlinePoint origin
-            || ManualShooterAim is not FrontlinePoint aim)
-            return 0;
-
-        // The legacy manual tower divides the radian angle by 3.16 instead of PI.
-        var angle = Math.Atan2(aim.Y - origin.Y, aim.X - origin.X) * 180 / 3.16;
-        return Math.Clamp((int)Math.Round((angle + 180) / 5), 0, 71);
-    }
-
-    private static int GetSoldierFrame(double angleDegrees)
-    {
-        var frame = (int)Math.Round((180 + angleDegrees) / 45);
-        return Math.Clamp(frame, 0, 8);
-    }
-
-    private static int GetVehicleFrame(double angleDegrees, bool useFloor)
-    {
-        var angle = angleDegrees > 180
-            ? angleDegrees - 360
-            : angleDegrees < -180
-                ? angleDegrees + 360
-                : angleDegrees;
-        var frame = useFloor
-            ? (int)Math.Floor((angle + 180) * 0.2)
-            : (int)Math.Round((angle + 180) / 5);
-        return Math.Clamp(frame, 0, 71);
-    }
-
-    private int GetTurretFrame(FrontlineTower tower)
-    {
-        var target = tower.TargetId is long targetId
-            ? Simulation.Enemies.FirstOrDefault(enemy => enemy.Id == targetId)
-            : null;
-
-        var angle = target is null
-            ? 0
-            : Math.Atan2(
-                target.Position.Y - tower.Position.Y,
-                target.Position.X - tower.Position.X) * 180 / 3.16;
-
-        var frame = (int)Math.Round((angle + 180) / 5);
-        return Math.Clamp(frame, 0, 71);
-    }
-
     private static FrontlineFlumpDraw Compose(FrontlineFlumpDraw draw, FrontlineFlumpMatrix matrix) =>
         draw with { Matrix = FrontlineFlumpMatrix.Multiply(matrix, draw.Matrix) };
+
+    private static string GetEnemyArtTransform(FrontlineEnemy enemy) =>
+        Math.Cos(enemy.MovementAngle) < 0 ? "scale(-1 1)" : string.Empty;
 
     private string GetCellClass(bool isPath, bool isBlocked)
     {
