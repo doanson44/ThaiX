@@ -54,6 +54,11 @@ public static class DependencyInjection
             .AddScoped<OutboxInterceptor>()
             .AddSingleton<MariaDbCommandInterceptor>();
 
+        services.AddOpenIddict()
+            .AddCore(options => options
+                .UseEntityFrameworkCore()
+                .UseDbContext<ApplicationDbContext>());
+
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
             options.UseMySQL(connectionString)
