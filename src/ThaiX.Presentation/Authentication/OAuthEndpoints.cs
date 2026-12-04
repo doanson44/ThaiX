@@ -193,6 +193,7 @@ public static class OAuthEndpoints
         HttpContext context,
         IAntiforgery antiforgery,
         UserManager<ApplicationUser> userManager,
+        IIdentityUserService identityUserService,
         IOpenIddictApplicationManager applicationManager,
         IOptions<OAuthServerOptions> options,
         CancellationToken cancellationToken)
@@ -235,10 +236,8 @@ public static class OAuthEndpoints
             return Results.Redirect($"/oauth/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
         }
 
-        var userClaims = await userManager.GetClaimsAsync(user);
-        if (!userClaims.Any(claim =>
-            claim.Type == ClaimTypeConstants.Permission &&
-            claim.Value == Permissions.AiMarketRead))
+        var userPermissions = await identityUserService.GetUserPermissionsAsync(userId, cancellationToken);
+        if (!userPermissions.Contains(Permissions.AiMarketRead, StringComparer.Ordinal))
         {
             return Results.Forbid();
         }
