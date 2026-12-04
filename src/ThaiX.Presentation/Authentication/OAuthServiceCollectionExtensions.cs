@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,6 +22,9 @@ public sealed class OAuthServerOptions
     public string? SigningCertificatePassword { get; set; }
     public string? EncryptionCertificatePath { get; set; }
     public string? EncryptionCertificatePassword { get; set; }
+    public string? DataProtectionCertificatePath { get; set; }
+    public string? DataProtectionCertificatePassword { get; set; }
+    public string? DataProtectionKeysPath { get; set; }
 }
 
 public static class OAuthServiceCollectionExtensions
@@ -34,13 +38,15 @@ public static class OAuthServiceCollectionExtensions
             .Bind(configuration.GetSection(OAuthServerOptions.SectionName))
             .Validate(options => !options.Enabled ||
                 (IsHttpsOrigin(options.Issuer) &&
-                 IsHttpsResource(options.Resource) &&
+                 IsHttpsResource(options.Issuer, options.Resource) &&
                  options.AccessTokenLifetimeMinutes is >= 1 and <= 60 &&
                  options.RefreshTokenLifetimeDays is >= 1 and <= 90),
                 "OAuth issuer/resource URLs and token lifetimes are invalid.")
             .Validate(options => !options.Enabled || environment.IsDevelopment() ||
                 (!string.IsNullOrWhiteSpace(options.SigningCertificatePath) &&
-                 !string.IsNullOrWhiteSpace(options.EncryptionCertificatePath)),
+                 !string.IsNullOrWhiteSpace(options.EncryptionCertificatePath) &&
+                 !string.IsNullOrWhiteSpace(options.DataProtectionCertificatePath) &&
+                 !string.IsNullOrWhiteSpace(options.DataProtectionKeysPath)),
                 "OAuth signing and encryption certificates must be configured outside Development.")
             .ValidateOnStart();
 
@@ -54,6 +60,17 @@ public static class OAuthServiceCollectionExtensions
 
         var issuer = new Uri(options.Issuer.TrimEnd('/') + "/", UriKind.Absolute);
         var resource = options.Resource;
+
+        if (!environment.IsDevelopment())
+        {
+            Directory.CreateDirectory(options.DataProtectionKeysPath!);
+            services.AddDataProtection()
+                .SetApplicationName("ThaiX")
+                .PersistKeysToFileSystem(new DirectoryInfo(options.DataProtectionKeysPath!))
+                .ProtectKeysWithCertificate(LoadCertificate(
+                    options.DataProtectionCertificatePath!,
+                    options.DataProtectionCertificatePassword));
+        }
 
         services.AddAntiforgery(antiforgery =>
         {
@@ -93,6 +110,13 @@ public static class OAuthServiceCollectionExtensions
                         options.SigningCertificatePath!,
                         options.SigningCertificatePassword));
                 }
+
+                server.AddEventHandler<OpenIddictServerEvents.ApplyAuthorizationResponseContext>(builder =>
+                    builder.UseInlineHandler(context =>
+                    {
+                        context.Response[OpenIddictConstants.Parameters.Iss] = issuer.AbsoluteUri;
+                        return default;
+                    }));
 
                 server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(builder =>
                     builder.UseInlineHandler(context =>
@@ -135,13 +159,15 @@ public static class OAuthServiceCollectionExtensions
         string.IsNullOrEmpty(uri.Fragment) &&
         string.IsNullOrEmpty(uri.UserInfo);
 
-    private static bool IsHttpsResource(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
-        uri.Scheme == Uri.UriSchemeHttps &&
-        uri.AbsolutePath == "/mcp" &&
-        string.IsNullOrEmpty(uri.Query) &&
-        string.IsNullOrEmpty(uri.Fragment) &&
-        string.IsNullOrEmpty(uri.UserInfo);
+    private static bool IsHttpsResource(string issuer, string resource) =>
+        Uri.TryCreate(issuer, UriKind.Absolute, out var issuerUri) &&
+        Uri.TryCreate(resource, UriKind.Absolute, out var resourceUri) &&
+        resourceUri.Scheme == Uri.UriSchemeHttps &&
+        string.Equals(resourceUri.Authority, issuerUri.Authority, StringComparison.OrdinalIgnoreCase) &&
+        resourceUri.AbsolutePath == "/mcp" &&
+        string.IsNullOrEmpty(resourceUri.Query) &&
+        string.IsNullOrEmpty(resourceUri.Fragment) &&
+        string.IsNullOrEmpty(resourceUri.UserInfo);
 
     private static X509Certificate2 LoadCertificate(string path, string? password)
     {
