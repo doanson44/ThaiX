@@ -117,6 +117,7 @@ public static class OAuthEndpoints
 
         descriptor.Permissions.Add(OidPermissions.Endpoints.Authorization);
         descriptor.Permissions.Add(OidPermissions.Endpoints.Token);
+        descriptor.Permissions.Add(OidPermissions.Endpoints.Revocation);
         descriptor.Permissions.Add(OidPermissions.GrantTypes.AuthorizationCode);
         descriptor.Permissions.Add(OidPermissions.GrantTypes.RefreshToken);
         descriptor.Permissions.Add(OidPermissions.ResponseTypes.Code);
@@ -622,6 +623,7 @@ public static class OAuthEndpoints
             issuer,
             authorization_endpoint = issuer + "connect/authorize",
             token_endpoint = issuer + "connect/token",
+            revocation_endpoint = issuer + "connect/revoke",
             registration_endpoint = issuer + "connect/register",
             response_types_supported = new[] { OpenIddictConstants.ResponseTypes.Code },
             grant_types_supported = new[]
@@ -631,6 +633,7 @@ public static class OAuthEndpoints
             },
             code_challenge_methods_supported = new[] { OpenIddictConstants.CodeChallengeMethods.Sha256 },
             token_endpoint_auth_methods_supported = new[] { OpenIddictConstants.ClientAuthenticationMethods.None },
+            revocation_endpoint_auth_methods_supported = new[] { OpenIddictConstants.ClientAuthenticationMethods.None },
             scopes_supported = new[] { Permissions.AiMarketRead, OidScopes.OfflineAccess },
             authorization_response_iss_parameter_supported = true
         });
