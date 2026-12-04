@@ -305,6 +305,18 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Adds ASP.NET Core Identity for ApplicationUser/ApplicationRole with EF stores.
     /// </summary>
+    /// <summary>
+    /// Registers the read-only ThaiX market MCP server over Streamable HTTP.
+    /// </summary>
+    public static IServiceCollection AddMarketMcp(this IServiceCollection services)
+    {
+        services.AddMcpServer()
+            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+            .WithTools<ThaiX.Presentation.Mcp.ThaiXMarketTools>();
+
+        return services;
+    }
+
     public static IServiceCollection AddApplicationIdentity(this IServiceCollection services)
     {
         services.AddIdentityCore<ApplicationUser>(options =>
