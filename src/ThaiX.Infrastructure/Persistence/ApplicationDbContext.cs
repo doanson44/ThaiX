@@ -1,5 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using OpenIddict.EntityFrameworkCore.Models;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using ThaiX.Application.Common.Interfaces;
 using ThaiX.Application.Common.Models;
@@ -41,9 +46,21 @@ namespace ThaiX.Infrastructure.Persistence;
 /// - Handlers are resolved via MediatR (no direct dependencies)
 /// - IApplicationDbContext exists for cases where Application layer needs to define contracts
 /// </remarks>
-public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, Identity.ApplicationRole, Guid>, IApplicationDbContext
+public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, Identity.ApplicationRole, Guid>, IApplicationDbContext, IDataProtectionKeyContext
 {
     private readonly ILogger<ApplicationDbContext> _logger;
+
+    private static readonly ValueConverter<string[]?, string?> OpenIddictStringArrayConverter = new(
+        value => value == null ? null : JsonSerializer.Serialize(value),
+        value => value == null ? null : JsonSerializer.Deserialize<string[]>(value));
+
+    private static readonly ValueConverter<IDictionary<string, JsonElement>?, string?> OpenIddictJsonPropertiesConverter = new(
+        value => value == null ? null : JsonSerializer.Serialize(value),
+        value => value == null ? null : JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(value));
+
+    private static readonly ValueConverter<IDictionary<string, string>?, string?> OpenIddictStringDictionaryConverter = new(
+        value => value == null ? null : JsonSerializer.Serialize(value),
+        value => value == null ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(value));
 
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, ILogger<ApplicationDbContext> logger)
         : base(options)
@@ -54,6 +71,7 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
     public DbSet<Domain.Aggregates.ApiClient.ApiClient> ApiClients => Set<Domain.Aggregates.ApiClient.ApiClient>();
     public DbSet<Domain.Aggregates.Outbox.OutboxMessage> OutboxMessages => Set<Domain.Aggregates.Outbox.OutboxMessage>();
     public DbSet<EmailOtpChallenge> EmailOtpChallenges => Set<EmailOtpChallenge>();
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     // Contacts
     public DbSet<Contact> Contacts => Set<Contact>();
@@ -165,6 +183,21 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        
+        builder.Entity<IdentityUserLogin<Guid>>(entity =>
+        {
+            entity.Property(login => login.LoginProvider).HasMaxLength(128).HasColumnType("varchar(128)");
+            entity.Property(login => login.ProviderKey).HasMaxLength(128).HasColumnType("varchar(128)");
+        });
+        builder.Entity<IdentityUserToken<Guid>>(entity =>
+        {
+            entity.Property(token => token.LoginProvider).HasMaxLength(128).HasColumnType("varchar(128)");
+            entity.Property(token => token.Name).HasMaxLength(128).HasColumnType("varchar(128)");
+        });
+        builder.Entity<Identity.ApplicationUser>()
+            .Property(user => user.PhoneNumber)
+            .HasMaxLength(256)
+            .HasColumnType("varchar(256)");
 
         builder.Ignore<Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>();
 
@@ -228,7 +261,67 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
             }
         }
 
+        builder.UseOpenIddict();
+        ConfigureOpenIddictCollectionStorage(builder);
+
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+    }
+
+    private static void ConfigureOpenIddictCollectionStorage(ModelBuilder builder)
+    {
+        var application = builder.Entity<OpenIddictEntityFrameworkCoreApplication>();
+        application.Property(entity => entity.Permissions)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        application.Property(entity => entity.PostLogoutRedirectUris)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        application.Property(entity => entity.RedirectUris)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        application.Property(entity => entity.Requirements)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        application.Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
+
+        var authorization = builder.Entity<OpenIddictEntityFrameworkCoreAuthorization>();
+        authorization.Property(entity => entity.Scopes)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        authorization.Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
+
+        var resource = builder.Entity<OpenIddictEntityFrameworkCoreResource>();
+        resource.Property(entity => entity.Descriptions)
+            .HasConversion(OpenIddictStringDictionaryConverter)
+            .HasColumnType("longtext");
+        resource.Property(entity => entity.DisplayNames)
+            .HasConversion(OpenIddictStringDictionaryConverter)
+            .HasColumnType("longtext");
+        resource.Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
+
+        var scope = builder.Entity<OpenIddictEntityFrameworkCoreScope>();
+        scope.Property(entity => entity.Resources)
+            .HasConversion(OpenIddictStringArrayConverter)
+            .HasColumnType("longtext");
+        scope.Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
+
+        builder.Entity<OpenIddictEntityFrameworkCoreSession>()
+            .Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
+
+        builder.Entity<OpenIddictEntityFrameworkCoreToken>()
+            .Property(entity => entity.Properties)
+            .HasConversion(OpenIddictJsonPropertiesConverter)
+            .HasColumnType("longtext");
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

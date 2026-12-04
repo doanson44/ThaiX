@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.IdentityModel.Tokens;
+using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Server;
 using Microsoft.OpenApi;
 using Serilog;
 using System.Globalization;
@@ -11,6 +13,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using ThaiX.Application.Common.Constants;
 using ThaiX.Infrastructure.Identity;
+using ThaiX.Presentation.Authentication;
 using ThaiX.Presentation.OpenApi;
 
 namespace ThaiX.Presentation.Extensions;
@@ -118,6 +121,18 @@ public static class ServiceCollectionExtensions
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             options.SlidingExpiration = true;
+        });
+
+        authBuilder.AddCookie(OAuthEndpoints.CookieScheme, options =>
+        {
+            options.Cookie.Name = OAuthEndpoints.CookieScheme;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = isDevelopment
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+            options.SlidingExpiration = false;
         });
 
         // Add Google external login
@@ -296,6 +311,21 @@ public static class ServiceCollectionExtensions
 
             c.OperationFilter<AnonymousOperationSecurityFilter>();
         });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Adds ASP.NET Core Identity for ApplicationUser/ApplicationRole with EF stores.
+    /// </summary>
+    /// <summary>
+    /// Registers the read-only ThaiX market MCP server over Streamable HTTP.
+    /// </summary>
+    public static IServiceCollection AddMarketMcp(this IServiceCollection services)
+    {
+        services.AddMcpServer()
+            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+            .WithTools<ThaiX.Presentation.Mcp.ThaiXMarketTools>();
 
         return services;
     }

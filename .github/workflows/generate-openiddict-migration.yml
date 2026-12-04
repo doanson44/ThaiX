@@ -1,0 +1,72 @@
+name: Generate OAuth EF Migration
+
+on:
+  push:
+    branches:
+      - feat/chatgpt-mcp-auth-foundation
+    paths:
+      - .github/workflows/generate-openiddict-migration.yml
+      - src/ThaiX.Presentation/ThaiX.Presentation.csproj
+      - src/ThaiX.Infrastructure/Persistence/ApplicationDbContext.cs
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      ConnectionStrings__DefaultConnection: Server=127.0.0.1;Port=3306;Database=thaix_design;User ID=ci;Password=ci;
+      OAuth__Enabled: "false"
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: Development
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install EF Core CLI
+        run: dotnet tool install --global dotnet-ef --version 11.0.0
+
+      - name: Restore solution
+        run: dotnet restore ThaiX.slnx
+
+      - name: Build startup project
+        run: dotnet build src/ThaiX.Presentation/ThaiX.Presentation.csproj --no-restore
+
+      - name: Run solution tests
+        run: dotnet test ThaiX.slnx --no-restore --filter "FullyQualifiedName!~ThaiX.Client.VisualTests"
+
+      - name: Generate migration with EF CLI
+        run: dotnet ef migrations add AddOAuthAuthorizationServer --project src/ThaiX.Infrastructure/ThaiX.Infrastructure.csproj --startup-project src/ThaiX.Presentation/ThaiX.Presentation.csproj --output-dir Persistence/Migrations
+
+      - name: Build generated migration
+        run: dotnet build ThaiX.slnx --no-restore
+
+      - name: Run tests with generated migration
+        run: dotnet test ThaiX.slnx --no-restore
+
+      - name: Commit generated migration
+        run: |
+          git add src/ThaiX.Infrastructure/Persistence/Migrations
+          if git diff --cached --quiet; then
+            echo "No generated migration changes to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "feat(auth): add OpenIddict persistence migration"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload generated migration and model snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: thaix-oauth-ef-migration
+          if-no-files-found: error
+          path: |
+            src/ThaiX.Infrastructure/Persistence/Migrations/*AddOAuthAuthorizationServer*
+            src/ThaiX.Infrastructure/Persistence/Migrations/ApplicationDbContextModelSnapshot.cs

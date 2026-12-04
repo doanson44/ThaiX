@@ -6,6 +6,7 @@ using ThaiX.Application;
 using ThaiX.Infrastructure;
 using ThaiX.Presentation.Endpoints;
 using ThaiX.Presentation.Extensions;
+using ThaiX.Presentation.Authentication;
 
 // Configure Serilog
 Log.Logger = new LoggerConfiguration()
@@ -80,6 +81,26 @@ try
                     QueueLimit = 0,
                     AutoReplenishment = true
                 }));
+        options.AddPolicy("OAuthLogin", httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(5),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }));
+        options.AddPolicy("OAuthClientRegistration", httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromHours(1),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }));
     });
     builder.Services.AddPermissionAuthorization();
     builder.Services.AddHttpJsonStringEnums();
@@ -93,6 +114,8 @@ try
 
     // Configure Identity
     builder.Services.AddApplicationIdentity();
+    builder.Services.AddOAuthAuthorizationServer(builder.Configuration, builder.Environment);
+    builder.Services.AddMarketMcp();
 
     // ---------- Build & Configure Pipeline ----------
 

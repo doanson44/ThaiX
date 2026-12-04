@@ -37,6 +37,7 @@ public static class PermissionNames
     public const string PriceAlertRead = "PriceAlert.Read";
     public const string PriceAlertWrite = "PriceAlert.Write";
     public const string PriceAlertDelete = "PriceAlert.Delete";
+    public const string AiMarketRead = "AiMarket.Read";
 
     public const string PortfolioRead = "Portfolio.Read";
     public const string PortfolioWrite = "Portfolio.Write";
@@ -138,6 +139,7 @@ public static class PermissionNames
             PriceAlertRead,
             PriceAlertWrite,
             PriceAlertDelete,
+            AiMarketRead,
             PortfolioRead,
             PortfolioWrite,
             PortfolioDelete,
