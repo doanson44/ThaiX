@@ -6,7 +6,9 @@
 - Route: `/mcp`.
 - Tool: `analyze_market_symbol`.
 - Supported market types: `Stock`, `Crypto`, `CryptoSpot`.
-- The tool delegates to the existing `GetTradeSuggestionQuery` pipeline. It does not accept caller-supplied indicator or signal values and does not expose mutation tools.
+- The tool delegates to the existing `GetTradeSuggestionQuery` pipeline. It returns the latest available OHLCV candle and technical analysis, not a live bid/ask quote. It does not accept caller-supplied indicator or signal values and does not expose mutation tools.
+
+The MCP client and model do not browse the public web or call market-data vendors directly. ThaiX's configured backend market-data providers may still call their upstream services as part of the existing data pipeline.
 - Tool metadata advertises the `AiMarket.Read` OAuth scope. Tool calls enforce the same ThaiX permission through the existing authorization policy.
 
 ## Authentication modes
