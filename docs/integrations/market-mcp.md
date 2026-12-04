@@ -21,7 +21,7 @@ When `OAuth:Enabled=true`, ThaiX enables an OpenIddict authorization server for 
 - Interactive ThaiX login reuses the existing password, authenticator 2FA, and recovery-code authentication service.
 - An explicit consent screen grants only `AiMarket.Read`.
 - Access tokens are audience-bound to the configured MCP resource. Authorization-code and refresh-token exchanges re-check the user's current account state and effective `AiMarket.Read` permission; the client's authorization grant is revoked if access is no longer allowed.
-- MariaDB stores OpenIddict collection properties as JSON text. Provider-specific stores perform JSON-aware redirect/resource matching; the dynamic client cap bounds the collection lookup workload.
+- MariaDB stores OpenIddict collection properties as JSON text. MariaDB-specific stores deserialize and match redirect/resource collections in memory; the 25-client cap bounds this lookup workload.
 - OAuth resource metadata: `/.well-known/oauth-protected-resource/mcp`.
 - Authorization server metadata: `/.well-known/oauth-authorization-server`.
 - MCP tool errors include `_meta["mcp/www_authenticate"]`; missing HTTP bearer credentials also receive a `WWW-Authenticate` resource-metadata challenge when the HTTP layer returns 401.
