@@ -38,6 +38,9 @@ jobs:
       - name: Build startup project
         run: dotnet build src/ThaiX.Presentation/ThaiX.Presentation.csproj --no-restore
 
+      - name: Run solution tests
+        run: dotnet test ThaiX.slnx --no-restore
+
       - name: Generate migration with EF CLI
         run: dotnet ef migrations add AddOAuthAuthorizationServer --project src/ThaiX.Infrastructure/ThaiX.Infrastructure.csproj --startup-project src/ThaiX.Presentation/ThaiX.Presentation.csproj --output-dir Persistence/Migrations
 
