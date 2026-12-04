@@ -6,6 +6,7 @@ on:
       - feat/chatgpt-mcp-auth-foundation
     paths:
       - .github/workflows/generate-openiddict-migration.yml
+      - src/ThaiX.Presentation/ThaiX.Presentation.csproj
 
 permissions:
   contents: read
