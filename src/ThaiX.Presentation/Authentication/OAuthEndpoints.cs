@@ -401,7 +401,7 @@ public static class OAuthEndpoints
             .Where(item => item.Key is not "__RequestVerificationToken" and not "consent")
             .ToDictionary(
                 item => item.Key,
-                item => item.Value.ToString(),
+                item => (string?)item.Value.ToString(),
                 StringComparer.Ordinal);
 
         return ValidateReturnUrl(values.Count == 0
