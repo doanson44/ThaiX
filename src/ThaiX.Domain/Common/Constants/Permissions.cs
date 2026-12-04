@@ -71,6 +71,7 @@ public static class Permissions
 
     // Trading
     public const string TradingView = "Trading.View";
+    public const string AiMarketRead = "AiMarket.Read";
 
     // Portfolio Management
     public const string PortfolioRead = "Portfolio.Read";
