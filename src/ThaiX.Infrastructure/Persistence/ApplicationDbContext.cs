@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ThaiX.Application.Common.Interfaces;
@@ -41,7 +42,7 @@ namespace ThaiX.Infrastructure.Persistence;
 /// - Handlers are resolved via MediatR (no direct dependencies)
 /// - IApplicationDbContext exists for cases where Application layer needs to define contracts
 /// </remarks>
-public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, Identity.ApplicationRole, Guid>, IApplicationDbContext
+public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, Identity.ApplicationRole, Guid>, IApplicationDbContext, IDataProtectionKeyContext
 {
     private readonly ILogger<ApplicationDbContext> _logger;
 
@@ -54,6 +55,7 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
     public DbSet<Domain.Aggregates.ApiClient.ApiClient> ApiClients => Set<Domain.Aggregates.ApiClient.ApiClient>();
     public DbSet<Domain.Aggregates.Outbox.OutboxMessage> OutboxMessages => Set<Domain.Aggregates.Outbox.OutboxMessage>();
     public DbSet<EmailOtpChallenge> EmailOtpChallenges => Set<EmailOtpChallenge>();
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     // Contacts
     public DbSet<Contact> Contacts => Set<Contact>();
