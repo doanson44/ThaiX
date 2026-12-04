@@ -734,7 +734,7 @@ public static class OAuthEndpoints
             <body>
               <main>
                 <h1>Authorize {{encodedClientName}}</h1>
-                <p>This client requests read-only access to ThaiX market analysis.</p>
+                <p>This client requests read-only access to ThaiX market analysis and may refresh this authorization while the grant remains active.</p>
                 <p>Permission: {{Permissions.AiMarketRead}}</p>
                 <form method="post" action="{{encodedReturnUrl}}">
                   <input type="hidden" name="__RequestVerificationToken" value="{{encodedToken}}">
