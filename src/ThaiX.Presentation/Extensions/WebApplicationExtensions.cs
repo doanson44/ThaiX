@@ -314,7 +314,16 @@ public static class WebApplicationExtensions
         app.MapExpenseTrackerEndpoints();
         app.MapAgentDiscoveryEndpoints();
         app.MapAgentDiscoveryMetadataEndpoints();
-        app.MapMcp("/mcp").RequireAuthorization(Domain.Common.Constants.Permissions.AiMarketRead);
+
+        if (app.Configuration.GetValue<bool>("OAuth:Enabled"))
+        {
+            app.MapOAuthEndpoints();
+            app.MapMcp("/mcp");
+        }
+        else
+        {
+            app.MapMcp("/mcp").RequireAuthorization(Domain.Common.Constants.Permissions.AiMarketRead);
+        }
 
         return app;
     }
