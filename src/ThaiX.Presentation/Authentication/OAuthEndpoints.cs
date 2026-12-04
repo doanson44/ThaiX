@@ -125,7 +125,7 @@ public static class OAuthEndpoints
             scope = string.IsNullOrWhiteSpace(request.Scope)
                 ? $"{Permissions.AiMarketRead} {OidScopes.OfflineAccess}"
                 : request.Scope
-        });
+        }, statusCode: StatusCodes.Status201Created);
     }
 
     private static bool IsValidRegistration(ClientRegistrationRequest request)
@@ -543,7 +543,8 @@ public static class OAuthEndpoints
             },
             code_challenge_methods_supported = new[] { OpenIddictConstants.CodeChallengeMethods.Sha256 },
             token_endpoint_auth_methods_supported = new[] { OpenIddictConstants.ClientAuthenticationMethods.None },
-            scopes_supported = new[] { Permissions.AiMarketRead, OidScopes.OfflineAccess }
+            scopes_supported = new[] { Permissions.AiMarketRead, OidScopes.OfflineAccess },
+            authorization_response_iss_parameter_supported = true
         });
     }
 
