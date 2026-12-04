@@ -1,4 +1,5 @@
 using Hangfire;
+using ModelContextProtocol.AspNetCore;
 using Hangfire.Storage;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
@@ -279,6 +280,7 @@ public static class WebApplicationExtensions
         app.MapExpenseTrackerEndpoints();
         app.MapAgentDiscoveryEndpoints();
         app.MapAgentDiscoveryMetadataEndpoints();
+        app.MapMcp("/mcp").RequireAuthorization(Domain.Common.Constants.Permissions.AiMarketRead);
 
         return app;
     }
