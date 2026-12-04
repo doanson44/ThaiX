@@ -279,6 +279,7 @@ public static class OAuthEndpoints
         HttpContext context,
         IAntiforgery antiforgery,
         UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         IIdentityUserService identityUserService,
         IOpenIddictApplicationManager applicationManager,
         IOptions<OAuthServerOptions> options,
@@ -316,7 +317,8 @@ public static class OAuthEndpoints
         var user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null ||
             !user.EmailConfirmed ||
-            await userManager.IsLockedOutAsync(user))
+            await userManager.IsLockedOutAsync(user) ||
+            !await signInManager.CanSignInAsync(user))
         {
             await context.SignOutAsync(CookieScheme);
             return Results.Redirect($"/oauth/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
@@ -325,7 +327,7 @@ public static class OAuthEndpoints
         var userPermissions = await identityUserService.GetUserPermissionsAsync(userId, cancellationToken);
         if (!userPermissions.Contains(Permissions.AiMarketRead, StringComparer.Ordinal))
         {
-            return Results.Forbid();
+            return CreateOAuthErrorResult(OpenIddictConstants.Errors.AccessDenied);
         }
 
         var client = await applicationManager.FindByClientIdAsync(request.ClientId!, cancellationToken);
