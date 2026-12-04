@@ -15,6 +15,9 @@
     <PackageVersion Include="HtmlSanitizer" Version="11.0.26" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Google" Version="11.0.0" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="8.0.0-preview.7.3235" />
+    <PackageVersion Include="OpenIddict.Server.AspNetCore" Version="8.0.0-preview.7.3235" />
+    <PackageVersion Include="OpenIddict.Validation.AspNetCore" Version="8.0.0-preview.7.3235" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
