@@ -26,14 +26,15 @@ public sealed class ThaiXMarketTools(
     [McpMeta("securitySchemes", JsonValue = """[{"type":"oauth2","scopes":["AiMarket.Read"]}]""")]
     [Description("Analyze a stock or cryptocurrency symbol using ThaiX market data providers and its existing trading analysis engine. This tool is read-only. Market type values: Stock, Crypto, CryptoSpot. Stock timeframes: Day1, Week1, Month1 (Week1 and Month1 automatically enable long-term aggregation). Crypto timeframes: Min1, Min5, Min15, Min30, Min60, Hour4, Hour8, Day1, Week1, Month1. CryptoSpot timeframes: Min1, Min5, Min15, Min30, Min60, Hour4, Day1, Week1, Month1.")]
     public async Task<CallToolResult> AnalyzeMarketSymbolAsync(
-        ClaimsPrincipal user,
+        ClaimsPrincipal? user,
         [Description("Trading symbol, for example BTCUSDT or VNM.")] string symbol,
         [Description("One of Stock, Crypto, or CryptoSpot.")] string marketType,
         [Description("A timeframe supported by the selected market type.")] string timeframe,
         CancellationToken cancellationToken)
     {
+        var principal = user ?? new ClaimsPrincipal(new ClaimsIdentity());
         var authorization = await authorizationService.AuthorizeAsync(
-            user,
+            principal,
             resource: null,
             policyName: Permissions.AiMarketRead);
 
