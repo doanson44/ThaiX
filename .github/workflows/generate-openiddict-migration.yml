@@ -10,7 +10,7 @@ on:
       - src/ThaiX.Infrastructure/Persistence/ApplicationDbContext.cs
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate:
@@ -43,6 +43,24 @@ jobs:
 
       - name: Generate migration with EF CLI
         run: dotnet ef migrations add AddOAuthAuthorizationServer --project src/ThaiX.Infrastructure/ThaiX.Infrastructure.csproj --startup-project src/ThaiX.Presentation/ThaiX.Presentation.csproj --output-dir Persistence/Migrations
+
+      - name: Build generated migration
+        run: dotnet build ThaiX.slnx --no-restore
+
+      - name: Run tests with generated migration
+        run: dotnet test ThaiX.slnx --no-restore
+
+      - name: Commit generated migration
+        run: |
+          git add src/ThaiX.Infrastructure/Persistence/Migrations
+          if git diff --cached --quiet; then
+            echo "No generated migration changes to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "feat(auth): add OpenIddict persistence migration"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload generated migration and model snapshot
         uses: actions/upload-artifact@v4
