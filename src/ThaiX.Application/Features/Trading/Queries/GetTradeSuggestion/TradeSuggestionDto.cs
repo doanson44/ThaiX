@@ -14,6 +14,7 @@ public sealed record TradeSuggestionDto
 
     public decimal Confidence { get; init; }
 
+    public DateTimeOffset RetrievedAt { get; init; }
     public DateTime? LatestCandleTime { get; init; }
     public decimal? LatestOpen { get; init; }
     public decimal? LatestHigh { get; init; }
