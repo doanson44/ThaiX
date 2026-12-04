@@ -11,14 +11,19 @@ public sealed class GetTradeSuggestionQueryHandler
     private readonly IExternalMarketDataService _external;
     private readonly IIndicatorService _indicatorService;
 
-    public GetTradeSuggestionQueryHandler(IKlineExecutionEngine engine, IExternalMarketDataService external, IIndicatorService indicatorService)
+    public GetTradeSuggestionQueryHandler(
+        IKlineExecutionEngine engine,
+        IExternalMarketDataService external,
+        IIndicatorService indicatorService)
     {
         _engine = engine;
         _external = external;
         _indicatorService = indicatorService;
     }
 
-    public async Task<TradeSuggestionDto> Handle(GetTradeSuggestionQuery request, CancellationToken cancellationToken)
+    public async Task<TradeSuggestionDto> Handle(
+        GetTradeSuggestionQuery request,
+        CancellationToken cancellationToken)
     {
         var klines = await _external.GetKlinesAsync(
             request.Symbol,
@@ -35,6 +40,8 @@ public sealed class GetTradeSuggestionQueryHandler
             EventRisk = request.EventRisk
         };
 
+        var latestKline = klines.LastOrDefault();
+
         if (klines.Count < _indicatorService.GetMinimumBars(context))
         {
             // Skip gracefully for sparse long-term data (for example VN Month1), no exception needed.
@@ -44,11 +51,15 @@ public sealed class GetTradeSuggestionQueryHandler
                 Momentum = "None",
                 Setup = "None",
                 Signal = "None",
-                EntryPrice = null,
-                StopLoss = null,
-                TakeProfit1 = null,
-                TakeProfit2 = null,
-                Confidence = 0m
+                Confidence = 0m,
+                LatestCandleTime = latestKline?.Time,
+                LatestOpen = latestKline?.Open,
+                LatestHigh = latestKline?.High,
+                LatestLow = latestKline?.Low,
+                LatestClose = latestKline?.Close,
+                LatestVolume = latestKline?.Volume,
+                HistoricalHigh = klines.Count > 0 ? klines.Max(kline => kline.High) : null,
+                HistoricalLow = klines.Count > 0 ? klines.Min(kline => kline.Low) : null
             };
         }
 
@@ -65,8 +76,14 @@ public sealed class GetTradeSuggestionQueryHandler
             TakeProfit1 = result.Trade?.TakeProfit1,
             TakeProfit2 = result.Trade?.TakeProfit2,
             Confidence = result.Confidence,
-            HistoricalHigh = klines.Max(k => k.High),
-            HistoricalLow = klines.Min(k => k.Low)
+            LatestCandleTime = latestKline?.Time,
+            LatestOpen = latestKline?.Open,
+            LatestHigh = latestKline?.High,
+            LatestLow = latestKline?.Low,
+            LatestClose = latestKline?.Close,
+            LatestVolume = latestKline?.Volume,
+            HistoricalHigh = klines.Max(kline => kline.High),
+            HistoricalLow = klines.Min(kline => kline.Low)
         };
     }
 }
