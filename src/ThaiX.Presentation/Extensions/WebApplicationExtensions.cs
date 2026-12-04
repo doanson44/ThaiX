@@ -1,6 +1,9 @@
 using Hangfire;
 using Hangfire.Storage;
 using ModelContextProtocol.AspNetCore;
+using Microsoft.AspNetCore.Authentication;
+using OpenIddict.Validation.AspNetCore;
+using ThaiX.Presentation.Authentication;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Serilog;
