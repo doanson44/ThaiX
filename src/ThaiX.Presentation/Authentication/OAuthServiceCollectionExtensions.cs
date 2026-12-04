@@ -1,5 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using ThaiX.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -24,7 +26,6 @@ public sealed class OAuthServerOptions
     public string? EncryptionCertificatePassword { get; set; }
     public string? DataProtectionCertificatePath { get; set; }
     public string? DataProtectionCertificatePassword { get; set; }
-    public string? DataProtectionKeysPath { get; set; }
 }
 
 public static class OAuthServiceCollectionExtensions
@@ -45,8 +46,7 @@ public static class OAuthServiceCollectionExtensions
             .Validate(options => !options.Enabled || environment.IsDevelopment() ||
                 (!string.IsNullOrWhiteSpace(options.SigningCertificatePath) &&
                  !string.IsNullOrWhiteSpace(options.EncryptionCertificatePath) &&
-                 !string.IsNullOrWhiteSpace(options.DataProtectionCertificatePath) &&
-                 !string.IsNullOrWhiteSpace(options.DataProtectionKeysPath)),
+                 !string.IsNullOrWhiteSpace(options.DataProtectionCertificatePath)),
                 "OAuth signing and encryption certificates must be configured outside Development.")
             .ValidateOnStart();
 
@@ -63,10 +63,9 @@ public static class OAuthServiceCollectionExtensions
 
         if (!environment.IsDevelopment())
         {
-            Directory.CreateDirectory(options.DataProtectionKeysPath!);
             services.AddDataProtection()
                 .SetApplicationName("ThaiX")
-                .PersistKeysToFileSystem(new DirectoryInfo(options.DataProtectionKeysPath!))
+                .PersistKeysToDbContext<ApplicationDbContext>()
                 .ProtectKeysWithCertificate(LoadCertificate(
                     options.DataProtectionCertificatePath!,
                     options.DataProtectionCertificatePassword));
