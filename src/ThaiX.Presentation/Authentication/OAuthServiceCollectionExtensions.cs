@@ -133,7 +133,8 @@ public static class OAuthServiceCollectionExtensions
                     }));
 
                 server.UseAspNetCore()
-                    .EnableAuthorizationEndpointPassthrough();
+                    .EnableAuthorizationEndpointPassthrough()
+                    .EnableTokenEndpointPassthrough();
             });
 
         services.AddOpenIddict()
