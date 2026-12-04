@@ -1,6 +1,7 @@
 using Hangfire;
 using Hangfire.Server;
 using Hangfire.SqlServer;
+using OpenIddict.EntityFrameworkCore.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -28,6 +29,7 @@ using ThaiX.Infrastructure.Identity;
 using ThaiX.Infrastructure.Import.Csv;
 using ThaiX.Infrastructure.Persistence;
 using ThaiX.Infrastructure.Persistence.Interceptors;
+using ThaiX.Infrastructure.Persistence.OpenIddict;
 using ThaiX.Infrastructure.Security;
 using ThaiX.Infrastructure.Services;
 using ThaiX.Infrastructure.Services.Ai;
@@ -57,7 +59,9 @@ public static class DependencyInjection
         services.AddOpenIddict()
             .AddCore(options => options
                 .UseEntityFrameworkCore()
-                .UseDbContext<ApplicationDbContext>());
+                .UseDbContext<ApplicationDbContext>())
+            .ReplaceApplicationStore<OpenIddictEntityFrameworkCoreApplication, MariaDbOpenIddictApplicationStore>()
+            .ReplaceScopeStore<OpenIddictEntityFrameworkCoreScope, MariaDbOpenIddictScopeStore>();
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
