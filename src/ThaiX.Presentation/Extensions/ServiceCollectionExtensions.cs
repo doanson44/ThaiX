@@ -13,6 +13,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using ThaiX.Application.Common.Constants;
 using ThaiX.Infrastructure.Identity;
+using ThaiX.Presentation.Authentication;
 using ThaiX.Presentation.OpenApi;
 
 namespace ThaiX.Presentation.Extensions;
