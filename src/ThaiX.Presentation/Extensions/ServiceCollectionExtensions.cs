@@ -123,6 +123,18 @@ public static class ServiceCollectionExtensions
             options.SlidingExpiration = true;
         });
 
+        authBuilder.AddCookie(OAuthEndpoints.CookieScheme, options =>
+        {
+            options.Cookie.Name = OAuthEndpoints.CookieScheme;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = isDevelopment
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+            options.SlidingExpiration = false;
+        });
+
         // Add Google external login
         var googleConfig = configuration.GetSection("Authentication:Google");
         if (!string.IsNullOrEmpty(googleConfig["ClientId"]) &&
