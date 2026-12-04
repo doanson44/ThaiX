@@ -38,10 +38,13 @@ Set these values through deployment secrets/environment variables. Do not commit
 | `OAuth:SigningCertificatePassword` | Secret-store value for the signing PFX |
 | `OAuth:EncryptionCertificatePath` | Production PFX path for token encryption |
 | `OAuth:EncryptionCertificatePassword` | Secret-store value for the encryption PFX |
+| `OAuth:DataProtectionCertificatePath` | Production PFX path used to protect the ASP.NET Core Data Protection key ring |
+| `OAuth:DataProtectionCertificatePassword` | Secret-store value for the Data Protection PFX |
+| `OAuth:DataProtectionKeysPath` | Persistent shared directory mounted by all ThaiX instances |
 | `OAuth:AccessTokenLifetimeMinutes` | Optional, defaults to 10; allowed range 1-60 |
 | `OAuth:RefreshTokenLifetimeDays` | Optional, defaults to 30; allowed range 1-90 |
 
-Development uses OpenIddict development certificates and a request-scoped secure-cookie policy suitable for localhost. Production startup fails when signing or encryption certificate paths are missing or invalid.
+Development uses OpenIddict development certificates and a request-scoped secure-cookie policy suitable for localhost. Production startup fails when signing, encryption, or Data Protection certificate configuration is missing or invalid. The Data Protection key ring is encrypted with its dedicated certificate and must live in a persistent shared directory accessible to every ThaiX instance.
 
 ## Persistence and rollout gate
 
