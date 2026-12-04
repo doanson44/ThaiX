@@ -317,6 +317,9 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// Adds ASP.NET Core Identity for ApplicationUser/ApplicationRole with EF stores.
+    /// </summary>
     public static IServiceCollection AddApplicationIdentity(this IServiceCollection services)
     {
         services.AddIdentityCore<ApplicationUser>(options =>
