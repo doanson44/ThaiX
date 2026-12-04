@@ -7,15 +7,52 @@
 - Tool: `analyze_market_symbol`.
 - Supported market types: `Stock`, `Crypto`, `CryptoSpot`.
 - The tool delegates to the existing `GetTradeSuggestionQuery` pipeline. It does not accept caller-supplied indicator or signal values and does not expose mutation tools.
+- Tool metadata advertises the `AiMarket.Read` OAuth scope. Tool calls enforce the same ThaiX permission through the existing authorization policy.
 
-## Authorization
+## Authentication modes
 
-The endpoint requires the `AiMarket.Read` permission and currently authenticates with ThaiX JWT Bearer tokens. Grant only this permission to a dedicated API client; do not grant `BotCommand.Execute` or broad administrative permissions.
+When `OAuth:Enabled` is false or unset, `/mcp` retains the existing JWT Bearer permission policy for internal agents.
 
-The existing `/api/token/client-credentials` endpoint can issue a ThaiX system token for internal agents. Configure that token as a bearer credential in an MCP client that supports static bearer tokens. Keep the token in a secret store and rotate it through the existing API-client management flow.
+When `OAuth:Enabled=true`, ThaiX enables an OpenIddict authorization server for hosted MCP clients:
 
-## ChatGPT OAuth limitation
+- Authorization Code flow with mandatory PKCE S256.
+- Public clients registered through `POST /connect/register`; no client secret is issued.
+- Redirect URI allowlist is restricted to HTTPS ChatGPT callback URLs on `chatgpt.com`.
+- Interactive ThaiX login reuses the existing password, authenticator 2FA, and recovery-code authentication service.
+- An explicit consent screen grants only `AiMarket.Read`.
+- Access tokens are audience-bound to the configured MCP resource. Refresh tokens are supported.
+- OAuth resource metadata: `/.well-known/oauth-protected-resource/mcp`.
+- Authorization server metadata: `/.well-known/oauth-authorization-server`.
+- MCP tool errors include `_meta["mcp/www_authenticate"]`; missing HTTP bearer credentials also receive a `WWW-Authenticate` resource-metadata challenge when the HTTP layer returns 401.
 
-This change provides a protected MCP transport for internal agents. It does **not** implement the OAuth 2.1 authorization server required for ChatGPT's hosted MCP connection flow. The existing ThaiX client-credentials endpoint is not a substitute for OAuth authorization-code with PKCE. Do not make this endpoint anonymous or publish a shared long-lived token to work around that limitation.
+## OAuth configuration
 
-The OAuth authorization server, interactive user consent/login flow, protected-resource metadata, token audience/resource binding, and OpenIddict persistence migration remain a separate security milestone. Any schema migration must be generated with the repository's pinned .NET SDK and EF Core CLI.
+Set these values through deployment secrets/environment variables. Do not commit certificate passwords or private keys.
+
+| Setting | Requirement |
+| --- | --- |
+| `OAuth:Enabled` | Set to `true` only after the OpenIddict EF migration has been generated and applied |
+| `OAuth:Issuer` | Canonical HTTPS origin, e.g. `https://api.example.com/` |
+| `OAuth:Resource` | Exact HTTPS resource URI, e.g. `https://api.example.com/mcp` |
+| `OAuth:SigningCertificatePath` | Production PFX path for token signing |
+| `OAuth:SigningCertificatePassword` | Secret-store value for the signing PFX |
+| `OAuth:EncryptionCertificatePath` | Production PFX path for token encryption |
+| `OAuth:EncryptionCertificatePassword` | Secret-store value for the encryption PFX |
+| `OAuth:AccessTokenLifetimeMinutes` | Optional, defaults to 10; allowed range 1-60 |
+| `OAuth:RefreshTokenLifetimeDays` | Optional, defaults to 30; allowed range 1-90 |
+
+Development uses OpenIddict development certificates and a request-scoped secure-cookie policy suitable for localhost. Production startup fails when signing or encryption certificate paths are missing or invalid.
+
+## Persistence and rollout gate
+
+OpenIddict EF Core persistence is registered in `ApplicationDbContext`. The EF model now includes the OpenIddict entities, but the EF migration has **not yet been generated**. Keep `OAuth:Enabled=false` until the migration is created using the repository's pinned .NET SDK and EF Core CLI, reviewed, committed, and applied by the normal ThaiX migration process.
+
+The current OpenIddict EF Core package is a prerelease selected for EF Core 11 compatibility. Re-evaluate the package version when a stable EF Core 11-compatible release is available.
+
+## Security constraints
+
+- Do not make `/mcp` anonymous as a data-access bypass. In OAuth mode, the MCP transport allows protocol discovery, but every protected tool call performs a server-side permission check.
+- Do not grant `BotCommand.Execute` or broad administrative permissions to market clients.
+- The existing `/api/token/client-credentials` endpoint remains a ThaiX-specific M2M flow; it is not the ChatGPT OAuth flow.
+- OAuth registration is rate-limited and rejects non-ChatGPT redirect URI hosts. Review this allowlist if ChatGPT changes its callback contract.
+- Keep OAuth signing/encryption certificates private, rotate them through deployment operations, and persist shared ASP.NET Core Data Protection keys for the OAuth login cookie across application instances.
