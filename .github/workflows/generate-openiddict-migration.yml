@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/generate-openiddict-migration.yml
       - src/ThaiX.Presentation/ThaiX.Presentation.csproj
+      - src/ThaiX.Infrastructure/Persistence/ApplicationDbContext.cs
 
 permissions:
   contents: read
