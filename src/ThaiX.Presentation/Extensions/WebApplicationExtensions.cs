@@ -225,6 +225,37 @@ public static class WebApplicationExtensions
         app.UseCors("ClientPolicy");
 
         app.UseAuthentication();
+        app.Use(async (context, next) =>
+        {
+            var isMcpRequest = context.Request.Path.StartsWithSegments("/mcp");
+            if (isMcpRequest &&
+                app.Configuration.GetValue<bool>("OAuth:Enabled") &&
+                context.User.Identity?.IsAuthenticated != true)
+            {
+                var authentication = await context.AuthenticateAsync(
+                    OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+
+                if (authentication.Succeeded && authentication.Principal is not null)
+                {
+                    context.User = authentication.Principal;
+                }
+            }
+
+            await next();
+
+            if (isMcpRequest &&
+                app.Configuration.GetValue<bool>("OAuth:Enabled") &&
+                context.Response.StatusCode == StatusCodes.Status401Unauthorized)
+            {
+                var oauthOptions = context.RequestServices
+                    .GetRequiredService<IOptions<OAuthServerOptions>>()
+                    .Value;
+                var metadataUri = oauthOptions.Issuer.TrimEnd('/') +
+                    "/.well-known/oauth-protected-resource/mcp";
+                context.Response.Headers["WWW-Authenticate"] =
+                    $"Bearer resource_metadata=\"{metadataUri}\"";
+            }
+        });
         app.UseAuthorization();
         app.UseMiddleware<AgentDiscoveryMiddleware>();
 
