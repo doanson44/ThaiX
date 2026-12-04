@@ -93,6 +93,7 @@ try
 
     // Configure Identity
     builder.Services.AddApplicationIdentity();
+    builder.Services.AddMarketMcp();
 
     // ---------- Build & Configure Pipeline ----------
 
