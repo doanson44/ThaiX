@@ -200,10 +200,22 @@ public static class OAuthEndpoints
             return false;
         }
 
-        return uri.AbsolutePath == "/connector_platform_oauth_redirect" ||
-            (uri.AbsolutePath.StartsWith("/connector/oauth/", StringComparison.Ordinal) &&
-             uri.AbsolutePath.Length > "/connector/oauth/".Length &&
-             !uri.AbsolutePath.Contains("..", StringComparison.Ordinal));
+        if (uri.AbsolutePath == "/connector_platform_oauth_redirect")
+        {
+            return true;
+        }
+
+        const string callbackPrefix = "/connector/oauth/";
+        if (!uri.AbsolutePath.StartsWith(callbackPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var callbackId = uri.AbsolutePath[callbackPrefix.Length..];
+        return callbackId.Length is >= 1 and <= 128 &&
+            callbackId.All(character =>
+                char.IsAsciiLetterOrDigit(character) ||
+                character is '-' or '_');
     }
 
     private static async Task<IResult> ExchangeTokenAsync(
