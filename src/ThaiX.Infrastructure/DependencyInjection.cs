@@ -57,11 +57,13 @@ public static class DependencyInjection
             .AddSingleton<MariaDbCommandInterceptor>();
 
         services.AddOpenIddict()
-            .AddCore(options => options
-                .UseEntityFrameworkCore()
-                .UseDbContext<ApplicationDbContext>())
-            .ReplaceApplicationStore<OpenIddictEntityFrameworkCoreApplication, MariaDbOpenIddictApplicationStore>()
-            .ReplaceScopeStore<OpenIddictEntityFrameworkCoreScope, MariaDbOpenIddictScopeStore>();
+            .AddCore(options =>
+            {
+                options.UseEntityFrameworkCore()
+                    .UseDbContext<ApplicationDbContext>();
+                options.ReplaceApplicationStore<OpenIddictEntityFrameworkCoreApplication, MariaDbOpenIddictApplicationStore>();
+                options.ReplaceScopeStore<OpenIddictEntityFrameworkCoreScope, MariaDbOpenIddictScopeStore>();
+            });
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
         {
