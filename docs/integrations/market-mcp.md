@@ -24,6 +24,7 @@ When `OAuth:Enabled=true`, ThaiX enables an OpenIddict authorization server for 
 - MariaDB stores OpenIddict collection properties as JSON text. MariaDB-specific stores deserialize and match redirect/resource collections in memory; the 25-client cap bounds this lookup workload.
 - OAuth resource metadata: `/.well-known/oauth-protected-resource/mcp`.
 - Authorization server metadata: `/.well-known/oauth-authorization-server`.
+- Token revocation endpoint: `/connect/revoke`.
 - MCP tool errors include `_meta["mcp/www_authenticate"]`; missing HTTP bearer credentials also receive a `WWW-Authenticate` resource-metadata challenge when the HTTP layer returns 401.
 
 ## OAuth configuration
