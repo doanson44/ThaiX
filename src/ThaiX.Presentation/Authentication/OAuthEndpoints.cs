@@ -26,6 +26,7 @@ namespace ThaiX.Presentation.Authentication;
 
 public static class OAuthEndpoints
 {
+    private const int MaxRegisteredOAuthClients = 25;
     public const string CookieScheme = "ThaiX.OAuth";
 
     public static void MapOAuthEndpoints(this IEndpointRouteBuilder endpoints)
@@ -87,6 +88,13 @@ public static class OAuthEndpoints
         if (!IsValidRegistration(request))
         {
             return Results.BadRequest(new { error = "invalid_client_metadata" });
+        }
+
+        if (await applicationManager.CountAsync(cancellationToken) >= MaxRegisteredOAuthClients)
+        {
+            return Results.Json(
+                new { error = "registration_limit_reached" },
+                statusCode: StatusCodes.Status429TooManyRequests);
         }
 
         var clientId = Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(
@@ -163,11 +171,15 @@ public static class OAuthEndpoints
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Scope) &&
-            request.Scope.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Any(scope => scope != Permissions.AiMarketRead && scope != OidScopes.OfflineAccess))
+        if (!string.IsNullOrWhiteSpace(request.Scope))
         {
-            return false;
+            var requestedScopes = request.Scope.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (!requestedScopes.Contains(Permissions.AiMarketRead, StringComparer.Ordinal) ||
+                requestedScopes.Any(scope =>
+                    scope != Permissions.AiMarketRead && scope != OidScopes.OfflineAccess))
+            {
+                return false;
+            }
         }
 
         return request.RedirectUris.All(IsAllowedChatGptRedirectUri) &&
@@ -399,7 +411,6 @@ public static class OAuthEndpoints
     private static string? ValidateReturnUrl(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) ||
-            !value.StartsWith("/connect/authorize", StringComparison.Ordinal) ||
             value.StartsWith("//", StringComparison.Ordinal) ||
             value.Contains('\\') ||
             value.Contains("://", StringComparison.Ordinal))
@@ -407,7 +418,11 @@ public static class OAuthEndpoints
             return null;
         }
 
-        return value;
+        var queryIndex = value.IndexOf('?');
+        var path = queryIndex >= 0 ? value[..queryIndex] : value;
+        return string.Equals(path, "/connect/authorize", StringComparison.Ordinal)
+            ? value
+            : null;
     }
 
     private static IResult LoginPageAsync(
