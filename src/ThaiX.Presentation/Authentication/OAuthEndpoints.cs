@@ -35,6 +35,10 @@ public static class OAuthEndpoints
             .RequireRateLimiting("OAuthClientRegistration")
             .ExcludeFromDescription();
 
+        endpoints.MapPost("/connect/token", ExchangeTokenAsync)
+            .AllowAnonymous()
+            .ExcludeFromDescription();
+
         endpoints.MapGet("/connect/authorize", AuthorizeAsync)
             .AllowAnonymous()
             .ExcludeFromDescription();
@@ -187,6 +191,75 @@ public static class OAuthEndpoints
             (uri.AbsolutePath.StartsWith("/connector/oauth/", StringComparison.Ordinal) &&
              uri.AbsolutePath.Length > "/connector/oauth/".Length &&
              !uri.AbsolutePath.Contains("..", StringComparison.Ordinal));
+    }
+
+    private static async Task<IResult> ExchangeTokenAsync(
+        HttpContext context,
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        IIdentityUserService identityUserService,
+        IOpenIddictAuthorizationManager authorizationManager,
+        CancellationToken cancellationToken)
+    {
+        var request = context.GetOpenIddictServerRequest();
+        if (request is null ||
+            (!request.IsAuthorizationCodeGrantType() && !request.IsRefreshTokenGrantType()))
+        {
+            return Results.BadRequest();
+        }
+
+        var authentication = await context.AuthenticateAsync(
+            OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        if (!authentication.Succeeded || authentication.Principal is null)
+        {
+            return CreateOAuthErrorResult(OpenIddictConstants.Errors.InvalidGrant);
+        }
+
+        var principal = authentication.Principal;
+        var subject = principal.FindFirst(OpenIddictConstants.Claims.Subject)?.Value;
+        if (!Guid.TryParse(subject, out var userId))
+        {
+            return CreateOAuthErrorResult(OpenIddictConstants.Errors.InvalidGrant);
+        }
+
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        var canSignIn = user is not null &&
+            user.EmailConfirmed &&
+            !await userManager.IsLockedOutAsync(user) &&
+            await signInManager.CanSignInAsync(user);
+
+        var permissions = canSignIn
+            ? await identityUserService.GetUserPermissionsAsync(userId, cancellationToken)
+            : Array.Empty<string>();
+
+        if (!canSignIn ||
+            !permissions.Contains(Permissions.AiMarketRead, StringComparer.Ordinal))
+        {
+            await authorizationManager.RevokeAsync(
+                subject,
+                request.ClientId,
+                status: null,
+                type: null,
+                cancellationToken);
+
+            return CreateOAuthErrorResult(OpenIddictConstants.Errors.InvalidGrant);
+        }
+
+        return Results.SignIn(
+            principal,
+            authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+    }
+
+    private static IResult CreateOAuthErrorResult(string error)
+    {
+        var properties = new AuthenticationProperties(new Dictionary<string, string?>
+        {
+            [OpenIddictServerAspNetCoreConstants.Properties.Error] = error
+        });
+
+        return Results.Forbid(
+            properties,
+            [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
     }
 
     private static async Task<IResult> AuthorizeAsync(
