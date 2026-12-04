@@ -16,11 +16,12 @@ When `OAuth:Enabled` is false or unset, `/mcp` retains the existing JWT Bearer p
 When `OAuth:Enabled=true`, ThaiX enables an OpenIddict authorization server for hosted MCP clients:
 
 - Authorization Code flow with mandatory PKCE S256.
-- Public clients registered through `POST /connect/register`; no client secret is issued.
+- Public clients registered through `POST /connect/register`; no client secret is issued. Registration is limited to 25 clients and rate-limited to 5 registrations per source IP per hour.
 - Redirect URI allowlist is restricted to HTTPS ChatGPT callback URLs on `chatgpt.com`.
 - Interactive ThaiX login reuses the existing password, authenticator 2FA, and recovery-code authentication service.
 - An explicit consent screen grants only `AiMarket.Read`.
-- Access tokens are audience-bound to the configured MCP resource. Refresh tokens are supported.
+- Access tokens are audience-bound to the configured MCP resource. Authorization-code and refresh-token exchanges re-check the user's current account state and effective `AiMarket.Read` permission; the client's authorization grant is revoked if access is no longer allowed.
+- MariaDB stores OpenIddict collection properties as JSON text. Provider-specific stores perform JSON-aware redirect/resource matching; the dynamic client cap bounds the collection lookup workload.
 - OAuth resource metadata: `/.well-known/oauth-protected-resource/mcp`.
 - Authorization server metadata: `/.well-known/oauth-authorization-server`.
 - MCP tool errors include `_meta["mcp/www_authenticate"]`; missing HTTP bearer credentials also receive a `WWW-Authenticate` resource-metadata challenge when the HTTP layer returns 401.
