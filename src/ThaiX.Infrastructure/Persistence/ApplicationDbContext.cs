@@ -183,6 +183,20 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        
+        builder.Entity<IdentityUserLogin<Guid>>(entity =>
+        {
+            entity.Property(login => login.LoginProvider).HasMaxLength(128);
+            entity.Property(login => login.ProviderKey).HasMaxLength(128);
+        });
+        builder.Entity<IdentityUserToken<Guid>>(entity =>
+        {
+            entity.Property(token => token.LoginProvider).HasMaxLength(128);
+            entity.Property(token => token.Name).HasMaxLength(128);
+        });
+        builder.Entity<Identity.ApplicationUser>()
+            .Property(user => user.PhoneNumber)
+            .HasMaxLength(256);
 
         builder.Ignore<Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>();
 
