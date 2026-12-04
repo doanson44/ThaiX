@@ -228,6 +228,8 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
             }
         }
 
+        builder.UseOpenIddict();
+
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
     }
 
