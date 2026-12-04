@@ -6,6 +6,7 @@ using ThaiX.Application;
 using ThaiX.Infrastructure;
 using ThaiX.Presentation.Endpoints;
 using ThaiX.Presentation.Extensions;
+using ThaiX.Presentation.Authentication;
 
 // Configure Serilog
 Log.Logger = new LoggerConfiguration()
