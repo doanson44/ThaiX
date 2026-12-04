@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.IdentityModel.Tokens;
 using ModelContextProtocol.AspNetCore;
+using ModelContextProtocol.Server;
 using Microsoft.OpenApi;
 using Serilog;
 using System.Globalization;
@@ -297,10 +298,6 @@ public static class ServiceCollectionExtensions
 
             c.OperationFilter<AnonymousOperationSecurityFilter>();
         });
-
-        services.AddMcpServer()
-            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
-            .WithTools<ThaiX.Presentation.Mcp.ThaiXMarketTools>();
 
         return services;
     }
