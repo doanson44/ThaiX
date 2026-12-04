@@ -81,7 +81,7 @@ public sealed class ThaiXMarketTools(
                         marketType = parsedMarketType.ToString(),
                         timeframe,
                         source = "ThaiX configured market data providers",
-                        retrievedAt = DateTimeOffset.UtcNow,
+                        retrievedAt = result.RetrievedAt,
                         dataTimestamp = result.LatestCandleTime,
                         priceSemantics = "Latest candle close; not a live bid/ask quote.",
                         latestCandle = new
