@@ -87,6 +87,7 @@ public static class OAuthServiceCollectionExtensions
                 server.SetIssuer(issuer)
                     .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")
+                    .SetRevocationEndpointUris("/connect/revoke")
                     .AllowAuthorizationCodeFlow()
                     .AllowRefreshTokenFlow()
                     .RequireProofKeyForCodeExchange()
