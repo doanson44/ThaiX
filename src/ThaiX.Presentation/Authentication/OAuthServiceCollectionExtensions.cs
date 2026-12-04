@@ -142,10 +142,11 @@ public static class OAuthServiceCollectionExtensions
             {
                 validation.SetIssuer(issuer)
                     .AddAudiences(resource)
-                    .UseLocalServer()
                     .EnableTokenEntryValidation()
                     .EnableAuthorizationEntryValidation()
                     .UseAspNetCore();
+
+                validation.UseLocalServer();
             });
 
         return services;
