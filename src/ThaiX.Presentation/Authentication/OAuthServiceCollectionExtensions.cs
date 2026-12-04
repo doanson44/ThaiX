@@ -60,7 +60,9 @@ public static class OAuthServiceCollectionExtensions
             antiforgery.Cookie.Name = "ThaiX.OAuth.Antiforgery";
             antiforgery.Cookie.HttpOnly = true;
             antiforgery.Cookie.SameSite = SameSiteMode.Lax;
-            antiforgery.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            antiforgery.Cookie.SecurePolicy = environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
         });
 
         services.AddOpenIddict()
