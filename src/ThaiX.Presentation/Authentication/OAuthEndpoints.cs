@@ -430,8 +430,7 @@ public static class OAuthEndpoints
 
     private static IResult LoginPageAsync(
         HttpContext context,
-        IAntiforgery antiforgery,
-        IOptions<OAuthServerOptions> options)
+        IAntiforgery antiforgery)
     {
         var returnUrl = ValidateReturnUrl(context.Request.Query["returnUrl"]);
         if (returnUrl is null)
