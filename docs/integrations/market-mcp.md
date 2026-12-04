@@ -40,11 +40,10 @@ Set these values through deployment secrets/environment variables. Do not commit
 | `OAuth:EncryptionCertificatePassword` | Secret-store value for the encryption PFX |
 | `OAuth:DataProtectionCertificatePath` | Production PFX path used to protect the ASP.NET Core Data Protection key ring |
 | `OAuth:DataProtectionCertificatePassword` | Secret-store value for the Data Protection PFX |
-| `OAuth:DataProtectionKeysPath` | Persistent shared directory mounted by all ThaiX instances |
 | `OAuth:AccessTokenLifetimeMinutes` | Optional, defaults to 10; allowed range 1-60 |
 | `OAuth:RefreshTokenLifetimeDays` | Optional, defaults to 30; allowed range 1-90 |
 
-Development uses OpenIddict development certificates and a request-scoped secure-cookie policy suitable for localhost. Production startup fails when signing, encryption, or Data Protection certificate configuration is missing or invalid. The Data Protection key ring is encrypted with its dedicated certificate and must live in a persistent shared directory accessible to every ThaiX instance.
+Development uses OpenIddict development certificates and a request-scoped secure-cookie policy suitable for localhost. Production startup fails when signing, encryption, or Data Protection certificate configuration is missing or invalid. The Data Protection key ring is encrypted with its dedicated certificate and persisted in the shared application database through EF Core.
 
 ## Persistence and rollout gate
 
@@ -58,4 +57,4 @@ The current OpenIddict EF Core package is a prerelease selected for EF Core 11 c
 - Do not grant `BotCommand.Execute` or broad administrative permissions to market clients.
 - The existing `/api/token/client-credentials` endpoint remains a ThaiX-specific M2M flow; it is not the ChatGPT OAuth flow.
 - OAuth registration is rate-limited and rejects non-ChatGPT redirect URI hosts. Review this allowlist if ChatGPT changes its callback contract.
-- Keep OAuth signing/encryption certificates private, rotate them through deployment operations, and persist shared ASP.NET Core Data Protection keys for the OAuth login cookie across application instances.
+- Keep OAuth signing, encryption, and Data Protection certificates private and rotate them through deployment operations. The Data Protection key ring is stored in MariaDB and shared by all application instances.
