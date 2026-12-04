@@ -14,7 +14,14 @@ public sealed record TradeSuggestionDto
 
     public decimal Confidence { get; init; }
 
-    /// <summary>Highest/lowest close-period price seen across the fetched kline window (not a true all-time extreme).</summary>
+    public DateTime? LatestCandleTime { get; init; }
+    public decimal? LatestOpen { get; init; }
+    public decimal? LatestHigh { get; init; }
+    public decimal? LatestLow { get; init; }
+    public decimal? LatestClose { get; init; }
+    public decimal? LatestVolume { get; init; }
+
+    /// <summary>Highest/lowest price seen across the fetched kline window, not an all-time extreme.</summary>
     public decimal? HistoricalHigh { get; init; }
     public decimal? HistoricalLow { get; init; }
 }
