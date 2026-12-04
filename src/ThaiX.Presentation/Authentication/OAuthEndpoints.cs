@@ -417,7 +417,7 @@ public static class OAuthEndpoints
     private static async Task<IResult> LoginTwoFactorAsync(
         HttpContext context,
         IAntiforgery antiforgery,
-        IAuthenticationService authenticationService,
+        ThaiX.Application.Common.Interfaces.IAuthenticationService authenticationService,
         JwtTokenService jwtTokenService,
         IStringLocalizer<SharedResource> localizer,
         CancellationToken cancellationToken)
@@ -462,7 +462,7 @@ public static class OAuthEndpoints
     private static async Task<IResult> LoginRecoveryCodeAsync(
         HttpContext context,
         IAntiforgery antiforgery,
-        IAuthenticationService authenticationService,
+        ThaiX.Application.Common.Interfaces.IAuthenticationService authenticationService,
         JwtTokenService jwtTokenService,
         IStringLocalizer<SharedResource> localizer,
         CancellationToken cancellationToken)
