@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using ThaiX.Client.Models.Auth;
 using ThaiX.Client.Services.Api;
 using ThaiX.Client.Services.Caching;
@@ -217,6 +218,13 @@ public sealed class AuthService : IAuthService
     }
 
     // ==================== External Logins ====================
+
+    public async Task<string> GetExternalLoginLinkUrlAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync("api/account/external-login/link-ticket", cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<string>(response, cancellationToken);
+    }
 
     public async Task<ExternalLoginsResponse> GetExternalLoginsAsync(
         CancellationToken cancellationToken = default)

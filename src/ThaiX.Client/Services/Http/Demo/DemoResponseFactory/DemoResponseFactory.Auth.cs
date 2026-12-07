@@ -146,6 +146,13 @@ public sealed partial class DemoResponseFactory
             });
         }
 
+        if (method == "GET" && path.Equals("api/account/external-login/link-ticket", StringComparison.OrdinalIgnoreCase))
+        {
+            return DemoEnvelope.Failure(
+                "DEMO_EXTERNAL_LOGIN_UNAVAILABLE",
+                "External login linking is unavailable in demo mode.");
+        }
+
         if (path.Equals("api/account/external-logins", StringComparison.OrdinalIgnoreCase))
         {
             return DemoEnvelope.SuccessData(new ExternalLoginsResponse

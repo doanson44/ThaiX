@@ -9,22 +9,25 @@
                  Wrap="FlexWrap.Wrap"
                  Gap="0.5rem">
         <RadzenText TextStyle="TextStyle.Body2" class="text-muted mb-0">
-            @L[RK.PermissionExplorer.Summary, SelectedSet.Count, _permissions.Count]
+            @L[RK.PermissionExplorer.Summary, SelectedSet.Count, _permissions.Sum(group => group.TotalCount)]
         </RadzenText>
-        <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
-            <ThaiXButton Text="@L[RK.PermissionExplorer.All]"
-                          Size="ButtonSize.Small"
-                          ButtonStyle="@(_filter == PermissionFilter.All ? ButtonStyle.Primary : ButtonStyle.Light)"
-                          Click="@(() => SetFilter(PermissionFilter.All))" />
-            <ThaiXButton Text="@L[RK.PermissionExplorer.Granted]"
-                          Size="ButtonSize.Small"
-                          ButtonStyle="@(_filter == PermissionFilter.Granted ? ButtonStyle.Primary : ButtonStyle.Light)"
-                          Click="@(() => SetFilter(PermissionFilter.Granted))" />
-            <ThaiXButton Text="@L[RK.PermissionExplorer.Missing]"
-                          Size="ButtonSize.Small"
-                          ButtonStyle="@(_filter == PermissionFilter.Missing ? ButtonStyle.Primary : ButtonStyle.Light)"
-                          Click="@(() => SetFilter(PermissionFilter.Missing))" />
-        </RadzenStack>
+        @if (Editable)
+        {
+            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
+                <ThaiXButton Text="@L[RK.PermissionExplorer.All]"
+                              Size="ButtonSize.Small"
+                              ButtonStyle="@(_filter == PermissionFilter.All ? ButtonStyle.Primary : ButtonStyle.Light)"
+                              Click="@(() => SetFilter(PermissionFilter.All))" />
+                <ThaiXButton Text="@L[RK.PermissionExplorer.Granted]"
+                              Size="ButtonSize.Small"
+                              ButtonStyle="@(_filter == PermissionFilter.Granted ? ButtonStyle.Primary : ButtonStyle.Light)"
+                              Click="@(() => SetFilter(PermissionFilter.Granted))" />
+                <ThaiXButton Text="@L[RK.PermissionExplorer.Missing]"
+                              Size="ButtonSize.Small"
+                              ButtonStyle="@(_filter == PermissionFilter.Missing ? ButtonStyle.Primary : ButtonStyle.Light)"
+                              Click="@(() => SetFilter(PermissionFilter.Missing))" />
+            </RadzenStack>
+        }
     </RadzenStack>
 
     <RadzenTextBox @bind-Value="_searchTerm"
@@ -41,7 +44,7 @@
         <RadzenRow Gap="0.75rem" RowGap="0.75rem">
             @foreach (var group in VisibleGroups)
             {
-                <RadzenColumn Size="12" SizeMD="6" SizeLG="6">
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="4">
                     <RadzenCard Variant="Variant.Outlined" class="h-100">
                         <RadzenStack Gap="0.5rem">
                             <RadzenStack Orientation="Orientation.Horizontal"
@@ -57,7 +60,7 @@
                                 <RadzenBadge Text="@($"{group.GrantedCount}/{group.TotalCount}")"
                                              BadgeStyle="@(group.GrantedCount == group.TotalCount ? BadgeStyle.Success : BadgeStyle.Secondary)" />
                             </RadzenStack>
-                            @if (!_collapsedGroups.Contains(group.Name))
+                            @if (!_collapsedGroups.Contains(group.Name) || !string.IsNullOrWhiteSpace(_searchTerm))
                             {
                                 <RadzenStack Gap="0.5rem">
                                     @foreach (var permission in group.Permissions)
@@ -65,10 +68,17 @@
                                         <RadzenStack Orientation="Orientation.Horizontal"
                                                      AlignItems="AlignItems.Center"
                                                      Gap="0.5rem">
-                                            <RadzenCheckBox TValue="bool"
-                                                            Value="@SelectedSet.Contains(permission.Name)"
-                                                            Disabled="@(!Editable)"
-                                                            Change="@((bool value) => TogglePermission(permission.Name, value))" />
+                                            @if (Editable)
+                                            {
+                                                <RadzenCheckBox TValue="bool"
+                                                                Value="@SelectedSet.Contains(permission.Name)"
+                                                                Change="@((bool value) => TogglePermission(permission.Name, value))" />
+                                            }
+                                            else
+                                            {
+                                                <RadzenIcon Icon="@(SelectedSet.Contains(permission.Name) ? "check_circle" : "remove_circle_outline")"
+                                                            Class="@(SelectedSet.Contains(permission.Name) ? "text-success" : "text-muted")" />
+                                            }
                                             <RadzenText TextStyle="TextStyle.Body2" class="mb-0 text-break">
                                                 @permission.DisplayAction
                                             </RadzenText>
@@ -92,6 +102,22 @@
 
     private string _searchTerm = string.Empty;
     private PermissionFilter _filter;
+    private bool _groupsCollapsedByDefault;
+
+    protected override void OnParametersSet()
+    {
+        if (_groupsCollapsedByDefault || Permissions.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var group in _permissions)
+        {
+            _collapsedGroups.Add(group.Name);
+        }
+
+        _groupsCollapsedByDefault = true;
+    }
     private readonly HashSet<string> _collapsedGroups = new(StringComparer.Ordinal);
 
     private HashSet<string> SelectedSet => (SelectedPermissions ?? []).ToHashSet(StringComparer.Ordinal);

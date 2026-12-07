@@ -76,84 +76,78 @@ else
             <Tabs>
                 <RadzenTabsItem Text="@L[RK.Users.TabProfile]" Value="profile">
                     <RadzenTemplateForm Data="@_updateModel" Submit="@(async (UpdateUserModel _) => await UpdateAsync())">
-                        <RadzenStack Gap="1rem" class="pt-3">
-                            <RadzenCard>
-                                <RadzenStack Gap="0.75rem">
-                                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Users.TabProfile]</RadzenText>
-                                    <RadzenRow Gap="0.75rem">
-                                        <RadzenColumn Size="12" SizeMD="6">
-                                            <RadzenFormField Text="@L[RK.Users.Email]" Class="w-100">
-                                                <RadzenTextBox @bind-Value="_updateModel.Email" Class="w-100" ReadOnly="@IsViewMode" />
-                                            </RadzenFormField>
-                                        </RadzenColumn>
-                                        <RadzenColumn Size="12" SizeMD="6">
-                                            <RadzenFormField Text="@L[RK.Users.PhoneNumber]" Class="w-100">
-                                                <RadzenTextBox @bind-Value="_updateModel.PhoneNumber" Placeholder="@L[RK.Users.PhoneNumberPlaceholder]" Class="w-100" ReadOnly="@IsViewMode" />
-                                            </RadzenFormField>
-                                        </RadzenColumn>
-                                    </RadzenRow>
-                                </RadzenStack>
-                            </RadzenCard>
+                        <RadzenStack Gap="1rem" class="pt-3 tx-user-editor">
+    <RadzenCard Variant="Variant.Outlined">
+        <RadzenStack Gap="1rem">
+            <RadzenRow Gap="0.75rem">
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenFormField Text="@L[RK.Users.Email]" Class="w-100">
+                        <RadzenTextBox @bind-Value="_updateModel.Email" Class="w-100" ReadOnly="@IsViewMode" />
+                    </RadzenFormField>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="6">
+                    <RadzenFormField Text="@L[RK.Users.PhoneNumber]" Class="w-100">
+                        <RadzenTextBox @bind-Value="_updateModel.PhoneNumber" Placeholder="@L[RK.Users.PhoneNumberPlaceholder]" Class="w-100" ReadOnly="@IsViewMode" />
+                    </RadzenFormField>
+                </RadzenColumn>
+            </RadzenRow>
 
-                            <RadzenCard>
-                                <RadzenStack Gap="0.5rem">
-                                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Users.EmailConfirmed]</RadzenText>
-                                    @if (IsViewMode)
-                                    {
-                                        <RadzenBadge Text="@(_updateModel.EmailConfirmed ? L[RK.Common.Yes] : L[RK.Common.No])"
-                                                     BadgeStyle="@(_updateModel.EmailConfirmed ? BadgeStyle.Success : BadgeStyle.Warning)" />
-                                    }
-                                    else
-                                    {
-                                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
-                                            <RadzenCheckBox Name="emailConfirmed" TValue="bool" @bind-Value="_updateModel.EmailConfirmed" />
-                                            <RadzenLabel Text="@L[RK.Users.EmailConfirmed]" Component="emailConfirmed" />
-                                        </RadzenStack>
-                                    }
-                                </RadzenStack>
-                            </RadzenCard>
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" Wrap="FlexWrap.Wrap">
+                @if (IsViewMode)
+                {
+                    <RadzenText TextStyle="TextStyle.Caption" class="text-muted">@L[RK.Users.EmailConfirmed]</RadzenText>
+                    <RadzenBadge Text="@(_updateModel.EmailConfirmed ? L[RK.Common.Yes] : L[RK.Common.No])"
+                                 BadgeStyle="@(_updateModel.EmailConfirmed ? BadgeStyle.Success : BadgeStyle.Warning)" />
+                }
+                else
+                {
+                    <RadzenCheckBox Name="emailConfirmed" TValue="bool" @bind-Value="_updateModel.EmailConfirmed" />
+                    <RadzenLabel Text="@L[RK.Users.EmailConfirmed]" Component="emailConfirmed" />
+                }
+            </RadzenStack>
 
-                            @if (SelectedUser is not null)
-                            {
-                                <RadzenCard>
-                                    <RadzenStack Gap="0.5rem">
-                                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Users.LinkedContact]</RadzenText>
-                                        @if (_linkedContact is not null)
-                                        {
-                                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
-                                                <RadzenText class="mb-0">@_linkedContact.DisplayName</RadzenText>
-                                                @if (!IsViewMode)
-                                                {
-                                                    <ThaiXButton Icon="link_off"
-                                                                  ButtonStyle="ButtonStyle.Light"
-                                                                  Size="ButtonSize.Small"
-                                                                  Text="@L[RK.Users.UnlinkContact]"
-                                                                  Click="@UnlinkContactAsync"
-                                                                  Disabled="_unlinkingContact" />
-                                                }
-                                            </RadzenStack>
-                                        }
-                                        else
-                                        {
-                                            <RadzenText class="text-muted">@L[RK.Users.NoLinkedContact]</RadzenText>
-                                        }
-                                    </RadzenStack>
-                                </RadzenCard>
-                            }
-
+            @if (SelectedUser is not null)
+            {
+                <hr class="my-1" />
+                <RadzenStack Gap="0.5rem">
+                    <RadzenText TextStyle="TextStyle.Caption" class="text-muted">@L[RK.Users.LinkedContact]</RadzenText>
+                    @if (_linkedContact is not null)
+                    {
+                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem" Wrap="FlexWrap.Wrap">
+                            <RadzenText class="mb-0">@_linkedContact.DisplayName</RadzenText>
                             @if (!IsViewMode)
                             {
-                                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
-                                    <ThaiXButton Text="@L[RK.Common.Save]"
-                                                  Icon="save"
-                                                  ButtonType="ButtonType.Submit"
-                                                  ButtonStyle="ButtonStyle.Primary"
-                                                  IsBusy="@_isUpdating"
-                                                  Disabled="@_isUpdating" />
-                                </RadzenStack>
+                                <ThaiXButton Icon="link_off"
+                                              ButtonStyle="ButtonStyle.Light"
+                                              Size="ButtonSize.Small"
+                                              Text="@L[RK.Users.UnlinkContact]"
+                                              Click="@UnlinkContactAsync"
+                                              Disabled="_unlinkingContact" />
                             }
                         </RadzenStack>
-                    </RadzenTemplateForm>
+                    }
+                    else
+                    {
+                        <RadzenText TextStyle="TextStyle.Body2" class="text-muted">@L[RK.Users.NoLinkedContact]</RadzenText>
+                    }
+                </RadzenStack>
+            }
+        </RadzenStack>
+    </RadzenCard>
+
+    @if (!IsViewMode)
+    {
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+            <ThaiXButton Text="@L[RK.Common.Save]"
+                          Icon="save"
+                          ButtonType="ButtonType.Submit"
+                          ButtonStyle="ButtonStyle.Primary"
+                          IsBusy="@_isUpdating"
+                          Disabled="@_isUpdating" />
+        </RadzenStack>
+    }
+</RadzenStack>
+</RadzenTemplateForm>
                 </RadzenTabsItem>
 
                 @if (_canManagePermissions || (SelectedUser is not null && _selectedUserPermissions.Count > 0))
@@ -194,39 +188,31 @@ else
                 {
                     <RadzenTabsItem Text="@L[RK.Users.TabLockout]" Value="lockout">
                         <RadzenTemplateForm Data="@_lockoutModel" Submit="@(async (LockoutModel _) => await SaveLockoutAsync())">
-                            <RadzenStack Gap="1rem" class="pt-3">
-                                <RadzenCard>
-                                    <RadzenStack Gap="0.75rem">
-                                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Users.TabLockout]</RadzenText>
-                                        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
-                                            <RadzenCheckBox Name="lockUser" TValue="bool" @bind-Value="_lockoutModel.IsLocked" />
-                                            <RadzenLabel Text="@L[RK.Users.LockUser]" Component="lockUser" />
-                                        </RadzenStack>
-                                        <RadzenRow Gap="0.75rem">
-                                            <RadzenColumn Size="12" SizeMD="6">
-                                                <RadzenFormField Text="@L[RK.Users.LockReason]" Class="w-100">
-                                                    <RadzenTextArea @bind-Value="_lockoutModel.Reason" Class="w-100" Rows="3" />
-                                                </RadzenFormField>
-                                            </RadzenColumn>
-                                            <RadzenColumn Size="12" SizeMD="6">
-                                                <RadzenFormField Text="@L[RK.Users.LockDurationMinutes]" Class="w-100">
-                                                    <RadzenNumeric TValue="int?" @bind-Value="_lockoutModel.LockoutDurationMinutes" Class="w-100" />
-                                                </RadzenFormField>
-                                            </RadzenColumn>
-                                        </RadzenRow>
-                                    </RadzenStack>
-                                </RadzenCard>
-
-                                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
-                                    <ThaiXButton Text="@L[RK.Users.ApplyLockout]"
-                                                  Icon="lock"
-                                                  ButtonType="ButtonType.Submit"
-                                                  ButtonStyle="ButtonStyle.Warning"
-                                                  IsBusy="@_isSavingLockout"
-                                                  Disabled="@_isSavingLockout" />
-                                </RadzenStack>
-                            </RadzenStack>
-                        </RadzenTemplateForm>
+    <RadzenStack Gap="1rem" class="pt-3 tx-user-editor">
+        <RadzenCard Variant="Variant.Outlined">
+            <RadzenStack Gap="0.75rem">
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                    <RadzenCheckBox Name="lockUser" TValue="bool" @bind-Value="_lockoutModel.IsLocked" />
+                    <RadzenLabel Text="@L[RK.Users.LockUser]" Component="lockUser" />
+                </RadzenStack>
+                <RadzenFormField Text="@L[RK.Users.LockReason]" Class="w-100">
+                    <RadzenTextArea @bind-Value="_lockoutModel.Reason" Class="w-100" Rows="3" />
+                </RadzenFormField>
+                <RadzenFormField Text="@L[RK.Users.LockDurationMinutes]" Class="w-100">
+                    <RadzenNumeric TValue="int?" @bind-Value="_lockoutModel.LockoutDurationMinutes" Class="w-100" />
+                </RadzenFormField>
+            </RadzenStack>
+        </RadzenCard>
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+            <ThaiXButton Text="@L[RK.Users.ApplyLockout]"
+                          Icon="lock"
+                          ButtonType="ButtonType.Submit"
+                          ButtonStyle="ButtonStyle.Warning"
+                          IsBusy="@_isSavingLockout"
+                          Disabled="@_isSavingLockout" />
+        </RadzenStack>
+    </RadzenStack>
+</RadzenTemplateForm>
                     </RadzenTabsItem>
                 }
 
@@ -234,43 +220,36 @@ else
                 {
                     <RadzenTabsItem Text="@L[RK.Users.TabPassword]" Value="password">
                         <RadzenTemplateForm Data="@_resetPasswordModel" Submit="@(async (ResetPasswordModel _) => await ResetPasswordAsync())">
-                            <RadzenStack Gap="1rem" class="pt-3">
-                                <RadzenCard>
-                                    <RadzenStack Gap="0.75rem">
-                                        <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Users.ResetPassword]</RadzenText>
-                                        <RadzenRow Gap="0.75rem">
-                                            <RadzenColumn Size="12" SizeMD="8">
-                                                <RadzenFormField Text="@L[RK.Users.NewPasswordOptional]" Class="w-100">
-                                                    <RadzenPassword @bind-Value="_resetPasswordModel.NewPassword" Class="w-100" />
-                                                </RadzenFormField>
-                                            </RadzenColumn>
-                                            <RadzenColumn Size="12" SizeMD="4">
-                                                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" Class="mt-4">
-                                                    <RadzenCheckBox Name="passwordChange" TValue="bool" @bind-Value="_resetPasswordModel.RequirePasswordChange" />
-                                                    <RadzenLabel Text="@L[RK.Users.RequirePasswordChange]" Component="passwordChange" />
-                                                </RadzenStack>
-                                            </RadzenColumn>
-                                        </RadzenRow>
-                                    </RadzenStack>
-                                </RadzenCard>
+    <RadzenStack Gap="1rem" class="pt-3 tx-user-editor">
+        <RadzenCard Variant="Variant.Outlined">
+            <RadzenStack Gap="0.75rem">
+                <RadzenFormField Text="@L[RK.Users.NewPasswordOptional]" Class="w-100">
+                    <RadzenPassword @bind-Value="_resetPasswordModel.NewPassword" Class="w-100" />
+                </RadzenFormField>
+                <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
+                    <RadzenCheckBox Name="passwordChange" TValue="bool" @bind-Value="_resetPasswordModel.RequirePasswordChange" />
+                    <RadzenLabel Text="@L[RK.Users.RequirePasswordChange]" Component="passwordChange" />
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
 
-                                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
-                                    <ThaiXButton Text="@L[RK.Users.ResetPassword]"
-                                                  Icon="password"
-                                                  ButtonType="ButtonType.Submit"
-                                                  ButtonStyle="ButtonStyle.Danger"
-                                                  IsBusy="@_isResettingPassword"
-                                                  Disabled="@_isResettingPassword" />
-                                </RadzenStack>
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End">
+            <ThaiXButton Text="@L[RK.Users.ResetPassword]"
+                          Icon="password"
+                          ButtonType="ButtonType.Submit"
+                          ButtonStyle="ButtonStyle.Danger"
+                          IsBusy="@_isResettingPassword"
+                          Disabled="@_isResettingPassword" />
+        </RadzenStack>
 
-                                @if (!string.IsNullOrWhiteSpace(_temporaryPasswordResult))
-                                {
-                                    <ThaiXAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
-                                        @L[RK.Users.TemporaryPassword] @_temporaryPasswordResult
-                                    </ThaiXAlert>
-                                }
-                            </RadzenStack>
-                        </RadzenTemplateForm>
+        @if (!string.IsNullOrWhiteSpace(_temporaryPasswordResult))
+        {
+            <ThaiXAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat">
+                @L[RK.Users.TemporaryPassword] @_temporaryPasswordResult
+            </ThaiXAlert>
+        }
+    </RadzenStack>
+</RadzenTemplateForm>
                     </RadzenTabsItem>
                 }
             </Tabs>

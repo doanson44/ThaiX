@@ -18,70 +18,87 @@ else if (_profile is null)
 }
 else
 {
-    <RadzenRow Gap="1rem" class="rz-pt-3">
-        <RadzenColumn Size="12" SizeLG="6">
+    <RadzenStack Gap="1rem" class="rz-pt-3">
+        <RadzenCard Variant="Variant.Outlined" class="tx-profile-summary">
+            <RadzenStack Gap="0.5rem">
+                <RadzenStack Orientation="Orientation.Horizontal"
+                             AlignItems="AlignItems.Center"
+                             JustifyContent="JustifyContent.SpaceBetween"
+                             Gap="0.75rem"
+                             Wrap="FlexWrap.Wrap">
+                    <RadzenStack Gap="0.125rem">
+                        <RadzenText TextStyle="TextStyle.Body1" class="fw-semibold text-break">@_profile.Email</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Caption" class="text-muted text-break">
+                            @L[RK.Profile.UserId]: <span class="font-monospace">@_profile.UserId</span>
+                        </RadzenText>
+                    </RadzenStack>
+                    <RadzenBadge Text="@(_profile.EmailConfirmed ? L[RK.Common.Yes].Value : L[RK.Common.No].Value)"
+                                 BadgeStyle="@(_profile.EmailConfirmed ? BadgeStyle.Success : BadgeStyle.Warning)" />
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
+
+        <RadzenCard Variant="Variant.Outlined">
+            <RadzenStack Orientation="Orientation.Horizontal"
+                         AlignItems="AlignItems.Center"
+                         JustifyContent="JustifyContent.SpaceBetween"
+                         Gap="1rem"
+                         Wrap="FlexWrap.Wrap">
+                <RadzenStack Gap="0.25rem" class="flex-grow-1">
+                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Profile.LoginSettings]</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
+                        @L[RK.Profile.EmailOtpLoginDescription]
+                    </RadzenText>
+                    @if (!_profile.EmailConfirmed)
+                    {
+                        <RadzenBadge Text="@L[RK.Profile.EmailConfirmed]" BadgeStyle="BadgeStyle.Warning" />
+                    }
+                </RadzenStack>
+                <RadzenStack Orientation="Orientation.Horizontal"
+                             AlignItems="AlignItems.Center"
+                             Gap="0.5rem">
+                    <RadzenCheckBox TValue="bool"
+                                    Value="@_profile.EmailOtpLoginEnabled"
+                                    Change="@((bool enabled) => SaveLoginSettingsAsync(enabled))"
+                                    Disabled="@(!_profile.EmailConfirmed || _isSavingLoginSettings)" />
+                    <RadzenLabel Text="@L[RK.Profile.EmailOtpLoginEnabled]" />
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
+
+        @if (_externalLogins is not null)
+        {
             <RadzenCard Variant="Variant.Outlined">
                 <RadzenStack Gap="0.5rem">
-                    <RadzenText><strong>@L[RK.Profile.UserId]:</strong> @_profile.UserId</RadzenText>
-                    <RadzenText><strong>@L[RK.Profile.Email]:</strong> @_profile.Email</RadzenText>
-                    <RadzenText>
-                        <strong>@L[RK.Profile.EmailConfirmed]:</strong>
-                        @(_profile.EmailConfirmed ? L[RK.Common.Yes] : L[RK.Common.No])
+                    <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Account.ExternalLoginsTitle]</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
+                        @L[RK.Account.ExternalLoginsDescription]
                     </RadzenText>
-                </RadzenStack>
-            </RadzenCard>
-        </RadzenColumn>
-    </RadzenRow>
-
-    <RadzenCard Variant="Variant.Outlined" class="rz-mt-3">
-        <RadzenStack Gap="1rem">
-            <RadzenText TextStyle="TextStyle.H6">@L[RK.Profile.LoginSettings]</RadzenText>
-            <RadzenText TextStyle="TextStyle.Caption">@L[RK.Profile.EmailOtpLoginDescription]</RadzenText>
-            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
-                <RadzenCheckBox TValue="bool"
-                                Value="@_profile.EmailOtpLoginEnabled"
-                                Change="@((bool enabled) => SaveLoginSettingsAsync(enabled))"
-                                Disabled="@(!_profile.EmailConfirmed || _isSavingLoginSettings)" />
-                <RadzenLabel Text="@L[RK.Profile.EmailOtpLoginEnabled]" />
-            </RadzenStack>
-        </RadzenStack>
-    </RadzenCard>
-
-    <RadzenCard Variant="Variant.Outlined" class="rz-mt-3">
-        <RadzenStack Gap="1rem">
-            <RadzenStack Gap="0.25rem">
-                <RadzenText TextStyle="TextStyle.H6" class="mb-0">@L[RK.Profile.Permissions]</RadzenText>
-                <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
-                    @_profile.Permissions.Count @L[RK.Profile.PermissionsGranted]
-                </RadzenText>
-            </RadzenStack>
-            <PermissionExplorer Permissions="@GetAllProfilePermissions()"
-                                SelectedPermissions="@_profile.Permissions"
-                                Editable="false" />
-        </RadzenStack>
-    </RadzenCard>
-
-    @if (_externalLogins is not null)
-    {
-        <RadzenCard Variant="Variant.Outlined" class="rz-mt-3">
-            <RadzenStack Gap="0.5rem">
-                <RadzenText TextStyle="TextStyle.H6">@L[RK.Account.ExternalLoginsTitle]</RadzenText>
-                <RadzenText>@L[RK.Account.ExternalLoginsDescription]</RadzenText>
-                @if (_externalLogins.ExternalLogins.Count == 0)
-                {
-                    <RadzenText>@L[RK.Account.ExternalLoginsNoLogins]</RadzenText>
-                }
-                else
-                {
-                    @if (_externalLogins.HasPassword)
+                    <ThaiXButton Text="@L[RK.Account.ExternalLoginsLinkGoogle]"
+                                  Icon="link"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Variant="Variant.Outlined"
+                                  Size="ButtonSize.Small"
+                                  Disabled="@_isLinkingGoogle"
+                                  Click="@LinkGoogleAccountAsync" />
+                    @if (_externalLogins.ExternalLogins.Count == 0)
                     {
-                        <RadzenText TextStyle="TextStyle.Caption">@L[RK.Account.ExternalLoginsHasPassword]</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">@L[RK.Account.ExternalLoginsNoLogins]</RadzenText>
                     }
-                    <RadzenStack Gap="0.25rem">
+                    else
+                    {
+                        @if (_externalLogins.HasPassword)
+                        {
+                            <RadzenText TextStyle="TextStyle.Caption" class="text-muted">@L[RK.Account.ExternalLoginsHasPassword]</RadzenText>
+                        }
                         @foreach (var login in _externalLogins.ExternalLogins)
                         {
-                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem" Wrap="FlexWrap.Wrap">
-                                <RadzenText>@(login.ProviderDisplayName ?? login.LoginProvider)</RadzenText>
+                            <RadzenStack Orientation="Orientation.Horizontal"
+                                         AlignItems="AlignItems.Center"
+                                         JustifyContent="JustifyContent.SpaceBetween"
+                                         Gap="0.5rem"
+                                         Wrap="FlexWrap.Wrap">
+                                <RadzenText TextStyle="TextStyle.Body2">@(login.ProviderDisplayName ?? login.LoginProvider)</RadzenText>
                                 <ThaiXButton Text="@L[RK.Account.ExternalLoginsRemove]"
                                               Icon="link_off"
                                               ButtonStyle="ButtonStyle.Danger"
@@ -91,11 +108,24 @@ else
                                               Click="@(() => RemoveExternalLoginAsync(login))" />
                             </RadzenStack>
                         }
-                    </RadzenStack>
-                }
-            </RadzenStack>
-        </RadzenCard>
-    }
+                    }
+                </RadzenStack>
+            </RadzenCard>
+        }
+
+        <details class="tx-profile-permissions">
+            <summary>
+                <span>@L[RK.Profile.Permissions]</span>
+                <RadzenBadge Text="@($"{_profile.Permissions.Count}/{GetAllProfilePermissions().Count}")"
+                             BadgeStyle="BadgeStyle.Secondary" />
+            </summary>
+            <div class="tx-profile-permissions-content">
+                <PermissionExplorer Permissions="@GetAllProfilePermissions()"
+                                    SelectedPermissions="@_profile.Permissions"
+                                    Editable="false" />
+            </div>
+        </details>
+    </RadzenStack>
 }
 
 @code {
@@ -103,6 +133,7 @@ else
     private ExternalLoginsResponse? _externalLogins;
     private bool _isLoading = true;
     private bool _isSavingLoginSettings;
+    private bool _isLinkingGoogle;
     private string? _removingLoginProvider;
     private bool _loaded;
 
@@ -173,6 +204,27 @@ else
             .Distinct(StringComparer.Ordinal)
             .OrderBy(permission => permission, StringComparer.Ordinal)
             .ToArray();
+
+    private async Task LinkGoogleAccountAsync()
+    {
+        if (_isLinkingGoogle)
+        {
+            return;
+        }
+
+        _isLinkingGoogle = true;
+        try
+        {
+            var linkUrl = await AuthService.GetExternalLoginLinkUrlAsync();
+            Navigation.NavigateTo(linkUrl, forceLoad: true);
+        }
+        catch (ApiException ex)
+        {
+            NotificationService.NotifyError(
+                L[RK.Account.ExternalLoginsLinkFailed], ex.GetDisplayDetail());
+            _isLinkingGoogle = false;
+        }
+    }
 
     private async Task RemoveExternalLoginAsync(ExternalLoginDto login)
     {
