@@ -9,7 +9,6 @@
     <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
   </PropertyGroup>
 
-
   <ItemGroup>
     <PackageReference Include="Bogus" />
     <PackageReference Include="DiffPlex" />
