@@ -18,7 +18,7 @@ public sealed class MilitaryAudioService(IJSRuntime jsRuntime) : IAsyncDisposabl
     private bool _musicPlaying;
     private bool _noisePlaying;
 
-    public bool IsMuted { get; private set; }
+    public bool IsMuted { get; private set; } = true;
 
     public async Task InitializeAsync(string applicationBaseUri)
     {
