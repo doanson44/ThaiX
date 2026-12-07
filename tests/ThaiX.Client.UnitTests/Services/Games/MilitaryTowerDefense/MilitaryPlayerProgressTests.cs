@@ -52,6 +52,26 @@ public sealed class MilitaryPlayerProgressTests
     }
 
     [Fact]
+    public void TryPurchase_StartingFundsBonus_CanBePurchasedRepeatedly()
+    {
+        var progress = MilitaryPlayerProgress.Load(new MilitaryLegacySaveData(
+            true,
+            2000,
+            500,
+            new int[MilitaryPlayerProgress.TowerSlotCount],
+            new int[MilitaryPlayerProgress.LevelSlotCount]));
+        var item = MilitaryWarMartCatalog.All.Single(value => value.Id == "starting-funds");
+
+        var firstPurchase = progress.TryPurchase(item);
+        var secondPurchase = progress.TryPurchase(item);
+
+        firstPurchase.Should().BeTrue();
+        secondPurchase.Should().BeTrue();
+        progress.Credits.Should().Be(0);
+        progress.StartingFunds.Should().Be(900);
+    }
+
+    [Fact]
     public void SaveLevelScore_OnlyReplacesBestScore()
     {
         var progress = MilitaryPlayerProgress.CreateNew();
