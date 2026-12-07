@@ -1,3 +1,11 @@
+@using RK = ThaiX.Client.Constants.ResourceKeys
+@using ThaiX.Client.Models.Auth
+@using ThaiX.Client.Constants
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject NotificationService NotificationService
+@inject IStringLocalizer<SharedResource> L
+
 @if (_isLoading)
 {
     <RadzenProgressBarCircular Mode="ProgressBarMode.Indeterminate" class="rz-mt-3" />
