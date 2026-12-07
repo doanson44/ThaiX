@@ -7,6 +7,18 @@
 @inject MilitaryFlumpLibrary Flump
 @inject NavigationManager Navigation
 
+@if (_progressSaveFailed)
+{
+    <div class="alert alert-warning" role="alert">
+        <p>@L[ResourceKeys.Games.MilitaryProgressSaveFailed]</p>
+        <button type="button" class="btn btn-outline-warning"
+                disabled="@_isRetryingProgressSave"
+                @onclick="RetryProgressSaveAsync">
+            @L[ResourceKeys.Games.MilitaryRetrySave]
+        </button>
+    </div>
+}
+
 @if (_progress is null)
 {
     <div class="military-shell-loading" role="status" aria-live="polite">
@@ -228,6 +240,9 @@ else
     private bool _audioReady;
     private int _attempt;
     private ShopSlot? _pendingPurchase;
+    private MilitaryPlayerProgress? _pendingProgressSave;
+    private bool _progressSaveFailed;
+    private bool _isRetryingProgressSave;
 
     protected override async Task OnInitializedAsync()
     {
@@ -437,10 +452,34 @@ else
             return;
 
         _pendingPurchase = null;
-        await ProgressStore.SaveAsync(_progress);
+        _pendingProgressSave = _progress;
+        _progressSaveFailed = !await ProgressStore.SaveAsync(_progress);
+        if (!_progressSaveFailed)
+            _pendingProgressSave = null;
         BuildLevelSlots();
         BuildShopSlots();
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RetryProgressSaveAsync()
+    {
+        if (_pendingProgressSave is null || _isRetryingProgressSave)
+            return;
+
+        _isRetryingProgressSave = true;
+        try
+        {
+            _progressSaveFailed = !await ProgressStore.SaveAsync(_pendingProgressSave);
+            if (!_progressSaveFailed)
+                _pendingProgressSave = null;
+
+            BuildLevelSlots();
+            BuildShopSlots();
+        }
+        finally
+        {
+            _isRetryingProgressSave = false;
+        }
     }
 
     private static string GetHotspotStyle(double x, double y, double width, double height) =>
