@@ -9,7 +9,7 @@
                  Wrap="FlexWrap.Wrap"
                  Gap="0.5rem">
         <RadzenText TextStyle="TextStyle.Body2" class="text-muted mb-0">
-            @L[RK.PermissionExplorer.Summary, SelectedSet.Count, _permissions.Count]
+            @L[RK.PermissionExplorer.Summary, SelectedSet.Count, _permissions.Sum(group => group.TotalCount)]
         </RadzenText>
         <RadzenStack Orientation="Orientation.Horizontal" Gap="0.25rem" Wrap="FlexWrap.Wrap">
             <ThaiXButton Text="@L[RK.PermissionExplorer.All]"
@@ -41,7 +41,7 @@
         <RadzenRow Gap="0.75rem" RowGap="0.75rem">
             @foreach (var group in VisibleGroups)
             {
-                <RadzenColumn Size="12" SizeMD="6" SizeLG="6">
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="4">
                     <RadzenCard Variant="Variant.Outlined" class="h-100">
                         <RadzenStack Gap="0.5rem">
                             <RadzenStack Orientation="Orientation.Horizontal"
