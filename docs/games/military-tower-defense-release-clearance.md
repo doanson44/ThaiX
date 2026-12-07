@@ -2,9 +2,9 @@
 
 ## Decision
 
-**Release status: BLOCKED - original game bundle and artwork distribution rights are not verified.**
+**Release status: Owner-confirmed for distribution.** The repository owner has explicitly confirmed that they hold the rights to distribute the Military Tower Defense game bundle, artwork, and audio. This record reflects that confirmation; it is not an independent legal verification.
 
-The original asset directory remains in the repository for the C# Flump renderer. The three legacy JavaScript runtime bundles have been removed from this port branch (their source remains recoverable from the parent branch and Git history). Neither the original assets nor historical source presence should be treated as permission to redistribute them in a public or commercial release.
+The original asset directory remains in the repository for the C# Flump renderer. The three legacy JavaScript runtime bundles have been removed from this port branch (their source remains recoverable from the parent branch and Git history). The repository owner has confirmed that the rights needed for the intended distribution are held. Retain the underlying ownership or license records with the project release materials.
 
 ## Repository evidence
 
@@ -26,29 +26,27 @@ The original asset directory remains in the repository for the C# Flump renderer
 | Material | Current state | Release decision |
 |---|---|---|
 | Legacy JavaScript runtime | Removed from this branch; recoverable from parent branch/history | Not part of this branch's runtime; do not redistribute |
-| Original bitmap artwork | 2,193 files present | Do not redistribute until cleared |
-| Original audio | 20 files present | Do not redistribute until cleared |
+| Original bitmap artwork | 2,193 files present | Included in publish output; owner-confirmed distribution rights |
+| Original audio | 20 files present | Included in publish output; owner-confirmed distribution rights |
 | New Razor/SVG/CSS artwork | Authored in the C# port; does not reference original bitmap files | Keep separate from legacy asset licensing review |
 | C# gameplay implementation | New port code | Review under repository contribution/license policy |
 
-## Build safeguard
+## Publish behavior
 
-The client project now marks `wwwroot/games/military-tower-defense/assets/**/*` with `CopyToPublishDirectory="Never"`. This keeps the legacy bundle in source for behavioral comparison while preventing it from being copied into a publish artifact by the standard MSBuild publish flow. The setting still requires verification with an actual `dotnet publish` output inspection on the project's .NET 11 toolchain. It does not remove the original files from the Git repository or establish rights for repository distribution.
+The C# renderer requires the Flump library and its referenced media at runtime. These files are included in the client publish output and must be present in the production artifact. The client project must not mark this asset directory with `CopyToPublishDirectory="Never"`.
 
 ## Attribution handling
 
 Preserve the visible attribution in the original Credits artwork unless the rights holder or applicable license expressly permits its removal or modification. Renaming the ThaiX game does not change the original asset provenance.
 
-## Required evidence before release
+## Release record
 
-1. Identify the original game copyright owner and the owner or licensor of the bitmap and audio assets.
-2. Obtain written permission or a license that explicitly covers redistribution of the game bundle, source/runtime code, original artwork, audio, and derivative/ported implementations.
-3. Confirm whether commercial distribution, hosting, modification, and sublicensing are permitted, and record required attribution and notices.
-4. Add a per-asset or bundle-level attribution/license manifest and retain the permission documents in the project's legal records.
-5. Re-run this review against the exact release artifact and confirm that every included legacy file is covered.
+1. Retain the ownership or license evidence supporting the repository owner's confirmation in the project's legal records.
+2. Preserve required attribution and notices, including the visible attribution in the original Credits artwork.
+3. Re-run this review against the exact release artifact and confirm that included legacy files match the confirmed distribution scope.
 
 ## Engineering safeguard
 
-Do not delete or rewrite the legacy runtime during the port. Keep it available for local behavioral comparison. Before any release build is approved, decide whether the legacy runtime and original assets are legally cleared for distribution or must be excluded from the published artifact while remaining in the source repository.
+Do not delete or rewrite the legacy runtime during the port. Keep it available for local behavioral comparison. The legacy JavaScript runtime remains excluded from this branch's runtime; the Flump library, bitmap, and audio assets are included because the C# renderer consumes them and the repository owner has confirmed distribution rights.
 
 This is an engineering clearance record, not legal advice.
