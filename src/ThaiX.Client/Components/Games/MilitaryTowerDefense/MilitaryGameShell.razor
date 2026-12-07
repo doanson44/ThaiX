@@ -428,12 +428,19 @@ else
         return values;
     }
 
-    private bool IsOwned(MilitaryWarMartItem item) => item.Type switch
+    private bool IsOwned(MilitaryWarMartItem item)
     {
-        MilitaryWarMartItemType.Tower => _progress?.IsTowerUnlocked(item.ItemId) ?? false,
-        MilitaryWarMartItemType.Level => _progress?.IsLevelUnlocked(item.ItemId - 1) ?? false,
-        _ => false
-    };
+        if (string.Equals(item.Id, "starting-funds", StringComparison.Ordinal))
+            return false;
+
+        return item.Type switch
+        {
+            MilitaryWarMartItemType.Tower => _progress?.IsTowerUnlocked(item.ItemId) ?? false,
+            MilitaryWarMartItemType.Level => _progress?.IsLevelUnlocked(item.ItemId - 1) ?? false,
+            MilitaryWarMartItemType.Bonus => false,
+            _ => false
+        };
+    }
 
     private void RequestPurchase(ShopSlot slot)
     {
