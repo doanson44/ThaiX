@@ -14,7 +14,17 @@
         @{
             HandleError(exception);
         }
-        @ChildContent
+        <RadzenCard Variant="Variant.Outlined" class="rz-mt-3">
+            <RadzenStack Gap="0.75rem">
+                <ThaiXAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat">
+                    @L[RK.Common.UnhandledError]
+                </ThaiXAlert>
+                <ThaiXButton Text="@L[RK.Common.Refresh]"
+                              Icon="refresh"
+                              ButtonStyle="ButtonStyle.Primary"
+                              Click="Recover" />
+            </RadzenStack>
+        </RadzenCard>
     </ErrorContent>
 </ErrorBoundary>
 
@@ -23,26 +33,26 @@
     public RenderFragment? ChildContent { get; set; }
 
     private ErrorBoundary? _errorBoundary;
-    private string? _lastErrorId;
+    private Exception? _lastException;
 
     private void HandleError(Exception exception)
     {
-        // Prevent duplicate notifications for the same error instance
-        var errorId = exception.GetHashCode().ToString();
-        if (errorId == _lastErrorId)
+        if (ReferenceEquals(exception, _lastException))
         {
             return;
         }
 
-        _lastErrorId = errorId;
-
+        _lastException = exception;
         Logger.LogError(exception, "Unhandled UI error: {Message}", exception.Message);
 
         NotificationService.NotifyError(
             summary: L[RK.Common.UnhandledError],
             detail: exception is ApiException apiEx ? apiEx.GetDisplayDetail() : exception.Message);
+    }
 
-        // Recover so the UI doesn't stay in error state
+    private void Recover()
+    {
+        _lastException = null;
         _errorBoundary?.Recover();
     }
 }

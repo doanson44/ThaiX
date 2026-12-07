@@ -1177,6 +1177,45 @@ html[data-bs-theme="light"] .ThaiX-md-editor__sep {
     flex: 0 0 auto;
 }
 
+/* Compact account overview and disclosure for secondary permission details. */
+.tx-profile-summary {
+    background: var(--rz-base-background-color, transparent);
+}
+
+.tx-profile-permissions {
+    border: 1px solid var(--rz-base-300, rgba(148, 163, 184, 0.24));
+    border-radius: var(--tx-card-radius);
+    padding: 0.75rem 1rem;
+}
+
+.tx-profile-permissions > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+}
+
+.tx-profile-permissions > summary::-webkit-details-marker {
+    display: none;
+}
+
+.tx-profile-permissions > summary::after {
+    content: "+";
+    color: var(--rz-text-secondary-color, currentColor);
+    font-size: 1.125rem;
+}
+
+.tx-profile-permissions[open] > summary::after {
+    content: "-";
+}
+
+.tx-profile-permissions-content {
+    padding-top: 1rem;
+}
+
 /* Identity values such as UUIDs and email addresses must not widen the page. */
 .tx-account-personal-data,
 .tx-account-personal-data .rz-card {

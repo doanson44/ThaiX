@@ -193,6 +193,38 @@ public sealed class AccountEndpointsTests : IntegrationTestBase
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
+    [Fact]
+    public async Task CreateExternalLoginLinkTicket_WhenAuthenticated_ShouldReturnProtectedLink()
+    {
+        // Arrange
+        var email = $"link-{Guid.NewGuid():N}@thaix.test";
+        var userId = await CreateTestUserAsync(email, "Test@Pass123");
+        await AuthenticateAsync(email, "Test@Pass123");
+
+        // Act
+        var response = await Client.GetAsync("/api/account/external-login/link-ticket");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var envelope = await ReadResponseAsync<string>(response);
+        envelope.Success.Should().BeTrue();
+        envelope.Data.Should().Contain("/api/account/external-login/link?ticket=");
+        envelope.Data.Should().NotContain(userId.ToString());
+    }
+
+    [Fact]
+    public async Task CreateExternalLoginLinkTicket_WhenNotAuthenticated_ShouldReturnUnauthorized()
+    {
+        // Arrange
+        Client.DefaultRequestHeaders.Authorization = null;
+
+        // Act
+        var response = await Client.GetAsync("/api/account/external-login/link-ticket");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
     #endregion
 
     #region Personal Data

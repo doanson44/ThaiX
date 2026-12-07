@@ -34,6 +34,7 @@
     [SupplyParameterFromQuery] public string? TokenType { get; set; }
     [SupplyParameterFromQuery] public string? ExpiresIn { get; set; }
     [SupplyParameterFromQuery] public string? Error { get; set; }
+    [SupplyParameterFromQuery] public bool Linked { get; set; }
 
     private bool _isProcessing = true;
     private bool _success;
@@ -42,10 +43,27 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (Linked)
+        {
+            _success = true;
+            _isProcessing = false;
+            NotificationService.NotifySuccess(L[RK.Account.ExternalLoginsLinkSuccess]);
+            Navigation.NavigateTo("/account/profile", forceLoad: false);
+            return;
+        }
+
         if (!string.IsNullOrEmpty(Error))
         {
             _isProcessing = false;
-            NotificationService.NotifyError(L[RK.Account.ExternalLoginFailed], Error);
+            if (Error.StartsWith("link_", StringComparison.Ordinal) || Error == "google_not_configured")
+            {
+                NotificationService.NotifyError(L[RK.Account.ExternalLoginsLinkFailed]);
+            }
+            else
+            {
+                NotificationService.NotifyError(L[RK.Account.ExternalLoginFailed], Error);
+            }
+
             return;
         }
 
