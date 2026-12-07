@@ -35,7 +35,7 @@ public static class GameCatalog
         new("tic-tac-toe", ResourceKeys.Games.NameTicTacToe, ResourceKeys.Games.DescriptionTicTacToe, ResourceKeys.Games.Strategy, "grid_3x3", ResourceKeys.Games.InstructionsTicTacToe, ResourceKeys.Games.Wins, typeof(TicTacToeGame)),
         new("connect-four", ResourceKeys.Games.NameConnectFour, ResourceKeys.Games.DescriptionConnectFour, ResourceKeys.Games.Strategy, "view_week", ResourceKeys.Games.InstructionsConnectFour, ResourceKeys.Games.Wins, typeof(ConnectFourGame)),
         new("tower-defense", ResourceKeys.Games.NameTowerDefense, ResourceKeys.Games.DescriptionTowerDefense, ResourceKeys.Games.Strategy, "settings", ResourceKeys.Games.InstructionsTowerDefense, ResourceKeys.Games.Score, typeof(TowerDefenseGame)),
-        new("frontline-tower-defense", ResourceKeys.Games.NameFrontlineTowerDefense, ResourceKeys.Games.DescriptionFrontlineTowerDefense, ResourceKeys.Games.Strategy, "military_tech", ResourceKeys.Games.InstructionsFrontlineTowerDefense, ResourceKeys.Games.Score, typeof(FrontlineTowerDefenseGame), true)
+        new("military-tower-defense", ResourceKeys.Games.NameMilitaryTowerDefense, ResourceKeys.Games.DescriptionMilitaryTowerDefense, ResourceKeys.Games.Strategy, "military_tech", ResourceKeys.Games.InstructionsMilitaryTowerDefense, ResourceKeys.Games.Score, typeof(MilitaryTowerDefenseGame), true)
     ];
 
     public static GameDefinition? Find(string? id) =>

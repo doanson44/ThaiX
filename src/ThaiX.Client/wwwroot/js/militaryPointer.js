@@ -1,4 +1,4 @@
-// Pointer tracking for the Frontline Tower Defense board. Blazor mouse events only report
+// Pointer tracking for the Military Tower Defense board. Blazor mouse events only report
 // offsets relative to the clicked grid cell, but the legacy runtime aims and fires with the
 // exact stage coordinates, so this module forwards the mapped 800x480 stage position.
 const handlers = new WeakMap();
@@ -20,13 +20,13 @@ export function attach(element, dotnetReference) {
     const move = event => {
         const point = mapEvent(element, event);
         if (point)
-            dotnetReference.invokeMethodAsync("OnFrontlinePointerMove", point.x, point.y);
+            dotnetReference.invokeMethodAsync("OnMilitaryPointerMove", point.x, point.y);
     };
 
     const click = event => {
         const point = mapEvent(element, event);
         if (point)
-            dotnetReference.invokeMethodAsync("OnFrontlinePointerClick", point.x, point.y);
+            dotnetReference.invokeMethodAsync("OnMilitaryPointerClick", point.x, point.y);
     };
 
     element.addEventListener("mousemove", move);

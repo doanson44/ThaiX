@@ -2213,88 +2213,88 @@
   <data name="Games.TowerDefense.Name" xml:space="preserve"><value>Tower Defense</value></data>
   <data name="Games.TowerDefense.Description" xml:space="preserve"><value>Defend your base across 14 campaign missions and 3 bonus challenges. Earn War-Mart credits to buy 11 tower types, upgrade damage, range and fire rate, and call in airstrikes.</value></data>
   <data name="Games.TowerDefense.Instructions" xml:space="preserve"><value>Pick a mission, difficulty and mode, then deploy. Choose a tower (keys 1-9, 0 or B for Flak) and a free tile to build it. Select a built tower to upgrade damage (D), range (R) or fire rate (F), change its target (T), move it (M) or sell it (X). Press N to start the next wave, A then Enter or a tile for an airstrike, and G to change speed. Arrow keys move the cursor and Enter builds or selects. Win missions to earn credits, buy advanced towers, increase starting funds and unlock bonus challenges in the War-Mart. Each enemy that reaches the end costs lives; helicopters fly straight over the map and only some towers can hit them.</value></data>
-  <data name="Games.FrontlineTowerDefense.Name" xml:space="preserve"><value>Frontline Tower Defense</value></data>
-  <data name="Games.FrontlineTowerDefense.Description" xml:space="preserve"><value>Defend the frontline through the complete campaign, build and upgrade towers, and purchase permanent improvements in War-Mart.</value></data>
-  <data name="Games.FrontlineTowerDefense.Instructions" xml:space="preserve"><value>Wait for the game to load, choose a mission and difficulty, then use the in-game controls to deploy towers, start waves, upgrade defenses, sell units and call airstrikes. Game progress is stored on this device.</value></data>
-  <data name="Games.FrontlineTowerDefense.Board" xml:space="preserve"><value>Frontline game board</value></data>
-  <data name="Games.FrontlineTowerDefense.GridCell" xml:space="preserve"><value>Grid cell {0}, {1}</value></data>
-  <data name="Games.FrontlineTowerDefense.SelectTower" xml:space="preserve"><value>Select tower {0}</value></data>
-  <data name="Games.FrontlineTowerDefense.Enemy" xml:space="preserve"><value>Enemy {0}</value></data>
-  <data name="Games.FrontlineTowerDefense.Funds" xml:space="preserve"><value>Funds</value></data>
-  <data name="Games.FrontlineTowerDefense.LevelHealth" xml:space="preserve"><value>Base health</value></data>
-  <data name="Games.FrontlineTowerDefense.StartWave" xml:space="preserve"><value>Start next wave</value></data>
-  <data name="Games.FrontlineTowerDefense.BuildTower" xml:space="preserve"><value>Build towers</value></data>
-  <data name="Games.FrontlineTowerDefense.UpgradeDamage" xml:space="preserve"><value>Upgrade damage</value></data>
-  <data name="Games.FrontlineTowerDefense.UpgradeRange" xml:space="preserve"><value>Upgrade range</value></data>
-  <data name="Games.FrontlineTowerDefense.UpgradeRateOfFire" xml:space="preserve"><value>Upgrade fire rate</value></data>
-  <data name="Games.FrontlineTowerDefense.UpgradeCost" xml:space="preserve"><value>Upgrade cost</value></data>
-  <data name="Games.FrontlineTowerDefense.SellTower" xml:space="preserve"><value>Sell tower</value></data>
-  <data name="Games.FrontlineTowerDefense.MoveTower" xml:space="preserve"><value>Move tower</value></data>
-  <data name="Games.FrontlineTowerDefense.Speed" xml:space="preserve"><value>Speed</value></data>
-  <data name="Games.FrontlineTowerDefense.Victory" xml:space="preserve"><value>Mission complete</value></data>
-  <data name="Games.FrontlineTowerDefense.Defeat" xml:space="preserve"><value>Base destroyed</value></data>
-  <data name="Games.FrontlineTowerDefense.RouteUnavailable" xml:space="preserve"><value>No valid enemy route is available for this map.</value></data>
-  <data name="Games.FrontlineTowerDefense.LevelLocked" xml:space="preserve"><value>This mission is locked. Complete the previous mission or unlock it in War-Mart.</value></data>
-  <data name="Games.FrontlineTowerDefense.WarMart" xml:space="preserve"><value>War-Mart</value></data>
-  <data name="Games.FrontlineTowerDefense.Buy" xml:space="preserve"><value>Buy</value></data>
-  <data name="Games.FrontlineTowerDefense.Credits" xml:space="preserve"><value>Credits</value></data>
-  <data name="Games.FrontlineTowerDefense.Owned" xml:space="preserve"><value>Owned</value></data>
-  <data name="Games.FrontlineTowerDefense.StartingFundsBonus" xml:space="preserve"><value>Starting funds bonus</value></data>
-  <data name="Games.FrontlineTowerDefense.NapalmStrike" xml:space="preserve"><value>Napalm Support Strike</value></data>
-  <data name="Games.FrontlineTowerDefense.BioChemicalStrike" xml:space="preserve"><value>Bio-Chemical Support Strike</value></data>
-  <data name="Games.FrontlineTowerDefense.CreditsEarned" xml:space="preserve"><value>Credits earned: {0}</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperHint" xml:space="preserve"><value>Click the battlefield to fire. Clicking an enemy aims directly; misses still cost one fund.</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperShots" xml:space="preserve"><value>Shots fired</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperHits" xml:space="preserve"><value>Hits</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperMission1" xml:space="preserve"><value>Sniper Mission 1</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperMission2" xml:space="preserve"><value>Sniper Mission 2</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperMission3" xml:space="preserve"><value>Sniper Mission 3</value></data>
-  <data name="Games.FrontlineTowerDefense.SniperMission4" xml:space="preserve"><value>Sniper Mission 4</value></data>
-  <data name="Games.FrontlineTowerDefense.Campaign" xml:space="preserve"><value>Campaign</value></data>
-  <data name="Games.FrontlineTowerDefense.BonusMissions" xml:space="preserve"><value>Bonus missions</value></data>
-  <data name="Games.FrontlineTowerDefense.Mission" xml:space="preserve"><value>Mission</value></data>
-  <data name="Games.FrontlineTowerDefense.PlayMission" xml:space="preserve"><value>Play mission</value></data>
-  <data name="Games.FrontlineTowerDefense.BestScore" xml:space="preserve"><value>Best score</value></data>
-  <data name="Games.FrontlineTowerDefense.BackToMissions" xml:space="preserve"><value>Back to missions</value></data>
-  <data name="Games.FrontlineTowerDefense.Play" xml:space="preserve"><value>PLAY</value></data>
-  <data name="Games.FrontlineTowerDefense.SupportTowers" xml:space="preserve"><value>Support towers</value></data>
-  <data name="Games.FrontlineTowerDefense.SupportStrike" xml:space="preserve"><value>Support strike</value></data>
-  <data name="Games.FrontlineTowerDefense.SupportShotsRemaining" xml:space="preserve"><value>Support shots remaining: {0}</value></data>
-  <data name="Games.FrontlineTowerDefense.ProgressSaveFailed" xml:space="preserve"><value>Progress could not be saved. Retry before leaving this mission to avoid losing your results.</value></data>
-  <data name="Games.FrontlineTowerDefense.RetrySave" xml:space="preserve"><value>Retry save</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.MissileLauncher" xml:space="preserve"><value>Missile Launcher</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.Rifle" xml:space="preserve"><value>Rifle Tower</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.Sniper" xml:space="preserve"><value>Sniper Tower</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.Electro" xml:space="preserve"><value>Electro Tower</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.Shotgun" xml:space="preserve"><value>Shotgun Tower</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.ParticleBeam" xml:space="preserve"><value>Particle Beam Cannon</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.BioMortar" xml:space="preserve"><value>Bio Mortar</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.BioCannon" xml:space="preserve"><value>Bio Cannon</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.FlameThrower" xml:space="preserve"><value>Flame Thrower</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.MountedMachineGun" xml:space="preserve"><value>Mounted Machine Gun</value></data>
-  <data name="Games.FrontlineTowerDefense.Tower.PlasmaCannon" xml:space="preserve"><value>Plasma Cannon</value></data>
-  <data name="Games.FrontlineTowerDefense.Continue" xml:space="preserve"><value>Continue</value></data>
-  <data name="Games.FrontlineTowerDefense.Quit" xml:space="preserve"><value>Quit</value></data>
-  <data name="Games.FrontlineTowerDefense.Retry" xml:space="preserve"><value>Retry</value></data>
-  <data name="Games.FrontlineTowerDefense.FastForward" xml:space="preserve"><value>Fast forward</value></data>
-  <data name="Games.FrontlineTowerDefense.NormalSpeed" xml:space="preserve"><value>Normal speed</value></data>
-  <data name="Games.FrontlineTowerDefense.CreditsPage" xml:space="preserve"><value>Credits</value></data>
-  <data name="Games.FrontlineTowerDefense.MainMenu" xml:space="preserve"><value>Main menu</value></data>
-  <data name="Games.FrontlineTowerDefense.Mute" xml:space="preserve"><value>Mute sound</value></data>
-  <data name="Games.FrontlineTowerDefense.Unmute" xml:space="preserve"><value>Unmute sound</value></data>
-  <data name="Games.FrontlineTowerDefense.Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial1.Text1" xml:space="preserve"><value>Welcome back General. Before we move on I guess we should cover some of the basic's. Over to your right you'll find your command panel, this can be used to buy, sell, upgrade, and manage your defense towers.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial1.Text2" xml:space="preserve"><value>To begin purchase one of the available towers from the command panel. A large selection of towers is available from the war-mart.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial2.Text1" xml:space="preserve"><value>Ok now you have purchased a tower you need to place it somewhere on the battle field. Notice the ring around your new tower? That indicates how far your tower can see.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial2.Text2" xml:space="preserve"><value>Place the tower where it will have a good view of the path that the enemy will follow. Enemies start in areas marked with a green flag and escape at exits marked with a red flag.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial3.Text1" xml:space="preserve"><value>Awesome! If you have funds left you can buy more towers or perhaps upgrade the one you have.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial3.Text2" xml:space="preserve"><value>To upgrade select a tower on the battle field and use the plus buttons next to the stat you wish to upgrade. When you are ready hit the ok button below and try out your defenses!</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial4.Text1" xml:space="preserve"><value>Well done General, that showed em! They were just basic soldiers, but some have resistance to certain damage types, for example black soldiers wear kevlar suits and only take half damage from bullets.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial4.Text2" xml:space="preserve"><value>Be careful not to let too many enemy reach the exits though, any health they have left is deducted from your own. Reach zero and it's game over. Click ok to continue.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial5.Text1" xml:space="preserve"><value>Sometimes you'll discover that your defenses are not up to the task and will need a helping hand. Thankfully you have the ability to call in a support strike at any location on the battlefield.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial5.Text2" xml:space="preserve"><value>This ability however needs to be charged and can only be used when the support strike button turns green. Click ok to continue and try using it now.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial6.Text1" xml:space="preserve"><value>Well you seemed to survive that one so I'll guess you got the hang of it... From here on in I'll give you more control of the game.</value></data>
-  <data name="Games.FrontlineTowerDefense.Tutorial6.Text2" xml:space="preserve"><value>You can now use the buttons at the bottom of the command panel to send waves, fast forward, and pause the game... Well that covers the basic's, Good Luck General!</value></data>  <data name="Games.Wave" xml:space="preserve"><value>Wave</value></data>
+  <data name="Games.MilitaryTowerDefense.Name" xml:space="preserve"><value>Military Tower Defense</value></data>
+  <data name="Games.MilitaryTowerDefense.Description" xml:space="preserve"><value>Defend the military through the complete campaign, build and upgrade towers, and purchase permanent improvements in War-Mart.</value></data>
+  <data name="Games.MilitaryTowerDefense.Instructions" xml:space="preserve"><value>Wait for the game to load, choose a mission and difficulty, then use the in-game controls to deploy towers, start waves, upgrade defenses, sell units and call airstrikes. Game progress is stored on this device.</value></data>
+  <data name="Games.MilitaryTowerDefense.Board" xml:space="preserve"><value>Military game board</value></data>
+  <data name="Games.MilitaryTowerDefense.GridCell" xml:space="preserve"><value>Grid cell {0}, {1}</value></data>
+  <data name="Games.MilitaryTowerDefense.SelectTower" xml:space="preserve"><value>Select tower {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.Enemy" xml:space="preserve"><value>Enemy {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.Funds" xml:space="preserve"><value>Funds</value></data>
+  <data name="Games.MilitaryTowerDefense.LevelHealth" xml:space="preserve"><value>Base health</value></data>
+  <data name="Games.MilitaryTowerDefense.StartWave" xml:space="preserve"><value>Start next wave</value></data>
+  <data name="Games.MilitaryTowerDefense.BuildTower" xml:space="preserve"><value>Build towers</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeDamage" xml:space="preserve"><value>Upgrade damage</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeRange" xml:space="preserve"><value>Upgrade range</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeRateOfFire" xml:space="preserve"><value>Upgrade fire rate</value></data>
+  <data name="Games.MilitaryTowerDefense.UpgradeCost" xml:space="preserve"><value>Upgrade cost</value></data>
+  <data name="Games.MilitaryTowerDefense.SellTower" xml:space="preserve"><value>Sell tower</value></data>
+  <data name="Games.MilitaryTowerDefense.MoveTower" xml:space="preserve"><value>Move tower</value></data>
+  <data name="Games.MilitaryTowerDefense.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Games.MilitaryTowerDefense.Victory" xml:space="preserve"><value>Mission complete</value></data>
+  <data name="Games.MilitaryTowerDefense.Defeat" xml:space="preserve"><value>Base destroyed</value></data>
+  <data name="Games.MilitaryTowerDefense.RouteUnavailable" xml:space="preserve"><value>No valid enemy route is available for this map.</value></data>
+  <data name="Games.MilitaryTowerDefense.LevelLocked" xml:space="preserve"><value>This mission is locked. Complete the previous mission or unlock it in War-Mart.</value></data>
+  <data name="Games.MilitaryTowerDefense.WarMart" xml:space="preserve"><value>War-Mart</value></data>
+  <data name="Games.MilitaryTowerDefense.Buy" xml:space="preserve"><value>Buy</value></data>
+  <data name="Games.MilitaryTowerDefense.Credits" xml:space="preserve"><value>Credits</value></data>
+  <data name="Games.MilitaryTowerDefense.Owned" xml:space="preserve"><value>Owned</value></data>
+  <data name="Games.MilitaryTowerDefense.StartingFundsBonus" xml:space="preserve"><value>Starting funds bonus</value></data>
+  <data name="Games.MilitaryTowerDefense.NapalmStrike" xml:space="preserve"><value>Napalm Support Strike</value></data>
+  <data name="Games.MilitaryTowerDefense.BioChemicalStrike" xml:space="preserve"><value>Bio-Chemical Support Strike</value></data>
+  <data name="Games.MilitaryTowerDefense.CreditsEarned" xml:space="preserve"><value>Credits earned: {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperHint" xml:space="preserve"><value>Click the battlefield to fire. Clicking an enemy aims directly; misses still cost one fund.</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperShots" xml:space="preserve"><value>Shots fired</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperHits" xml:space="preserve"><value>Hits</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission1" xml:space="preserve"><value>Sniper Mission 1</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission2" xml:space="preserve"><value>Sniper Mission 2</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission3" xml:space="preserve"><value>Sniper Mission 3</value></data>
+  <data name="Games.MilitaryTowerDefense.SniperMission4" xml:space="preserve"><value>Sniper Mission 4</value></data>
+  <data name="Games.MilitaryTowerDefense.Campaign" xml:space="preserve"><value>Campaign</value></data>
+  <data name="Games.MilitaryTowerDefense.BonusMissions" xml:space="preserve"><value>Bonus missions</value></data>
+  <data name="Games.MilitaryTowerDefense.Mission" xml:space="preserve"><value>Mission</value></data>
+  <data name="Games.MilitaryTowerDefense.PlayMission" xml:space="preserve"><value>Play mission</value></data>
+  <data name="Games.MilitaryTowerDefense.BestScore" xml:space="preserve"><value>Best score</value></data>
+  <data name="Games.MilitaryTowerDefense.BackToMissions" xml:space="preserve"><value>Back to missions</value></data>
+  <data name="Games.MilitaryTowerDefense.Play" xml:space="preserve"><value>PLAY</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportTowers" xml:space="preserve"><value>Support towers</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportStrike" xml:space="preserve"><value>Support strike</value></data>
+  <data name="Games.MilitaryTowerDefense.SupportShotsRemaining" xml:space="preserve"><value>Support shots remaining: {0}</value></data>
+  <data name="Games.MilitaryTowerDefense.ProgressSaveFailed" xml:space="preserve"><value>Progress could not be saved. Retry before leaving this mission to avoid losing your results.</value></data>
+  <data name="Games.MilitaryTowerDefense.RetrySave" xml:space="preserve"><value>Retry save</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.MissileLauncher" xml:space="preserve"><value>Missile Launcher</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Rifle" xml:space="preserve"><value>Rifle Tower</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Sniper" xml:space="preserve"><value>Sniper Tower</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Electro" xml:space="preserve"><value>Electro Tower</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.Shotgun" xml:space="preserve"><value>Shotgun Tower</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.ParticleBeam" xml:space="preserve"><value>Particle Beam Cannon</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.BioMortar" xml:space="preserve"><value>Bio Mortar</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.BioCannon" xml:space="preserve"><value>Bio Cannon</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.FlameThrower" xml:space="preserve"><value>Flame Thrower</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.MountedMachineGun" xml:space="preserve"><value>Mounted Machine Gun</value></data>
+  <data name="Games.MilitaryTowerDefense.Tower.PlasmaCannon" xml:space="preserve"><value>Plasma Cannon</value></data>
+  <data name="Games.MilitaryTowerDefense.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Games.MilitaryTowerDefense.Quit" xml:space="preserve"><value>Quit</value></data>
+  <data name="Games.MilitaryTowerDefense.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Games.MilitaryTowerDefense.FastForward" xml:space="preserve"><value>Fast forward</value></data>
+  <data name="Games.MilitaryTowerDefense.NormalSpeed" xml:space="preserve"><value>Normal speed</value></data>
+  <data name="Games.MilitaryTowerDefense.CreditsPage" xml:space="preserve"><value>Credits</value></data>
+  <data name="Games.MilitaryTowerDefense.MainMenu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="Games.MilitaryTowerDefense.Mute" xml:space="preserve"><value>Mute sound</value></data>
+  <data name="Games.MilitaryTowerDefense.Unmute" xml:space="preserve"><value>Unmute sound</value></data>
+  <data name="Games.MilitaryTowerDefense.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial1.Text1" xml:space="preserve"><value>Welcome back General. Before we move on I guess we should cover some of the basic's. Over to your right you'll find your command panel, this can be used to buy, sell, upgrade, and manage your defense towers.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial1.Text2" xml:space="preserve"><value>To begin purchase one of the available towers from the command panel. A large selection of towers is available from the war-mart.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial2.Text1" xml:space="preserve"><value>Ok now you have purchased a tower you need to place it somewhere on the battle field. Notice the ring around your new tower? That indicates how far your tower can see.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial2.Text2" xml:space="preserve"><value>Place the tower where it will have a good view of the path that the enemy will follow. Enemies start in areas marked with a green flag and escape at exits marked with a red flag.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial3.Text1" xml:space="preserve"><value>Awesome! If you have funds left you can buy more towers or perhaps upgrade the one you have.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial3.Text2" xml:space="preserve"><value>To upgrade select a tower on the battle field and use the plus buttons next to the stat you wish to upgrade. When you are ready hit the ok button below and try out your defenses!</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial4.Text1" xml:space="preserve"><value>Well done General, that showed em! They were just basic soldiers, but some have resistance to certain damage types, for example black soldiers wear kevlar suits and only take half damage from bullets.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial4.Text2" xml:space="preserve"><value>Be careful not to let too many enemy reach the exits though, any health they have left is deducted from your own. Reach zero and it's game over. Click ok to continue.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial5.Text1" xml:space="preserve"><value>Sometimes you'll discover that your defenses are not up to the task and will need a helping hand. Thankfully you have the ability to call in a support strike at any location on the battlefield.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial5.Text2" xml:space="preserve"><value>This ability however needs to be charged and can only be used when the support strike button turns green. Click ok to continue and try using it now.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial6.Text1" xml:space="preserve"><value>Well you seemed to survive that one so I'll guess you got the hang of it... From here on in I'll give you more control of the game.</value></data>
+  <data name="Games.MilitaryTowerDefense.Tutorial6.Text2" xml:space="preserve"><value>You can now use the buttons at the bottom of the command panel to send waves, fast forward, and pause the game... Well that covers the basic's, Good Luck General!</value></data>  <data name="Games.Wave" xml:space="preserve"><value>Wave</value></data>
   <data name="Games.Lives" xml:space="preserve"><value>Lives</value></data>
   <data name="Games.Gold" xml:space="preserve"><value>Gold</value></data>
   <data name="Games.TowerSniper" xml:space="preserve"><value>Sniper</value></data>

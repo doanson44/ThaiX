@@ -1,13 +1,13 @@
-.frontline-defense-page {
+.military-defense-page {
     max-width: 88rem;
     margin-inline: auto;
 }
 
-.frontline-defense-card {
+.military-defense-card {
     min-width: 0;
 }
 
-.frontline-defense-instructions {
+.military-defense-instructions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;

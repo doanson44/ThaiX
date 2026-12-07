@@ -1,12 +1,13 @@
+@page "/games/military-tower-defense"
 @page "/games/frontline-tower-defense"
-@using ThaiX.Client.Components.Games.FrontlineTowerDefense
+@using ThaiX.Client.Components.Games.MilitaryTowerDefense
 @attribute [Authorize]
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
 
-<PageTitle>@L[ResourceKeys.Games.NameFrontlineTowerDefense] - ThaiX</PageTitle>
+<PageTitle>@L[ResourceKeys.Games.NameMilitaryTowerDefense] - ThaiX</PageTitle>
 
-<RadzenStack Gap="1rem" Class="frontline-defense-page">
+<RadzenStack Gap="1rem" Class="military-defense-page">
     <div>
         <ThaiXButton Text="@L[ResourceKeys.Games.BackToGames]"
                      Icon="arrow_back"
@@ -14,8 +15,8 @@
                      Click="BackToGames" />
     </div>
 
-    <RadzenCard Class="frontline-defense-card">
-        <FrontlineGameShell />
+    <RadzenCard Class="military-defense-card">
+        <MilitaryGameShell />
     </RadzenCard>
 </RadzenStack>
 

@@ -1,6 +1,6 @@
-// Audio playback for the Frontline Tower Defense port. The game simulation is C#, so the
+// Audio playback for the Military Tower Defense port. The game simulation is C#, so the
 // browser Audio elements are the only scripted part: they are driven exclusively through
-// FrontlineAudioService interop calls.
+// MilitaryAudioService interop calls.
 const masterVolume = 0.5;
 const poolSize = 4;
 const pools = new Map();

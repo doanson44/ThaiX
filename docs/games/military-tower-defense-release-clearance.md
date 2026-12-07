@@ -1,4 +1,4 @@
-# Frontline Tower Defense Release Clearance
+# Military Tower Defense Release Clearance
 
 ## Decision
 
@@ -9,9 +9,9 @@ The original asset directory remains in the repository for the C# Flump renderer
 ## Repository evidence
 
 - The repository root contains an Apache License 2.0 file.
-- The game asset directory contains 2,193 bitmap files and 20 audio files.
-- No game-specific asset license, copyright notice, attribution manifest, or root NOTICE file was found for this bundle.
-- The bundled JavaScript contains the legacy save namespace `FD-2-32-317`, but the inspected file does not identify a copyright owner or provide a redistribution grant.
+- The game asset directory contains 318 bitmap files and 20 audio files.
+- No game-specific asset license, attribution manifest, or root NOTICE file was found for this bundle. The original Credits artwork visibly includes an attribution to Jan Bartran; this attribution remains preserved.
+- The legacy Flump JSON does not expose the Credits attribution as searchable text and does not provide a redistribution grant.
 - The Apache license grants rights from contributors for work they are authorized to license. The repository license alone does not establish that the repository contributors own or can sublicense the original game code, bitmap art, or sound files.
 
 ## External provenance and hosting-policy check
@@ -33,7 +33,11 @@ The original asset directory remains in the repository for the C# Flump renderer
 
 ## Build safeguard
 
-The client project now marks `wwwroot/games/frontline-tower-defense/assets/**/*` with `CopyToPublishDirectory="Never"`. This keeps the legacy bundle in source for behavioral comparison while preventing it from being copied into a publish artifact by the standard MSBuild publish flow. The setting still requires verification with an actual `dotnet publish` output inspection on the project's .NET 11 toolchain. It does not remove the original files from the Git repository or establish rights for repository distribution.
+The client project now marks `wwwroot/games/military-tower-defense/assets/**/*` with `CopyToPublishDirectory="Never"`. This keeps the legacy bundle in source for behavioral comparison while preventing it from being copied into a publish artifact by the standard MSBuild publish flow. The setting still requires verification with an actual `dotnet publish` output inspection on the project's .NET 11 toolchain. It does not remove the original files from the Git repository or establish rights for repository distribution.
+
+## Attribution handling
+
+Preserve the visible attribution in the original Credits artwork unless the rights holder or applicable license expressly permits its removal or modification. Renaming the ThaiX game does not change the original asset provenance.
 
 ## Required evidence before release
 

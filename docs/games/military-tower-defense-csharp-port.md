@@ -1,10 +1,10 @@
-# Frontline Tower Defense C# Port
+# Military Tower Defense C# Port
 
 ## Scope
 
-This port replaces only the Frontline Tower Defense JavaScript game runtime. The existing
+This port replaces only the Military Tower Defense JavaScript game runtime. The existing
 /games/tower-defense game, its match model, data, progression and leaderboard integration
-remain independent and must not be reused as Frontline gameplay.
+remain independent and must not be reused as Military gameplay.
 
 Target presentation is 100% C# and Blazor rendering. No JavaScript gameplay, Canvas renderer,
 or JavaScript game loop is part of the target architecture.
@@ -12,8 +12,8 @@ or JavaScript game loop is part of the target architecture.
 ## Source inventory
 
 The branch contains a dedicated Razor wrapper at
-src/ThaiX.Client/Pages/Games/FrontlineTowerDefenseGame.razor and the legacy Flump art/audio data
-under wwwroot/games/frontline-tower-defense/assets/. The three legacy JavaScript runtime bundles
+src/ThaiX.Client/Pages/Games/MilitaryTowerDefenseGame.razor and the legacy Flump art/audio data
+under wwwroot/games/military-tower-defense/assets/. The three legacy JavaScript runtime bundles
 were removed from this branch; only the audio and pointer browser bridge modules remain.
 
 The runtime manifest declares an 800 by 480 logical stage and 42 frames per second. The game
@@ -22,7 +22,7 @@ with a cap of 8 on the per-tick multiplier. The game world initializes a 25 by 2
 with 1,000 level health; an enemy reaching an exit subtracts its remaining health from that
 pool. A direct kill awards its credit value and twice that value as level score. The asset
 library retains bitmap and sound records for terrain, UI, projectiles and effects. Actor
-rendering reuses the shared ThaiX Tower Defense PNG catalog, reducing the Frontline asset set to
+rendering reuses the shared ThaiX Tower Defense PNG catalog, reducing the Military asset set to
 318 bitmap files and 20 sound files. The runtime currently owns input, simulation, rendering,
 audio, and local persistence.
 
@@ -56,9 +56,9 @@ Verified enemy definitions now cover all 13 runtime types. The five infantry typ
 health 50; the bot uses 1,000; vehicle base health ranges from 120 to 550. Metal enemy types
 start at core temperature 200 (rather than 35), use 500/0 heat/freeze thresholds, and award
 20 credits on kill rather than the infantry default of 10. Their base speed and resistance
-modifiers are recorded in FrontlineEnemyCatalog. Every spawned enemy's health is scaled by
+modifiers are recorded in MilitaryEnemyCatalog. Every spawned enemy's health is scaled by
 10 percent per dispatched wave group. The 11 standard tower base stats, targeting modes, build costs, unlock indexes, and War-Mart
-unlock prices are recorded in FrontlineTowerCatalog. Three support tower stat sets and shot
+unlock prices are recorded in MilitaryTowerCatalog. Three support tower stat sets and shot
 limits are also recorded; their special projectile and finite-shot behavior still requires
 porting. The base tower class increments its firing meter by rate-of-fire multiplied by the
 simulation scale, fires at 100, and applies upgrades in 20-percent increments at half of its
@@ -68,16 +68,16 @@ WalkableCells and BlockedCells were rechecked against the active root-timeline p
 assets/library.json after applying each frame's depth removals and placements; all 18 map sets
 match exactly. The first campaign level's 24 authored wave groups were initially transcribed,
 then expanded to all 14 campaign and 4 bonus wave schedules (963 total groups) in
-FrontlineWaveCatalog. The route audit below validates every authored start/end pair.
+MilitaryWaveCatalog. The route audit below validates every authored start/end pair.
 The save schema is partially verified: bPlayed, credits, stFunds, Tower0..Tower19 and
-Level0..Level39. FrontlinePlayerProgress now models the legacy 20 tower slots, 40 level slots,
+Level0..Level39. MilitaryPlayerProgress now models the legacy 20 tower slots, 40 level slots,
 first-time defaults (1,000 credits, 500 starting funds, tower indexes 2, 3, 4 and 13 unlocked,
 and level index 0 unlocked), best-score persistence, War-Mart purchases, and conversion to and
 from the legacy save record. Legacy `currentLevel` is one-based for score storage (`Level1` for
 campaign level 1); unlock checks use the preceding slot (`Level0` unlocks campaign level 1).
 Bonus mission IDs 16, 18, 20 and 22 use unlock slots 15, 17, 19 and 21, and score slots 16, 18,
-20 and 22. FrontlineGameSession now connects map routes, wave schedules, enemy scaling, the 24 Hz elapsed-time
-scale, pause/speed controls, level health, and progression score updates. FrontlinePlayerProgressStore now reads and writes the original localStorage key
+20 and 22. MilitaryGameSession now connects map routes, wave schedules, enemy scaling, the 24 Hz elapsed-time
+scale, pause/speed controls, level health, and progression score updates. MilitaryPlayerProgressStore now reads and writes the original localStorage key
 fd2:so:FD-2-32-317 and preserves unknown JSON fields while updating bPlayed, credits, stFunds,
 Tower0..Tower19, and Level0..Level39. The Blazor host loads this profile and saves it on victory.
 Campaign level availability is derived from the previous level's best-score slot; bonus mission
@@ -86,7 +86,7 @@ Do not substitute the separate ThaiX Tower Defense definitions.
 
 ## Static route connectivity audit
 
-The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the active `levelArray`, explores eight directions, and permits a diagonal only when both adjacent orthogonal cells have value 1. `PathTile` sets a cell to 1 and `BlockSquare` sets it to 2. The C# pathfinder uses the same walkability and diagonal-corner rules. The timeline audit applied each root frame's remove/place operations before comparing the active tile sets with the C# catalog; all 18 `WalkableCells` and `BlockedCells` sets match exactly. A static audit of every authored `StartTile`/`EndTile` pair found:
+The original `PathFinder.findPath` in `military-tower-defense-game.js` uses the active `levelArray`, explores eight directions, and permits a diagonal only when both adjacent orthogonal cells have value 1. `PathTile` sets a cell to 1 and `BlockSquare` sets it to 2. The C# pathfinder uses the same walkability and diagonal-corner rules. The timeline audit applied each root frame's remove/place operations before comparing the active tile sets with the C# catalog; all 18 `WalkableCells` and `BlockedCells` sets match exactly. A static audit of every authored `StartTile`/`EndTile` pair found:
 
 | Map | Reachable endpoint pairs | Total pairs |
 |---|---:|---:|
@@ -109,17 +109,17 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 | bonus-03 | 0 | 88 |
 | bonus-04 | 32 | 88 |
 
-`FrontlineLevelRouteFactory` filters to reachable authored endpoint pairs before choosing a random route. The earlier static route audit reported disconnected maps for most campaign levels; that finding was superseded. The maps are placed across multiple timeline frames and the legacy runtime builds them progressively, so a single-frame static extraction undercounted the path cells. Regenerating the catalog from the legacy runtime's live `levelArray` for each level confirmed every campaign and bonus map has at least one connected start/end pair.
+`MilitaryLevelRouteFactory` filters to reachable authored endpoint pairs before choosing a random route. The earlier static route audit reported disconnected maps for most campaign levels; that finding was superseded. The maps are placed across multiple timeline frames and the legacy runtime builds them progressively, so a single-frame static extraction undercounted the path cells. Regenerating the catalog from the legacy runtime's live `levelArray` for each level confirmed every campaign and bonus map has at least one connected start/end pair.
 
 ## Porting rules
 
-1. Treat the existing Frontline runtime as the behavioral reference until parity is verified.
+1. Treat the existing Military runtime as the behavioral reference until parity is verified.
 2. Extract definitions and formulas into explicit C# data records before implementing them.
 3. Keep simulation deterministic and independent of Blazor components.
 4. Keep UI state and rendering in Razor/C#; use SVG/HTML elements and CSS, not Canvas.
 5. Keep asset identifiers and source asset files stable while the renderer is being replaced.
 6. Preserve the existing route and authentication requirement.
-7. Preserve the original Frontline storage key and field schema until an explicit migration plan is approved; do not collide with the independent Tower Defense save.
+7. Preserve the original Military storage key and field schema until an explicit migration plan is approved; do not collide with the independent Tower Defense save.
 8. Keep the original runtime available in the parent branch and Git history for behavioral comparison; do not execute or publish it. Keep the Flump library and media assets stable because the C# renderer still consumes them.
 9. Never import TowerDefenseMatch, TowerDefenseData, or their gameplay contracts.
 
@@ -147,7 +147,7 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 - [x] Port limited-use support strike placement, randomized impact zones, area damage payloads, shot limits, and automatic expiration.
 - [x] Match the legacy support-tower tick path: strikes reload and launch independently of enemy targeting or wave-running state.
 - [x] Add localized campaign/bonus mission selection with unlock state and best-score display.
-- [x] Add localized War-Mart purchase UI and save progression back to the original Frontline browser key.
+- [x] Add localized War-Mart purchase UI and save progression back to the original Military browser key.
 - [x] Add standard tower projectile simulation for homing missiles, ballistic shells, tracking bio shots, and tracking flame shots; add splash impacts and transient hitscan/weapon traces.
 - [x] Preserve tower reload progress while the simulation is in Planning, and verify ballistic splash radius boundaries for Bio Mortar and Plasma Cannon with multi-target tests.
 - [x] Prevent towers from firing on zero-elapsed simulation advances, including the paused-session tick path.
@@ -159,13 +159,13 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 - [x] Match source projectile collision radii and lifetimes for Bio Cannon, Flame Thrower, Bio Mortar, and Plasma Cannon.
 - [x] Port mission completion score and credit rewards using the original health/funds/score formula.
 - [x] Add a separate Sniper Elite session and view with source-style 10-point ray sampling, per-mission shooter origin, manual turret artwork, transient sniper tracer, shot cost, firing cadence, metal damage, and hit/miss tracking.
-- [x] Verify Sniper Elite parity and route availability for all four bonus missions: every campaign and bonus map resolves at least one connected authored start/end pair (`FrontlineLevelRouteFactoryTests.TryCreateRandomRoute_EveryLevel_HasAtLeastOneReachableRoute`), the sniper tracer now ends at the sampled hit point instead of the previous sample, the manual turret uses the legacy 3.16 radian divisor, and misses emit the three legacy sparks.
+- [x] Verify Sniper Elite parity and route availability for all four bonus missions: every campaign and bonus map resolves at least one connected authored start/end pair (`MilitaryLevelRouteFactoryTests.TryCreateRandomRoute_EveryLevel_HasAtLeastOneReachableRoute`), the sniper tracer now ends at the sampled hit point instead of the previous sample, the manual turret uses the legacy 3.16 radian divisor, and misses emit the three legacy sparks.
 - [x] Verify all projectile collision radii, random launch drift, firing timing, and status payloads against recorded runtime scenarios: missile collision uses its own 6px radius while tracking projectiles use the legacy sum of squared projectile and enemy radii (128), the 80-unit splash and 50 percent damage split of the ballistic shells, the 50-unit flame lifetime, the 500-unit bio lifetime, the 20/20 launch drift ranges, and the per-tick uint32 truncation of the tower firing meter are all pinned by unit tests.
 
 - [x] Implement legacy-compatible browser save/load for the verified player progression schema.
 - [x] Replace the active route with a Blazor mission/War-Mart shell, C# game host, and HTML/CSS board renderer.
-- [x] Replace the hand-drawn board with C# rendering. `FrontlineFlumpLibrary` flattens
-  `library.json` for terrain, UI, projectiles and effects, while `FrontlineActorArtCatalog`
+- [x] Replace the hand-drawn board with C# rendering. `MilitaryFlumpLibrary` flattens
+  `library.json` for terrain, UI, projectiles and effects, while `MilitaryActorArtCatalog`
   maps every tower, support strike and enemy to the shared ThaiX Tower Defense PNG art set.
 - [x] Recreate the legacy decalFX path texturing: bitmasked 48px autotiles from the per-level path atlas (forest/sand/rocky/ice), drawn under the level decorations.
 - [x] Match the legacy playfield ground color (dark green #445720 from the Game symbol's ground rect), replacing the black placeholder background.
@@ -175,26 +175,26 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 - [x] Match the legacy weapon-trace colors (yellow-white tracer, white laser/lightning beam) and render support strikes as falling shell sprites.
 - [x] Complete effect parity with the legacy strip atlases: the render-sprite pool (flame, poison, radiation, freeze, blood, muzzle flash, smoke, trail, shell, plasma shell, bio shot, flame shot, bio cloud, shadow, laser blast, blue flash, explosion and fire explosion), the enemy damage-over-time particles every fifth tick, the per-archetype death bursts, the missile impact burst, the support-strike explosion with its fire/poison clouds and cloud particles, the ground decals (blood splat, crater), the tapered multi-width tracer polyline, the jittered lightning beam, the spark hit effects and the selected-tower range ring. Area clouds are no longer drawn as radial gradients; they emit the original cloud sprites.
 - [x] Restore the Sniper Elite board contract (manual shooter position/aim, enemy selection and non-buildable cell selection) that the Flump renderer rewrite dropped, and sort towers and enemies by their Y position like the legacy `sortActors` pass.
-- [x] Port the legacy `Soundbox`: pooled `HTMLAudio` playback through `FrontlineAudioService` and `wwwroot/js/frontlineAudio.js` covers all 13 weapon/impact sounds, the menu music loop (`85`, volume 0.9), the level noise loop (`84`, volume 0.6), the 0.5 master volume, and the menu-screen mute toggle that drives the `muteButton` frames. The simulation queues cues with `DrainSounds()` because the original spawns a sound per fire, impact, and death.
-- [x] Port the six-step instruction manager (`FrontlineTutorialTracker`) placed on the legacy Game timeline: the welcome and placement dialogs have no close button and advance when the player buys and then places a tower, the remaining four dialogs show the `okButton`, after the last one the player must resume the game, and any later step replaces an open dialog exactly like the legacy `inList` chain. Each mission entry restarts the dialogs.
+- [x] Port the legacy `Soundbox`: pooled `HTMLAudio` playback through `MilitaryAudioService` and `wwwroot/js/militaryAudio.js` covers all 13 weapon/impact sounds, the menu music loop (`85`, volume 0.9), the level noise loop (`84`, volume 0.6), the 0.5 master volume, and the menu-screen mute toggle that drives the `muteButton` frames. The simulation queues cues with `DrainSounds()` because the original spawns a sound per fire, impact, and death.
+- [x] Port the six-step instruction manager (`MilitaryTutorialTracker`) placed on the legacy Game timeline: the welcome and placement dialogs have no close button and advance when the player buys and then places a tower, the remaining four dialogs show the `okButton`, after the last one the player must resume the game, and any later step replaces an open dialog exactly like the legacy `inList` chain. Each mission entry restarts the dialogs.
 - [x] Port the pause page: `PauseButton` pauses, the `PausePage` overlay draws the original `quitButton`/`continueButton` bitmaps, `continueButton` resumes and hides the page, and `quitButton` zeroes level health so the mission ends as a defeat (which exposes the legacy `retryButton` behavior as a retry action that restarts the same level).
 - [x] Allow support strikes on any cell: the legacy `dropTower` path ignores grid occupancy, so strikes can be placed on paths and on top of other towers, and they never mark the cell as occupied.
 - [x] Match the legacy enemy selection folds exactly: `near`/`far` always pick the first enemy in range because the original `traveled` counter never advances, `heat` only upgrades its target above 120 degrees, and `cold` only considers metal targets when one is seen first.
 - [x] Reproduce the legacy vehicle turn easing (30 percent of the desired heading per tick) and the Jeep1 idle floor frame.
 - [x] Replace the enemy health bar with the legacy `healthView` numeric text (white, 8px, right aligned).
-- [x] Aim and fire Sniper Elite shots from the exact pointer position through `wwwroot/js/frontlinePointer.js`, replacing cell-based targeting.
+- [x] Aim and fire Sniper Elite shots from the exact pointer position through `wwwroot/js/militaryPointer.js`, replacing cell-based targeting.
 - [x] Replace every Razor navigation screen with the original Flump timeline frames: menu, credits, mission select (per-level lock/unlock frames and score text), level failed page, victory rundown, and the War-Mart shop grid, driven by transparent hotspots on the legacy placements.
 - [x] Render the original embedded typography everywhere the Flash game showed text, including HTML-format fields, runtime tower prices, the wave countdown, the upgrade panel values, and the instruction dialogs.
 - [x] Remove the three legacy JavaScript runtime bundles from this branch. The original files remain
   recoverable from the parent branch and Git history for behavioral comparison. Keep only
-  `wwwroot/js/frontlineAudio.js` and `wwwroot/js/frontlinePointer.js` as browser bridges; the
+  `wwwroot/js/militaryAudio.js` and `wwwroot/js/militaryPointer.js` as browser bridges; the
   bitmap, sound and `library.json` assets remain required by the C# renderer.
-- [ ] Clear distribution rights for the original game bundle, bitmap artwork, and audio before release; see docs/games/frontline-tower-defense-release-clearance.md.
+- [ ] Clear distribution rights for the original game bundle, bitmap artwork, and audio before release; see docs/games/military-tower-defense-release-clearance.md.
 - [x] Run the full solution build and unit test suite on a .NET 11 toolchain before merge.
 
 ### Presentation status
 
-- The Frontline menu and interface chrome render from the original Flump library: menu (frame 0),
+- The Military menu and interface chrome render from the original Flump library: menu (frame 0),
   credits (frame 1), mission select with per-level art and lock frames (frame 2), level failed
   (frame 3), War-Mart (`Mart` symbol with the 15 shop slots, `CRED`, `iName`/`iCost`), and the
   victory rundown (frame 5). Interactive children are transparent HTML hotspots placed on the
@@ -211,12 +211,12 @@ The original `PathFinder.findPath` in `frontline-tower-defense-game.js` uses the
 
 ### Flump text support
 
-- `FrontlineFlumpFont` parses the embedded glyph fonts (outline paths in 1024 unit em space).
-- `FrontlineFlumpTextLayout` reproduces the legacy layout: word wrap against the field width,
+- `MilitaryFlumpFont` parses the embedded glyph fonts (outline paths in 1024 unit em space).
+- `MilitaryFlumpTextLayout` reproduces the legacy layout: word wrap against the field width,
   left/right/center alignment, `leading`, `leftMargin`/`rightMargin`, first-line `indent`, the two
   pixel inset, the `size * 0.3` advance for missing glyphs, and the HTML text parsing the original
   applied to `html` fields.
-- `FrontlineFlumpScene` renders any symbol frame as SVG: bitmap draws, bitmap-filled shapes
+- `MilitaryFlumpScene` renders any symbol frame as SVG: bitmap draws, bitmap-filled shapes
   (composed artwork such as the menu logo and the HUD panels), vector fills, static text runs and
   editable fields fed by instance-path values, with optional child exclusion so the original
   visibility toggles (frame controller fade, instruction close button, Mart purchase dialog) are

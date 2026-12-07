@@ -110,10 +110,10 @@ public sealed class GameLogicTests
     public void Catalog_ShouldMapEveryGameToItsOwnBoardComponentOrStandalonePage()
     {
         var components = GameCatalog.All.Select(game => game.Component).ToArray();
-        var gameBoards = components.Where(component => component != typeof(FrontlineTowerDefenseGame));
+        var gameBoards = components.Where(component => component != typeof(MilitaryTowerDefenseGame));
 
         components.Should().OnlyHaveUniqueItems();
-        components.Should().Contain(typeof(FrontlineTowerDefenseGame));
+        components.Should().Contain(typeof(MilitaryTowerDefenseGame));
         gameBoards.Should().OnlyContain(component => component.IsSubclassOf(typeof(GameBase)));
     }
 }

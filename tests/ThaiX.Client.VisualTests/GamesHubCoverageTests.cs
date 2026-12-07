@@ -11,7 +11,7 @@ public sealed class GamesHubCoverageTests
         "2048", "minesweeper", "sudoku", "memory-cards", "15-puzzle", "lights-out",
         "snake", "tetris", "flappy", "breakout", "pong", "wordle", "hangman",
         "typing-speed", "tic-tac-toe", "connect-four", "tower-defense",
-        "frontline-tower-defense"
+        "military-tower-defense"
     ];
 
     [Fact]

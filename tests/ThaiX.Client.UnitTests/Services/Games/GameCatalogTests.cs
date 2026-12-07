@@ -14,7 +14,7 @@ public sealed class GameCatalogTests
             "2048", "minesweeper", "sudoku", "memory-cards", "15-puzzle", "lights-out",
             "snake", "tetris", "flappy", "breakout", "pong", "wordle", "hangman",
             "typing-speed", "tic-tac-toe", "connect-four", "tower-defense",
-            "frontline-tower-defense"
+            "military-tower-defense"
         };
 
         // Act
@@ -57,9 +57,9 @@ public sealed class GameCatalogTests
     }
 
     [Fact]
-    public void FrontlineTowerDefense_ShouldRequireAuthentication()
+    public void MilitaryTowerDefense_ShouldRequireAuthentication()
     {
-        var result = GameCatalog.Find("frontline-tower-defense");
+        var result = GameCatalog.Find("military-tower-defense");
 
         result.Should().NotBeNull();
         result!.RequiresAuthentication.Should().BeTrue();
