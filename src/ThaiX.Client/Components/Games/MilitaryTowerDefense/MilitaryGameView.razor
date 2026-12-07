@@ -126,7 +126,7 @@
                     <MilitaryFlumpScene SymbolName="@GetTowerButtonSymbolName(tower.Id)"
                                          FitToSymbol="true"
                                          Values="@GetTowerCostValues(tower)"
-                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : null)" />
+                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : TowerCostTextScale)" />
                 </button>
             }
 
@@ -145,7 +145,7 @@
                     <MilitaryFlumpScene SymbolName="@GetTowerButtonSymbolName(tower.Id)"
                                          FitToSymbol="true"
                                          Values="@GetTowerCostValues(tower)"
-                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : null)" />
+                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : TowerCostTextScale)" />
                 </button>
             }
 
@@ -362,8 +362,10 @@
     [Parameter]
     public MilitarySniperMissionSession? Sniper { get; set; }
 
-    private static readonly IReadOnlyDictionary<string, double> CompactTowerCostTextScale =
+    private static readonly IReadOnlyDictionary<string, double> TowerCostTextScale =
         new Dictionary<string, double>(StringComparer.Ordinal) { ["costT"] = 0.75 };
+    private static readonly IReadOnlyDictionary<string, double> CompactTowerCostTextScale =
+        new Dictionary<string, double>(StringComparer.Ordinal) { ["costT"] = 0.6 };
 
     private MilitaryTowerArchetype? _selectedBuildTower;
     private long? _selectedTowerId;
