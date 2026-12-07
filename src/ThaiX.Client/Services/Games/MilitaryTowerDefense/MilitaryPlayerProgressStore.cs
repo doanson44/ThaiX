@@ -1,18 +1,101 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ThaiX.Client.Services.Api;
+using ThaiX.Client.Services.Games;
+using ThaiX.Client.Services.Http.Demo;
 
 namespace ThaiX.Client.Services.Games.MilitaryTowerDefense;
 
 public sealed class MilitaryPlayerProgressStore(
     IJSRuntime jsRuntime,
-    ILogger<MilitaryPlayerProgressStore> logger)
+    ILogger<MilitaryPlayerProgressStore> logger,
+    IGameProgressClient gameProgressClient,
+    AuthenticationStateProvider authenticationStateProvider,
+    ApiConnectivityState connectivityState)
 {
     public const string LegacyStorageKey = "fd2:so:FD-2-32-317";
 
     public async ValueTask<MilitaryPlayerProgress> LoadAsync(
         CancellationToken cancellationToken = default)
+    {
+        var localProgress = await LoadLocalAsync(cancellationToken);
+
+        if (!await IsAccountSyncEnabledAsync())
+            return localProgress;
+
+        try
+        {
+            var accountProgress = await gameProgressClient.GetMilitaryTowerDefenseProgressAsync(cancellationToken);
+            if (accountProgress is null)
+            {
+                await gameProgressClient.SaveMilitaryTowerDefenseProgressAsync(
+                    ToAccountModel(localProgress), cancellationToken);
+                return localProgress;
+            }
+
+            var restoredProgress = MilitaryPlayerProgress.Load(new MilitaryLegacySaveData(
+                true,
+                accountProgress.Credits,
+                accountProgress.StartingFunds,
+                accountProgress.TowerUnlocks,
+                accountProgress.LevelScores));
+
+            await SaveLocalAsync(restoredProgress, cancellationToken);
+            return restoredProgress;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Unable to synchronize Military progress from the user account.");
+            return localProgress;
+        }
+    }
+
+    public async ValueTask<bool> SaveAsync(
+        MilitaryPlayerProgress progress,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+
+        if (!await SaveLocalAsync(progress, cancellationToken))
+            return false;
+
+        if (!await IsAccountSyncEnabledAsync())
+            return true;
+
+        try
+        {
+            await gameProgressClient.SaveMilitaryTowerDefenseProgressAsync(
+                ToAccountModel(progress), cancellationToken);
+            return true;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Unable to synchronize Military progress to the user account.");
+            return false;
+        }
+    }
+
+    private async ValueTask<bool> IsAccountSyncEnabledAsync()
+    {
+        if (connectivityState.IsDemoMode)
+            return false;
+
+        var authenticationState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        return authenticationState.User.Identity?.IsAuthenticated == true;
+    }
+
+    private async ValueTask<MilitaryPlayerProgress> LoadLocalAsync(CancellationToken cancellationToken)
     {
         string? json;
         try
@@ -31,7 +114,7 @@ public sealed class MilitaryPlayerProgressStore(
         if (string.IsNullOrWhiteSpace(json))
         {
             var newProgress = MilitaryPlayerProgress.CreateNew();
-            await SaveAsync(newProgress, cancellationToken);
+            await SaveLocalAsync(newProgress, cancellationToken);
             return newProgress;
         }
 
@@ -42,7 +125,7 @@ public sealed class MilitaryPlayerProgressStore(
             if (root.ValueKind != JsonValueKind.Object || GetInt(root, "bPlayed") != 1)
             {
                 var newProgress = MilitaryPlayerProgress.CreateNew();
-                await SaveAsync(newProgress, cancellationToken);
+                await SaveLocalAsync(newProgress, cancellationToken);
                 return newProgress;
             }
 
@@ -66,7 +149,7 @@ public sealed class MilitaryPlayerProgressStore(
             {
                 logger.LogWarning(exception, "Military progress data is invalid; starting a new profile.");
                 var newProgress = MilitaryPlayerProgress.CreateNew();
-                await SaveAsync(newProgress, cancellationToken);
+                await SaveLocalAsync(newProgress, cancellationToken);
                 return newProgress;
             }
         }
@@ -74,17 +157,15 @@ public sealed class MilitaryPlayerProgressStore(
         {
             logger.LogWarning(exception, "Military progress JSON is invalid; starting a new profile.");
             var newProgress = MilitaryPlayerProgress.CreateNew();
-            await SaveAsync(newProgress, cancellationToken);
+            await SaveLocalAsync(newProgress, cancellationToken);
             return newProgress;
         }
     }
 
-    public async ValueTask<bool> SaveAsync(
+    private async ValueTask<bool> SaveLocalAsync(
         MilitaryPlayerProgress progress,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(progress);
-
         try
         {
             var existingJson = await jsRuntime.InvokeAsync<string?>(
@@ -118,6 +199,13 @@ public sealed class MilitaryPlayerProgressStore(
             return false;
         }
     }
+
+    private static MilitaryTowerDefenseProgressModel ToAccountModel(MilitaryPlayerProgress progress) =>
+        new(
+            progress.Credits,
+            progress.StartingFunds,
+            progress.TowerUnlocks.ToArray(),
+            progress.LevelScores.ToArray());
 
     private static JsonObject ParseObject(string? json)
     {

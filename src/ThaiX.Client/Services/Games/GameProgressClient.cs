@@ -36,5 +36,25 @@ public sealed class GameProgressClient(HttpClient httpClient) : IGameProgressCli
         await ApiResponseReader.ReadSuccessAsync(response, cancellationToken);
     }
 
+    public async Task<MilitaryTowerDefenseProgressModel?> GetMilitaryTowerDefenseProgressAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.GetAsync(
+            "api/games/military-tower-defense/progress", cancellationToken);
+        return await ApiResponseReader.ReadSuccessDataAsync<MilitaryTowerDefenseProgressModel?>(
+            response, cancellationToken, allowNull: true);
+    }
+
+    public async Task SaveMilitaryTowerDefenseProgressAsync(
+        MilitaryTowerDefenseProgressModel progress,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PutAsJsonAsync(
+            "api/games/military-tower-defense/progress",
+            progress,
+            cancellationToken);
+        await ApiResponseReader.ReadSuccessAsync(response, cancellationToken);
+    }
+
     private sealed record SaveTowerDefenseGoldRequestModel(int Gold);
 }
