@@ -231,7 +231,8 @@
                                 aria-label="@L[ResourceKeys.Games.MilitarySellTower]">
                             <MilitaryFlumpScene SymbolName="sellButton"
                                                  FitToSymbol="true"
-                                                 Values="@GetSellValues()" />
+                                                 Values="@GetSellValues()"
+                                                 TextScaleOverrides="@SellPriceTextScale" />
                         </button>
                     </div>
                 }
@@ -366,6 +367,8 @@
         new Dictionary<string, double>(StringComparer.Ordinal) { ["costT"] = 0.75 };
     private static readonly IReadOnlyDictionary<string, double> CompactTowerCostTextScale =
         new Dictionary<string, double>(StringComparer.Ordinal) { ["costT"] = 0.6 };
+    private static readonly IReadOnlyDictionary<string, double> SellPriceTextScale =
+        new Dictionary<string, double>(StringComparer.Ordinal) { ["price"] = 0.65 };
 
     private MilitaryTowerArchetype? _selectedBuildTower;
     private long? _selectedTowerId;
