@@ -247,6 +247,7 @@ public static class ResourceKeys
         public const string TdSelectHint = "Games.Td.SelectHint";
         public const string Victory = "Games.Victory";
         public const string TowerGun = "Games.TowerGun";
+
         public const string MilitaryBoard = "Games.MilitaryTowerDefense.Board";
         public const string MilitaryFunds = "Games.MilitaryTowerDefense.Funds";
         public const string MilitaryLevelHealth = "Games.MilitaryTowerDefense.LevelHealth";
