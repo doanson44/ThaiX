@@ -102,11 +102,11 @@
 
     private string _searchTerm = string.Empty;
     private PermissionFilter _filter;
-    private bool _readOnlyGroupsCollapsed;
+    private bool _groupsCollapsedByDefault;
 
     protected override void OnParametersSet()
     {
-        if (Editable || _readOnlyGroupsCollapsed)
+        if (_groupsCollapsedByDefault || Permissions.Count == 0)
         {
             return;
         }
@@ -116,7 +116,7 @@
             _collapsedGroups.Add(group.Name);
         }
 
-        _readOnlyGroupsCollapsed = true;
+        _groupsCollapsedByDefault = true;
     }
     private readonly HashSet<string> _collapsedGroups = new(StringComparer.Ordinal);
 
