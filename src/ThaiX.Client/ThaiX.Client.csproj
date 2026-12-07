@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Update="wwwroot/games/military-tower-defense/assets/**/*" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Bogus" />
     <PackageReference Include="DiffPlex" />
     <PackageReference Include="HtmlSanitizer" />

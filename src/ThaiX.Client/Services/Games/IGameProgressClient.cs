@@ -6,4 +6,6 @@ public interface IGameProgressClient
     Task SaveTowerDefenseGoldAsync(int gold, CancellationToken cancellationToken = default);
     Task<TowerDefenseProgressModel?> GetTowerDefenseProgressAsync(CancellationToken cancellationToken = default);
     Task SaveTowerDefenseProgressAsync(TowerDefenseProgressModel progress, CancellationToken cancellationToken = default);
+    Task<MilitaryTowerDefenseProgressModel?> GetMilitaryTowerDefenseProgressAsync(CancellationToken cancellationToken = default);
+    Task SaveMilitaryTowerDefenseProgressAsync(MilitaryTowerDefenseProgressModel progress, CancellationToken cancellationToken = default);
 }
