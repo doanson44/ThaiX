@@ -387,6 +387,9 @@
   <data name="Account.ExternalLogins.HasPassword" xml:space="preserve"><value>You have a password set for this account.</value></data>
   <data name="Account.ExternalLogins.RemoveSuccess" xml:space="preserve"><value>External login removed.</value></data>
   <data name="Account.ExternalLogins.RemoveFailed" xml:space="preserve"><value>Failed to remove external login.</value></data>
+  <data name="Account.ExternalLogins.LinkGoogle" xml:space="preserve"><value>Link Google account</value></data>
+  <data name="Account.ExternalLogins.LinkSuccess" xml:space="preserve"><value>Google account linked successfully.</value></data>
+  <data name="Account.ExternalLogins.LinkFailed" xml:space="preserve"><value>Could not link the Google account.</value></data>
 
   <data name="Account.PersonalData.Title" xml:space="preserve"><value>Personal data</value></data>
   <data name="Account.PersonalData.Description" xml:space="preserve"><value>Your account contains personal data that you have given us. You can download or delete this data.</value></data>
