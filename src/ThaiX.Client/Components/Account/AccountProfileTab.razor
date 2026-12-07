@@ -74,6 +74,13 @@ else
                     <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
                         @L[RK.Account.ExternalLoginsDescription]
                     </RadzenText>
+                    <ThaiXButton Text="@L[RK.Account.ExternalLoginsLinkGoogle]"
+                                  Icon="link"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Variant="Variant.Outlined"
+                                  Size="ButtonSize.Small"
+                                  Disabled="@_isLinkingGoogle"
+                                  Click="@LinkGoogleAccountAsync" />
                     @if (_externalLogins.ExternalLogins.Count == 0)
                     {
                         <RadzenText TextStyle="TextStyle.Body2">@L[RK.Account.ExternalLoginsNoLogins]</RadzenText>
@@ -126,6 +133,7 @@ else
     private ExternalLoginsResponse? _externalLogins;
     private bool _isLoading = true;
     private bool _isSavingLoginSettings;
+    private bool _isLinkingGoogle;
     private string? _removingLoginProvider;
     private bool _loaded;
 
@@ -196,6 +204,27 @@ else
             .Distinct(StringComparer.Ordinal)
             .OrderBy(permission => permission, StringComparer.Ordinal)
             .ToArray();
+
+    private async Task LinkGoogleAccountAsync()
+    {
+        if (_isLinkingGoogle)
+        {
+            return;
+        }
+
+        _isLinkingGoogle = true;
+        try
+        {
+            var linkUrl = await AuthService.GetExternalLoginLinkUrlAsync();
+            Navigation.NavigateTo(linkUrl, forceLoad: true);
+        }
+        catch (ApiException ex)
+        {
+            NotificationService.NotifyError(
+                L[RK.Account.ExternalLoginsLinkFailed], ex.GetDisplayDetail());
+            _isLinkingGoogle = false;
+        }
+    }
 
     private async Task RemoveExternalLoginAsync(ExternalLoginDto login)
     {
