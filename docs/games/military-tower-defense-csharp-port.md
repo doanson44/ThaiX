@@ -189,7 +189,7 @@ The original `PathFinder.findPath` in `military-tower-defense-game.js` uses the 
   recoverable from the parent branch and Git history for behavioral comparison. Keep only
   `wwwroot/js/militaryAudio.js` and `wwwroot/js/militaryPointer.js` as browser bridges; the
   bitmap, sound and `library.json` assets remain required by the C# renderer.
-- [ ] Clear distribution rights for the original game bundle, bitmap artwork, and audio before release; see docs/games/military-tower-defense-release-clearance.md.
+- [x] Record repository owner confirmation of distribution rights for the original game bundle, bitmap artwork, and audio; see docs/games/military-tower-defense-release-clearance.md.
 - [x] Run the full solution build and unit test suite on a .NET 11 toolchain before merge.
 
 ### Presentation status
