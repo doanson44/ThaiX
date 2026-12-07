@@ -125,7 +125,8 @@
                         title="@L[GetTowerNameKey(tower.Id)] @tower.BuildCost">
                     <MilitaryFlumpScene SymbolName="@GetTowerButtonSymbolName(tower.Id)"
                                          FitToSymbol="true"
-                                         Values="@GetTowerCostValues(tower)" />
+                                         Values="@GetTowerCostValues(tower)"
+                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : null)" />
                 </button>
             }
 
@@ -143,7 +144,8 @@
                         title="@L[GetTowerNameKey(tower.Id)] @tower.BuildCost">
                     <MilitaryFlumpScene SymbolName="@GetTowerButtonSymbolName(tower.Id)"
                                          FitToSymbol="true"
-                                         Values="@GetTowerCostValues(tower)" />
+                                         Values="@GetTowerCostValues(tower)"
+                                         TextScaleOverrides="@(tower.BuildCost >= 1000 ? CompactTowerCostTextScale : null)" />
                 </button>
             }
 
@@ -359,6 +361,9 @@
     /// <summary>Sniper Elite bonus mission session, which disables building and fires on the pointer.</summary>
     [Parameter]
     public MilitarySniperMissionSession? Sniper { get; set; }
+
+    private static readonly IReadOnlyDictionary<string, double> CompactTowerCostTextScale =
+        new Dictionary<string, double>(StringComparer.Ordinal) { ["costT"] = 0.75 };
 
     private MilitaryTowerArchetype? _selectedBuildTower;
     private long? _selectedTowerId;
@@ -718,7 +723,7 @@
     private static IReadOnlyDictionary<string, string> GetTowerCostValues(MilitaryTowerArchetype tower) =>
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["costT"] = string.Create(CultureInfo.InvariantCulture, $"$ {tower.BuildCost}")
+            ["costT"] = string.Create(CultureInfo.InvariantCulture, $"${tower.BuildCost}")
         };
 
     private string GetBuildButtonClass(string towerId) =>
