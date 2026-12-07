@@ -296,6 +296,9 @@
   <data name="Account.ExternalLogins.HasPassword" xml:space="preserve"><value>Bạn đã đặt mật khẩu cho tài khoản này.</value></data>
   <data name="Account.ExternalLogins.RemoveSuccess" xml:space="preserve"><value>Đã gỡ đăng nhập bên ngoài.</value></data>
   <data name="Account.ExternalLogins.RemoveFailed" xml:space="preserve"><value>Gỡ đăng nhập bên ngoài thất bại.</value></data>
+  <data name="Account.ExternalLogins.LinkGoogle" xml:space="preserve"><value>Liên kết tài khoản Google</value></data>
+  <data name="Account.ExternalLogins.LinkSuccess" xml:space="preserve"><value>Đã liên kết tài khoản Google.</value></data>
+  <data name="Account.ExternalLogins.LinkFailed" xml:space="preserve"><value>Không thể liên kết tài khoản Google.</value></data>
 
   <data name="Account.PersonalData.Title" xml:space="preserve"><value>Dữ liệu cá nhân</value></data>
   <data name="Account.PersonalData.Description" xml:space="preserve"><value>Tài khoản của bạn chứa dữ liệu cá nhân. Bạn có thể tải xuống hoặc xóa dữ liệu này.</value></data>
