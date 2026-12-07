@@ -309,67 +309,6 @@ public static class ResourceKeys
         public const string MilitaryTutorial5Text2 = "Games.MilitaryTowerDefense.Tutorial5.Text2";
         public const string MilitaryTutorial6Text1 = "Games.MilitaryTowerDefense.Tutorial6.Text1";
         public const string MilitaryTutorial6Text2 = "Games.MilitaryTowerDefense.Tutorial6.Text2";
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
-null
         public const string MilitaryMoveTower = "Games.MilitaryTowerDefense.MoveTower";
         public const string MilitarySellTower = "Games.MilitaryTowerDefense.SellTower";
         public const string MilitaryBioChemicalStrike = "Games.MilitaryTowerDefense.BioChemicalStrike";
