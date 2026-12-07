@@ -32,6 +32,7 @@ public interface IAuthService
     Task<GenerateRecoveryCodesResponse> GenerateRecoveryCodesAsync(CancellationToken cancellationToken = default);
 
     // External Logins
+    Task<string> GetExternalLoginLinkUrlAsync(CancellationToken cancellationToken = default);
     Task<ExternalLoginsResponse> GetExternalLoginsAsync(CancellationToken cancellationToken = default);
     Task RemoveExternalLoginAsync(RemoveExternalLoginRequest request, CancellationToken cancellationToken = default);
 

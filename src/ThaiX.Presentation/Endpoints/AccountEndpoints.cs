@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using ThaiX.Application.Common.Constants;
 using ThaiX.Application.Common.Emails;
 using ThaiX.Application.Common.Interfaces;
@@ -93,6 +95,16 @@ public static class AccountEndpoints
             .AllowAnonymous()
             .WithName("ExternalLoginChallenge")
             .WithSummary("Initiate external login (Google)");
+
+        group.MapGet("/external-login/link-ticket", CreateExternalLoginLinkTicketAsync)
+            .RequireAuthorization()
+            .WithName("CreateExternalLoginLinkTicket")
+            .WithSummary("Create a short-lived ticket to link a Google account");
+
+        group.MapGet("/external-login/link", ExternalLoginLinkChallengeAsync)
+            .AllowAnonymous()
+            .WithName("ExternalLoginLinkChallenge")
+            .WithSummary("Initiate Google account linking");
 
         group.MapGet("/external-login-callback", ExternalLoginCallbackAsync)
             .AllowAnonymous()
@@ -429,43 +441,142 @@ public static class AccountEndpoints
         return Task.FromResult(Results.Challenge(properties, [provider]));
     }
 
+    private static IResult CreateExternalLoginLinkTicketAsync(
+        [FromServices] IDataProtectionProvider dataProtectionProvider,
+        HttpContext httpContext)
+    {
+        var userIdValue = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(userIdValue, out var userId))
+        {
+            return Results.Json(
+                ApiResponse.ErrorResult(ErrorCodes.UNAUTHORIZED, "Not authenticated"),
+                statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        var protector = dataProtectionProvider
+            .CreateProtector("ThaiX.ExternalLogin.Link")
+            .ToTimeLimitedDataProtector();
+        var ticket = protector.Protect(userId.ToString(), TimeSpan.FromMinutes(5));
+        var linkUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}" +
+                      $"/api/account/external-login/link?ticket={Uri.EscapeDataString(ticket)}";
+
+        return Results.Ok(ApiResponse<string>.SuccessResult(linkUrl));
+    }
+
+    private static async Task<IResult> ExternalLoginLinkChallengeAsync(
+        [FromQuery] string? ticket,
+        [FromServices] IDataProtectionProvider dataProtectionProvider,
+        [FromServices] IAuthenticationSchemeProvider schemeProvider,
+        [FromServices] IConfiguration configuration)
+    {
+        var clientBaseUrl = (configuration["ClientBaseUrl"] ?? "https://localhost:5202").TrimEnd('/');
+        if (string.IsNullOrWhiteSpace(ticket))
+        {
+            return Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_ticket_invalid");
+        }
+
+        string userIdValue;
+        try
+        {
+            var protector = dataProtectionProvider
+                .CreateProtector("ThaiX.ExternalLogin.Link")
+                .ToTimeLimitedDataProtector();
+            userIdValue = protector.Unprotect(ticket);
+        }
+        catch (CryptographicException)
+        {
+            return Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_ticket_invalid");
+        }
+
+        if (!Guid.TryParse(userIdValue, out var userId))
+        {
+            return Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_ticket_invalid");
+        }
+
+        if (await schemeProvider.GetSchemeAsync("Google") is null)
+        {
+            return Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=google_not_configured");
+        }
+
+        var properties = new AuthenticationProperties
+        {
+            RedirectUri = "/api/account/external-login-callback?linkMode=true",
+            Items =
+            {
+                { "LoginProvider", "Google" },
+                { "LinkUserId", userId.ToString() }
+            }
+        };
+
+        return Results.Challenge(properties, ["Google"]);
+    }
+
     private static async Task<IResult> ExternalLoginCallbackAsync(
         [FromQuery] string? returnUrl,
+        [FromQuery] bool linkMode,
         [FromServices] IAuthenticationService authService,
+        [FromServices] IIdentityUserService identityUserService,
         [FromServices] IConfiguration configuration,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
+        var clientBaseUrl = (configuration["ClientBaseUrl"] ?? "https://localhost:5202").TrimEnd('/');
         var authenticateResult = await httpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         if (!authenticateResult.Succeeded || authenticateResult.Principal == null)
         {
-            var clientBaseUrl = configuration["ClientBaseUrl"] ?? "https://localhost:5202";
-            return Results.Redirect($"{clientBaseUrl}/auth/login?error=external_login_failed");
+            return linkMode
+                ? Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_failed")
+                : Results.Redirect($"{clientBaseUrl}/auth/login?error=external_login_failed");
+        }
+
+        var providerKey = authenticateResult.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (linkMode)
+        {
+            var properties = authenticateResult.Properties;
+            var linkUserIdValue = properties is not null &&
+                                  properties.Items.TryGetValue("LinkUserId", out var storedUserId)
+                ? storedUserId
+                : null;
+            var provider = properties is not null &&
+                           properties.Items.TryGetValue("LoginProvider", out var storedProvider)
+                ? storedProvider ?? "Google"
+                : "Google";
+            if (!Guid.TryParse(linkUserIdValue, out var linkUserId) || string.IsNullOrWhiteSpace(providerKey))
+            {
+                await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_failed");
+            }
+
+            var linked = await identityUserService.AddExternalLoginAsync(
+                linkUserId, provider, providerKey, "Google", cancellationToken);
+
+            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return linked
+                ? Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?linked=true")
+                : Results.Redirect($"{clientBaseUrl}/auth/external-login-callback?error=link_failed");
         }
 
         var email = authenticateResult.Principal.FindFirstValue(ClaimTypes.Email);
-        var providerKey = authenticateResult.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
-        var provider = authenticateResult.Properties?.Items["LoginProvider"] ?? "Google";
-
+        var loginProvider = authenticateResult.Properties is not null &&
+                            authenticateResult.Properties.Items.TryGetValue("LoginProvider", out var storedLoginProvider)
+            ? storedLoginProvider ?? "Google"
+            : "Google";
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(providerKey))
         {
-            var clientBaseUrl = configuration["ClientBaseUrl"] ?? "https://localhost:5202";
             return Results.Redirect($"{clientBaseUrl}/auth/login?error=missing_claims");
         }
 
         var result = await authService.AuthenticateExternalUserAsync(
-            provider, providerKey, email, cancellationToken);
+            loginProvider, providerKey, email, cancellationToken);
 
         if (!result.Succeeded || result.Token == null)
         {
-            var clientBaseUrl = configuration["ClientBaseUrl"] ?? "https://localhost:5202";
             return Results.Redirect($"{clientBaseUrl}/auth/login?error=auth_failed");
         }
 
-        // Redirect back to client with token
-        var baseUrl = returnUrl ?? configuration["ClientBaseUrl"] ?? "https://localhost:5202";
-        var redirectUrl = $"{baseUrl}/auth/external-login-callback?token={result.Token.AccessToken}" +
-                          $"&tokenType={result.Token.TokenType}&expiresIn={result.Token.ExpiresIn}";
+        var baseUrl = returnUrl ?? clientBaseUrl;
+        var redirectUrl = $"{baseUrl}/auth/external-login-callback?token={Uri.EscapeDataString(result.Token.AccessToken)}" +
+                          $"&tokenType={Uri.EscapeDataString(result.Token.TokenType)}&expiresIn={result.Token.ExpiresIn}";
 
         await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Results.Redirect(redirectUrl);

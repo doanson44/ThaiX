@@ -591,6 +591,9 @@ public static class ResourceKeys
         public const string ExternalLoginsHasPassword = "Account.ExternalLogins.HasPassword";
         public const string ExternalLoginsRemoveSuccess = "Account.ExternalLogins.RemoveSuccess";
         public const string ExternalLoginsRemoveFailed = "Account.ExternalLogins.RemoveFailed";
+        public const string ExternalLoginsLinkGoogle = "Account.ExternalLogins.LinkGoogle";
+        public const string ExternalLoginsLinkSuccess = "Account.ExternalLogins.LinkSuccess";
+        public const string ExternalLoginsLinkFailed = "Account.ExternalLogins.LinkFailed";
 
         public const string TwoFactorTitle = "Account.TwoFactor.Title";
         public const string TwoFactorStatus = "Account.TwoFactor.Status";
