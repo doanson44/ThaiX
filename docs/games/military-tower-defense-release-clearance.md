@@ -26,8 +26,8 @@ The original asset directory remains in the repository for the C# Flump renderer
 | Material | Current state | Release decision |
 |---|---|---|
 | Legacy JavaScript runtime | Removed from this branch; recoverable from parent branch/history | Not part of this branch's runtime; do not redistribute |
-| Original bitmap artwork | 2,193 files present | Do not redistribute until cleared |
-| Original audio | 20 files present | Do not redistribute until cleared |
+| Original bitmap artwork | 2,193 files present | Included in publish output; owner-confirmed distribution rights |
+| Original audio | 20 files present | Included in publish output; owner-confirmed distribution rights |
 | New Razor/SVG/CSS artwork | Authored in the C# port; does not reference original bitmap files | Keep separate from legacy asset licensing review |
 | C# gameplay implementation | New port code | Review under repository contribution/license policy |
 
