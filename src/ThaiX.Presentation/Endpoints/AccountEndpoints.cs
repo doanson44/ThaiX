@@ -532,8 +532,15 @@ public static class AccountEndpoints
         var providerKey = authenticateResult.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
         if (linkMode)
         {
-            var linkUserIdValue = authenticateResult.Properties?.Items.GetValueOrDefault("LinkUserId");
-            var provider = authenticateResult.Properties?.Items.GetValueOrDefault("LoginProvider") ?? "Google";
+            var properties = authenticateResult.Properties;
+            var linkUserIdValue = properties is not null &&
+                                  properties.Items.TryGetValue("LinkUserId", out var storedUserId)
+                ? storedUserId
+                : null;
+            var provider = properties is not null &&
+                           properties.Items.TryGetValue("LoginProvider", out var storedProvider)
+                ? storedProvider ?? "Google"
+                : "Google";
             if (!Guid.TryParse(linkUserIdValue, out var linkUserId) || string.IsNullOrWhiteSpace(providerKey))
             {
                 await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -550,7 +557,10 @@ public static class AccountEndpoints
         }
 
         var email = authenticateResult.Principal.FindFirstValue(ClaimTypes.Email);
-        var loginProvider = authenticateResult.Properties?.Items.GetValueOrDefault("LoginProvider") ?? "Google";
+        var loginProvider = authenticateResult.Properties is not null &&
+                            authenticateResult.Properties.Items.TryGetValue("LoginProvider", out var storedLoginProvider)
+            ? storedLoginProvider ?? "Google"
+            : "Google";
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(providerKey))
         {
             return Results.Redirect($"{clientBaseUrl}/auth/login?error=missing_claims");
