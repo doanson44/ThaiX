@@ -55,7 +55,7 @@ public static class ApiResponseReader
                 statusCode: response.StatusCode);
         }
 
-        return envelope.Data;
+        return envelope.Data!;
     }
 
     public static async Task ReadSuccessAsync(
