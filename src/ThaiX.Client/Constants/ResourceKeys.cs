@@ -248,6 +248,12 @@ public static class ResourceKeys
         public const string Victory = "Games.Victory";
         public const string TowerGun = "Games.TowerGun";
 
+        public const string NameMilitaryTowerDefense = "Games.MilitaryTowerDefense.Name";
+        public const string DescriptionMilitaryTowerDefense = "Games.MilitaryTowerDefense.Description";
+        public const string InstructionsMilitaryTowerDefense = "Games.MilitaryTowerDefense.Instructions";
+        public const string MilitaryGridCell = "Games.MilitaryTowerDefense.GridCell";
+        public const string MilitarySelectTower = "Games.MilitaryTowerDefense.SelectTower";
+        public const string MilitaryEnemy = "Games.MilitaryTowerDefense.Enemy";
         public const string MilitaryBoard = "Games.MilitaryTowerDefense.Board";
         public const string MilitaryFunds = "Games.MilitaryTowerDefense.Funds";
         public const string MilitaryLevelHealth = "Games.MilitaryTowerDefense.LevelHealth";
