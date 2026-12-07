@@ -477,6 +477,117 @@ public sealed class GameEndpointsTests : IntegrationTestBase
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
+    [Fact]
+    public async Task GetMilitaryTowerDefenseProgress_ShouldReturnUnauthorized_WhenUserIsAnonymous()
+    {
+        // Arrange
+        Client.DefaultRequestHeaders.Authorization = null;
+
+        // Act
+        var getResponse = await Client.GetAsync("/api/games/military-tower-defense/progress");
+        var saveResponse = await Client.PutAsJsonAsync(
+            "/api/games/military-tower-defense/progress",
+            new
+            {
+                Credits = 900,
+                StartingFunds = 700,
+                TowerUnlocks = new int[20],
+                LevelScores = new int[40]
+            });
+
+        // Assert
+        getResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        saveResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task SaveMilitaryTowerDefenseProgress_ShouldPersistAccountState_WhenUserIsAuthenticated()
+    {
+        // Arrange
+        var email = $"military-progress-{Guid.NewGuid():N}@thaix.test";
+        await CreateTestUserAsync(email);
+        await AuthenticateAsync(email);
+        var towerUnlocks = new int[20];
+        towerUnlocks[8] = 1;
+        var levelScores = new int[40];
+        levelScores[0] = 1;
+        levelScores[4] = 725;
+        var progress = new
+        {
+            Credits = 2_500,
+            StartingFunds = 900,
+            TowerUnlocks = towerUnlocks,
+            LevelScores = levelScores
+        };
+
+        // Act
+        var saveResponse = await Client.PutAsJsonAsync(
+            "/api/games/military-tower-defense/progress", progress);
+        var getResponse = await Client.GetAsync("/api/games/military-tower-defense/progress");
+        var envelope = await ReadResponseAsync<MilitaryTowerDefenseProgressDto?>(getResponse);
+
+        // Assert
+        saveResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        envelope.Data.Should().NotBeNull();
+        envelope.Data!.Credits.Should().Be(progress.Credits);
+        envelope.Data.StartingFunds.Should().Be(progress.StartingFunds);
+        envelope.Data.TowerUnlocks.Should().BeEquivalentTo(progress.TowerUnlocks);
+        envelope.Data.LevelScores.Should().BeEquivalentTo(progress.LevelScores);
+    }
+
+    [Fact]
+    public async Task GetMilitaryTowerDefenseProgress_ShouldNotExposeAnotherUsersProgress_WhenUserChanges()
+    {
+        // Arrange
+        var firstEmail = $"military-progress-first-{Guid.NewGuid():N}@thaix.test";
+        var secondEmail = $"military-progress-second-{Guid.NewGuid():N}@thaix.test";
+        await CreateTestUserAsync(firstEmail);
+        await CreateTestUserAsync(secondEmail);
+        await AuthenticateAsync(firstEmail);
+        var saveResponse = await Client.PutAsJsonAsync(
+            "/api/games/military-tower-defense/progress",
+            new
+            {
+                Credits = 1_200,
+                StartingFunds = 650,
+                TowerUnlocks = new int[20],
+                LevelScores = new int[40]
+            });
+        saveResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Act
+        await AuthenticateAsync(secondEmail);
+        var getResponse = await Client.GetAsync("/api/games/military-tower-defense/progress");
+        var envelope = await ReadResponseAsync<MilitaryTowerDefenseProgressDto?>(getResponse);
+
+        // Assert
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        envelope.Data.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SaveMilitaryTowerDefenseProgress_ShouldReturnBadRequest_WhenProgressIsInvalid()
+    {
+        // Arrange
+        var email = $"military-progress-invalid-{Guid.NewGuid():N}@thaix.test";
+        await CreateTestUserAsync(email);
+        await AuthenticateAsync(email);
+
+        // Act
+        var response = await Client.PutAsJsonAsync(
+            "/api/games/military-tower-defense/progress",
+            new
+            {
+                Credits = -1,
+                StartingFunds = 0,
+                TowerUnlocks = new int[20],
+                LevelScores = new int[40]
+            });
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 
     #endregion
 }
