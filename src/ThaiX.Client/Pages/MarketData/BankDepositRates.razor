@@ -191,10 +191,6 @@
                         </RadzenColumn>
                     </RadzenRow>
 
-                    @if (!string.IsNullOrWhiteSpace(item.Note))
-                    {
-                        <RadzenText TextStyle="TextStyle.Caption" Class="mt-2 mb-0 text-muted">@item.Note</RadzenText>
-                    }
                 </RadzenCard>
             }
         }
@@ -204,7 +200,7 @@
         <RadzenText TextStyle="TextStyle.H5" Class="mb-0">@L[titleKey]</RadzenText>
 
         <div class="w-100 overflow-auto">
-            <RadzenDataGrid Class="@(Viewport.IsTablet ? "responsive-grid" : string.Empty)"
+            <RadzenDataGrid Class="deposit-rates-grid w-100 @(Viewport.IsTablet ? "responsive-grid" : string.Empty)"
                             IsLoading="@_isLoading"
                             AllowFiltering="true"
                             FilterMode="FilterMode.Advanced"
@@ -226,7 +222,7 @@
                                           Property="BankName"
                                           Title="@L[RK.BankDepositRates.Bank]"
                                           Frozen="true"
-                                          Width="200px">
+                                          Width="30%">
                         <Template Context="item">
                             <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
                                 @if (!string.IsNullOrWhiteSpace(item.LogoUrl))
@@ -237,37 +233,29 @@
                             </RadzenStack>
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month1" Title="@L[RK.BankInterestRates.Month1]" Width="110px">
+                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month1" Title="@L[RK.BankInterestRates.Month1]" Width="14%">
                         <Template Context="item">
                             @FormatRate(item.Month1)
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month3" Title="@L[RK.BankInterestRates.Month3]" Width="110px">
+                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month3" Title="@L[RK.BankInterestRates.Month3]" Width="14%">
                         <Template Context="item">
                             @FormatRate(item.Month3)
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month6" Title="@L[RK.BankInterestRates.Month6]" Width="110px">
+                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month6" Title="@L[RK.BankInterestRates.Month6]" Width="14%">
                         <Template Context="item">
                             @FormatRate(item.Month6)
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month9" Title="@L[RK.BankInterestRates.Month9]" Width="110px">
+                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month9" Title="@L[RK.BankInterestRates.Month9]" Width="14%">
                         <Template Context="item">
                             @FormatRate(item.Month9)
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month12" Title="@L[RK.BankInterestRates.Month12]" Width="110px">
+                    <RadzenDataGridColumn TItem="BankDepositRateItemDto" Property="Month12" Title="@L[RK.BankInterestRates.Month12]" Width="14%">
                         <Template Context="item">
                             @FormatRate(item.Month12)
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="BankDepositRateItemDto"
-                                          Property="Note"
-                                          Title="@L[RK.BankDepositRates.Note]"
-                                          Visible="@(!Viewport.IsTablet)">
-                        <Template Context="item">
-                            @(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)
                         </Template>
                     </RadzenDataGridColumn>
                 </Columns>
