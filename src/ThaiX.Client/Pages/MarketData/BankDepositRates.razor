@@ -190,7 +190,6 @@
                             <RadzenText TextStyle="TextStyle.Body2"><strong>@FormatRate(item.Month12)</strong></RadzenText>
                         </RadzenColumn>
                     </RadzenRow>
-
                 </RadzenCard>
             }
         }
@@ -200,7 +199,7 @@
         <RadzenText TextStyle="TextStyle.H5" Class="mb-0">@L[titleKey]</RadzenText>
 
         <div class="w-100 overflow-auto">
-            <RadzenDataGrid Class="deposit-rates-grid w-100 @(Viewport.IsTablet ? "responsive-grid" : string.Empty)"
+            <RadzenDataGrid Class="@(Viewport.IsTablet ? "deposit-rates-grid w-100 responsive-grid" : "deposit-rates-grid w-100")"
                             IsLoading="@_isLoading"
                             AllowFiltering="true"
                             FilterMode="FilterMode.Advanced"
