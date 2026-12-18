@@ -1,0 +1,67 @@
+name: Cleanup Workflow Runs
+
+on:
+  workflow_run:
+    workflows:
+      - ThaiX Production CI/CD
+    types:
+      - completed
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    name: Keep latest 10 runs per workflow
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete older completed workflow runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const keepCount = 10;
+
+            const workflows = await github.paginate(
+              github.rest.actions.listRepoWorkflows,
+              {
+                ...context.repo,
+                per_page: 100
+              }
+            );
+
+            for (const workflow of workflows) {
+              const runs = await github.paginate(
+                github.rest.actions.listWorkflowRuns,
+                {
+                  ...context.repo,
+                  workflow_id: workflow.id,
+                  status: 'completed',
+                  per_page: 100
+                }
+              );
+
+              runs.sort((left, right) =>
+                new Date(right.created_at) - new Date(left.created_at) ||
+                right.id - left.id
+              );
+
+              const runsToDelete = runs.slice(keepCount);
+
+              core.info(
+                `Workflow "${workflow.name}": keeping ${Math.min(runs.length, keepCount)}, deleting ${runsToDelete.length}.`
+              );
+
+              for (const run of runsToDelete) {
+                core.info(
+                  `Deleting run ${run.id} (${run.display_title}, created ${run.created_at}).`
+                );
+
+                await github.rest.actions.deleteWorkflowRun({
+                  ...context.repo,
+                  run_id: run.id
+                });
+              }
+            }
