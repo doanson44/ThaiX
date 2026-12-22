@@ -8,6 +8,6 @@ public sealed class ReorderQuickLinksCommandValidator : AbstractValidator<Reorde
     public ReorderQuickLinksCommandValidator()
     {
         RuleFor(x => x.OrderedIds).NotEmpty().WithErrorCode(ErrorCodes.REQUIRED_FIELD)
-            .Must(ids => ids.Distinct().Count() == ids.Count).WithErrorCode(ErrorCodes.INVALID_FORMAT);
+            .Must(ids => ids is not null && ids.Distinct().Count() == ids.Count).WithErrorCode(ErrorCodes.INVALID_FORMAT);
     }
 }
