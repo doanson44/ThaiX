@@ -155,7 +155,7 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
     {
         // Arrange
         var email = $"quick-links-updater-{Guid.NewGuid():N}@thaix.test";
-        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkWrite, Permissions.QuickLinkRead });
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkWrite });
         await AuthenticateAsync(email, "Test@Pass123");
         var id = await CreateQuickLinkAsync($"Before-{Guid.NewGuid():N}");
 
@@ -166,7 +166,9 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var listResponse = await Client.GetAsync("/api/quick-links/admin");
-        listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        listResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        await AuthenticateWithPermissionAsync(Permissions.QuickLinkRead);
+        listResponse = await Client.GetAsync("/api/quick-links/admin");
         var items = await listResponse.Content.ReadFromJsonAsync<List<QuickLinkResponse>>(JsonOptions);
         items.Should().ContainSingle(x => x.Id == id && x.Title == title);
     }
@@ -213,7 +215,7 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
     {
         // Arrange
         var email = $"quick-links-reorder-{Guid.NewGuid():N}@thaix.test";
-        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkWrite, Permissions.QuickLinkRead });
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkWrite });
         await AuthenticateAsync(email, "Test@Pass123");
         var firstId = await CreateQuickLinkAsync($"First-{Guid.NewGuid():N}");
         var secondId = await CreateQuickLinkAsync($"Second-{Guid.NewGuid():N}");
@@ -228,11 +230,12 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
         orderedIds.Insert(1, firstId);
         var response = await Client.PutAsJsonAsync("/api/quick-links/reorder", new
         {
-            OrderedIds = orderedIds
+            OrderedIds = new[] { secondId, firstId }
         });
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        await AuthenticateWithPermissionAsync(Permissions.QuickLinkRead);
         var listResponse = await Client.GetAsync("/api/quick-links/admin");
         var items = await listResponse.Content.ReadFromJsonAsync<List<QuickLinkResponse>>(JsonOptions);
         items.Should().NotBeNull();
@@ -311,7 +314,7 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
     {
         // Arrange
         var email = $"quick-links-deleter-{Guid.NewGuid():N}@thaix.test";
-        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkDelete, Permissions.QuickLinkWrite });
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkDelete });
         await AuthenticateAsync(email, "Test@Pass123");
         var id = await CreateQuickLinkAsync($"Delete-{Guid.NewGuid():N}");
 
@@ -409,6 +412,13 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
         response.EnsureSuccessStatusCode();
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("id").GetGuid();
+    }
+
+    private async Task AuthenticateWithPermissionAsync(string permission)
+    {
+        var email = $"quick-links-extra-{Guid.NewGuid():N}@thaix.test";
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { permission });
+        await AuthenticateAsync(email, "Test@Pass123");
     }
 
     private static object ValidRequest(string? title = null, bool isActive = true) => new
