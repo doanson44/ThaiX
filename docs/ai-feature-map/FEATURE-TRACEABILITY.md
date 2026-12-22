@@ -23,6 +23,7 @@ Use this document to find likely implementation paths, then inspect source and t
 | Lottery | Pages/MarketData/Power655Analysis.razor | LotteryEndpoints.cs | Features/Lottery/ | Aggregates/Lottery/ |
 | Blog | Pages/Admin/Blog/, Pages/Public/Blog/ | Blog post/category/tag/AI endpoints | Features/Blog/ | Aggregates/Blog/ |
 | Public HTML | Pages/Admin/PublicHtmlPages.razor | PublicHtmlEndpoints.cs | Features/PublicHtml/ | Aggregates/PublicHtml/ |
+| Quick Links | Pages/Admin/QuickLinks.razor, Pages/Public/QuickLinks.razor | QuickLinkEndpoints.cs | Features/QuickLinks/ | Aggregates/QuickLinks/ |
 | Resume | Pages/Administration/ResumeEditor.razor, Pages/Public/Resume.razor | ResumeEndpoints.cs, ResumeAiEndpoints.cs | Features/Resumes/ | Aggregates/Resumes/ |
 | JSON Bins | Pages/Admin/JsonBins/, Pages/Public/JsonBinShareView.razor | JsonBinEndpoints.cs, JsonBinPublicEndpoints.cs | Features/JsonBins/ | Aggregates/JsonBin/ |
 | Authentication | Pages/Auth/ | AuthenticationEndpoints.cs, account/token endpoints | Features/Authentication/ | Identity boundary is Infrastructure |

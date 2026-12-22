@@ -20,6 +20,7 @@ using ThaiX.Domain.Aggregates.Outbox;
 using ThaiX.Domain.Aggregates.Portfolios;
 using ThaiX.Domain.Aggregates.PriceAlerts;
 using ThaiX.Domain.Aggregates.PublicHtml;
+using ThaiX.Domain.Aggregates.QuickLinks;
 using ThaiX.Domain.Aggregates.Resumes;
 using ThaiX.Domain.Aggregates.TcbsTop10;
 using ThaiX.Domain.Aggregates.TradingSuggestions;
@@ -190,6 +191,7 @@ public interface IApplicationDbContext
     /// <summary>Notes for the note-taking feature.</summary>
     DbSet<Note> Notes { get; }
     DbSet<PublicHtmlPage> PublicHtmlPages { get; }
+    DbSet<QuickLink> QuickLinks { get; }
 
 
     /// <summary>Notifications created by domain/application events.</summary>

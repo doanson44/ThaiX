@@ -20,6 +20,7 @@ using ThaiX.Domain.Aggregates.Notifications.ValueObjects;
 using ThaiX.Domain.Aggregates.Outbox;
 using ThaiX.Domain.Aggregates.Portfolios;
 using ThaiX.Domain.Aggregates.PriceAlerts;
+using ThaiX.Domain.Aggregates.QuickLinks;
 using ThaiX.Domain.Aggregates.Resumes;
 using ThaiX.Domain.Aggregates.TcbsTop10;
 using ThaiX.Domain.Aggregates.TradingSuggestions;
@@ -80,6 +81,7 @@ public sealed class TestApplicationDbContext : DbContext, IApplicationDbContext
     DbSet<PositionTransaction> IApplicationDbContext.PositionTransactions => Set<PositionTransaction>();
     DbSet<Note> IApplicationDbContext.Notes => Set<Note>();
     DbSet<ThaiX.Domain.Aggregates.PublicHtml.PublicHtmlPage> IApplicationDbContext.PublicHtmlPages => Set<ThaiX.Domain.Aggregates.PublicHtml.PublicHtmlPage>();
+    DbSet<QuickLink> IApplicationDbContext.QuickLinks => Set<QuickLink>();
     DbSet<ResumeProfile> IApplicationDbContext.ResumeProfiles => Set<ResumeProfile>();
     DbSet<Post> IApplicationDbContext.Posts => Set<Post>();
     DbSet<ThaiX.Domain.Aggregates.Blog.Category> IApplicationDbContext.Categories => Set<ThaiX.Domain.Aggregates.Blog.Category>();

@@ -2423,4 +2423,28 @@
   <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Tỷ lệ funding</value></data>
   <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Thời điểm funding tiếp theo</value></data>
   <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Mở trang TCBS Potential Stocks</value></data>
+  <data name="Menu.QuickLinks" xml:space="preserve"><value>Liên kết nhanh</value></data>
+  <data name="QuickLinks.Title" xml:space="preserve"><value>Liên kết nhanh</value></data>
+  <data name="QuickLinks.Description" xml:space="preserve"><value>Quản lý và truy cập các liên kết thường dùng.</value></data>
+  <data name="QuickLinks.Search" xml:space="preserve"><value>Tìm liên kết nhanh...</value></data>
+  <data name="QuickLinks.Empty" xml:space="preserve"><value>Chưa có liên kết nhanh nào.</value></data>
+  <data name="QuickLinks.NoResults" xml:space="preserve"><value>Không tìm thấy liên kết phù hợp.</value></data>
+  <data name="QuickLinks.Add" xml:space="preserve"><value>Thêm liên kết</value></data>
+  <data name="QuickLinks.Edit" xml:space="preserve"><value>Sửa</value></data>
+  <data name="QuickLinks.Delete" xml:space="preserve"><value>Xóa</value></data>
+  <data name="QuickLinks.DeleteConfirm" xml:space="preserve"><value>Bạn có chắc chắn muốn xóa liên kết này không?</value></data>
+  <data name="QuickLinks.TitleLabel" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="QuickLinks.UrlLabel" xml:space="preserve"><value>URL</value></data>
+  <data name="QuickLinks.DescriptionLabel" xml:space="preserve"><value>Mô tả</value></data>
+  <data name="QuickLinks.Active" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="QuickLinks.Inactive" xml:space="preserve"><value>Đang tắt</value></data>
+  <data name="QuickLinks.Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="QuickLinks.Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="QuickLinks.LoadFailed" xml:space="preserve"><value>Không thể tải danh sách liên kết.</value></data>
+  <data name="QuickLinks.SaveFailed" xml:space="preserve"><value>Không thể lưu liên kết.</value></data>
+  <data name="QuickLinks.DeleteFailed" xml:space="preserve"><value>Không thể xóa liên kết.</value></data>
+  <data name="QuickLinks.ReorderFailed" xml:space="preserve"><value>Không thể lưu thứ tự mới.</value></data>
+  <data name="QuickLinks.SaveSuccess" xml:space="preserve"><value>Đã lưu liên kết.</value></data>
+  <data name="QuickLinks.DeleteSuccess" xml:space="preserve"><value>Đã xóa liên kết.</value></data>
+  <data name="QuickLinks.DragHint" xml:space="preserve"><value>Kéo thả liên kết để thay đổi thứ tự. Xóa nội dung tìm kiếm trước khi sắp xếp.</value></data>
 </root>

@@ -3,6 +3,7 @@
 
 <RadzenPanelMenu class="h-100">
     <RadzenPanelMenuItem Path="/" ><Template><span class="tx-nav-item"><ThaiXIcon Name="home" /><span>@L[RK.Menu.Home]</span></span></Template></RadzenPanelMenuItem>
+    <RadzenPanelMenuItem Path="quick-links"><Template><span class="tx-nav-item"><ThaiXIcon Name="link" /><span>@L[RK.Menu.QuickLinks]</span></span></Template></RadzenPanelMenuItem>
     <RadzenPanelMenuItem Path="blog" ><Template><span class="tx-nav-item"><ThaiXIcon Name="document" /><span>@L[RK.Blog.Public.ListTitle]</span></span></Template></RadzenPanelMenuItem>
     <RadzenPanelMenuItem Path="tools" ><Template><span class="tx-nav-item"><ThaiXIcon Name="settings" /><span>@L[RK.Menu.Tools]</span></span></Template></RadzenPanelMenuItem>
     <RadzenPanelMenuItem Path="games" ><Template><span class="tx-nav-item"><ThaiXIcon Name="gamepad" /><span>@L[RK.Games.Title]</span></span></Template></RadzenPanelMenuItem>
@@ -148,7 +149,8 @@
                 || auth.User.HasClaim("scope", PermissionNames.SystemViewLogs)
                 || auth.User.HasClaim("scope", PermissionNames.ResumeWrite)
                 || auth.User.HasClaim("scope", PermissionNames.JsonBinRead)
-                || auth.User.HasClaim("scope", PermissionNames.FileRead))
+                || auth.User.HasClaim("scope", PermissionNames.FileRead)
+                || auth.User.HasClaim("scope", PermissionNames.QuickLinkRead))
             {
                 <RadzenPanelMenuItem Expanded="false"><Template><span class="tx-nav-item"><ThaiXIcon Name="settings" /><span>@L[RK.Menu.Administration]</span></span></Template>
                     <ChildContent>
@@ -169,6 +171,10 @@
                     @if (auth.User.HasClaim("scope", PermissionNames.JsonBinRead))
                     {
                         <RadzenPanelMenuItem Path="admin/json-bins" ><Template><span class="tx-nav-item"><ThaiXIcon Name="database" /><span>@L[RK.Menu.JsonBins]</span></span></Template></RadzenPanelMenuItem>
+                    }
+                    @if (auth.User.HasClaim("scope", PermissionNames.QuickLinkRead))
+                    {
+                        <RadzenPanelMenuItem Path="admin/quick-links"><Template><span class="tx-nav-item"><ThaiXIcon Name="link" /><span>@L[RK.Menu.QuickLinks]</span></span></Template></RadzenPanelMenuItem>
                     }
                     @if (auth.User.HasClaim("scope", PermissionNames.FileRead))
                     {

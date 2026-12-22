@@ -276,6 +276,7 @@ public static class WebApplicationExtensions
         app.MapJsonBinPublicEndpoints();
         app.MapGameEndpoints();
         app.MapPublicHtmlEndpoints();
+        app.MapQuickLinkEndpoints();
         app.MapExpenseTrackerEndpoints();
         app.MapAgentDiscoveryEndpoints();
         app.MapAgentDiscoveryMetadataEndpoints();

@@ -2423,4 +2423,28 @@
   <data name="Bybit.ContractTickers.FundingRate" xml:space="preserve"><value>Funding Rate</value></data>
   <data name="Bybit.ContractTickers.NextFundingTime" xml:space="preserve"><value>Next Funding Time</value></data>
   <data name="TcbsTop10.OpenPotentialStocksPage" xml:space="preserve"><value>Open TCBS Potential Stocks</value></data>
+  <data name="Menu.QuickLinks" xml:space="preserve"><value>Quick Links</value></data>
+  <data name="QuickLinks.Title" xml:space="preserve"><value>Quick Links</value></data>
+  <data name="QuickLinks.Description" xml:space="preserve"><value>Manage and access frequently used links.</value></data>
+  <data name="QuickLinks.Search" xml:space="preserve"><value>Search quick links...</value></data>
+  <data name="QuickLinks.Empty" xml:space="preserve"><value>No quick links have been added yet.</value></data>
+  <data name="QuickLinks.NoResults" xml:space="preserve"><value>No quick links match your search.</value></data>
+  <data name="QuickLinks.Add" xml:space="preserve"><value>Add link</value></data>
+  <data name="QuickLinks.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="QuickLinks.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="QuickLinks.DeleteConfirm" xml:space="preserve"><value>Delete this quick link?</value></data>
+  <data name="QuickLinks.TitleLabel" xml:space="preserve"><value>Title</value></data>
+  <data name="QuickLinks.UrlLabel" xml:space="preserve"><value>URL</value></data>
+  <data name="QuickLinks.DescriptionLabel" xml:space="preserve"><value>Description</value></data>
+  <data name="QuickLinks.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="QuickLinks.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="QuickLinks.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="QuickLinks.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="QuickLinks.LoadFailed" xml:space="preserve"><value>Could not load quick links.</value></data>
+  <data name="QuickLinks.SaveFailed" xml:space="preserve"><value>Could not save the quick link.</value></data>
+  <data name="QuickLinks.DeleteFailed" xml:space="preserve"><value>Could not delete the quick link.</value></data>
+  <data name="QuickLinks.ReorderFailed" xml:space="preserve"><value>Could not save the new order.</value></data>
+  <data name="QuickLinks.SaveSuccess" xml:space="preserve"><value>Quick link saved.</value></data>
+  <data name="QuickLinks.DeleteSuccess" xml:space="preserve"><value>Quick link deleted.</value></data>
+  <data name="QuickLinks.DragHint" xml:space="preserve"><value>Drag and drop links to change their order. Clear the search field to reorder.</value></data>
 </root>
