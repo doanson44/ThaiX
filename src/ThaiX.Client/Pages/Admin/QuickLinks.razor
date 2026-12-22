@@ -1,6 +1,5 @@
 @page "/admin/quick-links"
 @attribute [Authorize(Policy = PermissionNames.QuickLinkRead)]
-@using System.ComponentModel.DataAnnotations
 @using ThaiX.Client.Constants
 @using ThaiX.Client.Models.QuickLinks
 @using ThaiX.Client.Services.QuickLinks
@@ -23,17 +22,14 @@
     </div>
 
     <EditForm Model="_form" OnValidSubmit="SaveAsync" class="card card-body mb-3">
-        <DataAnnotationsValidator />
         <div class="row g-2">
             <div class="col-12 col-md-6">
                 <label class="form-label">@L[RK.QuickLinks.TitleLabel]</label>
-                <InputText class="form-control" @bind-Value="_form.Title" maxlength="150" />
-                <ValidationMessage For="@(() => _form.Title)" />
+                <InputText class="form-control" @bind-Value="_form.Title" maxlength="150" required />
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label">@L[RK.QuickLinks.UrlLabel]</label>
-                <InputText class="form-control" @bind-Value="_form.Url" maxlength="2048" />
-                <ValidationMessage For="@(() => _form.Url)" />
+                <InputText class="form-control" @bind-Value="_form.Url" maxlength="2048" required />
             </div>
             <div class="col-12">
                 <label class="form-label">@L[RK.QuickLinks.DescriptionLabel]</label>
@@ -79,7 +75,7 @@
                          @ondragover:preventDefault
                          @ondrop="() => DropAsync(link.Id)">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="text-muted" aria-hidden="true">⠿</span>
+                        <span class="text-muted" aria-hidden="true"><ThaiXIcon Name="drag_indicator" /></span>
                         <div>
                             <div class="fw-semibold">@link.Title</div>
                             <div class="small text-muted text-break">@link.Url</div>
@@ -268,16 +264,10 @@
 
     private sealed class QuickLinkForm
     {
-        [Required]
-        [StringLength(150)]
         public string Title { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(2048)]
-        [Url]
         public string Url { get; set; } = string.Empty;
 
-        [StringLength(500)]
         public string Description { get; set; } = string.Empty;
 
         public bool IsActive { get; set; } = true;

@@ -29,14 +29,28 @@ public static class QuickLinkEndpoints
 
         group.MapPut("/{id:guid}", async (Guid id, [FromBody] SaveQuickLinkRequest request, ISender sender, CancellationToken ct) =>
         {
-            var linkId = await sender.Send(new SaveQuickLinkCommand(id, request.Title, request.Url, request.Description, request.IsActive), ct);
-            return Results.Ok(new { id = linkId });
+            try
+            {
+                var linkId = await sender.Send(new SaveQuickLinkCommand(id, request.Title, request.Url, request.Description, request.IsActive), ct);
+                return Results.Ok(new { id = linkId });
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
         }).RequireAuthorization(Permissions.QuickLinkWrite);
 
         group.MapPut("/reorder", async ([FromBody] ReorderQuickLinksRequest request, ISender sender, CancellationToken ct) =>
         {
-            await sender.Send(new ReorderQuickLinksCommand(request.OrderedIds), ct);
-            return Results.NoContent();
+            try
+            {
+                await sender.Send(new ReorderQuickLinksCommand(request.OrderedIds), ct);
+                return Results.NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.Conflict();
+            }
         }).RequireAuthorization(Permissions.QuickLinkWrite);
 
         group.MapDelete("/{id:guid}", async (Guid id, ISender sender, CancellationToken ct) =>
