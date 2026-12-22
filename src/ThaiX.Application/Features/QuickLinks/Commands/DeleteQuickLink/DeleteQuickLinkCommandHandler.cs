@@ -12,7 +12,7 @@ public sealed class DeleteQuickLinkCommandHandler(IApplicationDbContext dbContex
         var link = await dbContext.QuickLinks.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
         if (link is null)
             return request.Id;
-        link.Delete();
+        link.SoftDelete();
         await dbContext.SaveChangesAsync(cancellationToken);
         return request.Id;
     }

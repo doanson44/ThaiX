@@ -61,6 +61,7 @@
     private IEnumerable<QuickLinkDto> FilteredLinks =>
         _links.Where(x => string.IsNullOrWhiteSpace(_searchTerm) ||
             x.Title.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            x.Url.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
             (x.Description?.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
 
     protected override async Task OnInitializedAsync()

@@ -41,5 +41,5 @@ public sealed class QuickLink : BaseAuditableEntity
         SortOrder = sortOrder;
     }
 
-    public void Delete() => base.Delete();
+    public void SoftDelete() => base.Delete();
 }
