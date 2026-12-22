@@ -70,6 +70,11 @@ public sealed partial class DemoResponseFactory
             return await HandleGamesAsync(method, path, query, request, cancellationToken);
         }
 
+        if (path.StartsWith("api/quick-links", StringComparison.OrdinalIgnoreCase))
+        {
+            return await HandleQuickLinksAsync(method, path, request, cancellationToken);
+        }
+
         if (path.StartsWith("api/public-html", StringComparison.OrdinalIgnoreCase))
         {
             return await HandlePublicHtmlAsync(method, path, request, cancellationToken);

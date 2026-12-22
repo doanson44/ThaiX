@@ -13,6 +13,7 @@ using ThaiX.Client.Models.Notifications;
 using ThaiX.Client.Models.Portfolios;
 using ThaiX.Client.Models.PriceAlerts;
 using ThaiX.Client.Models.PublicHtml;
+using ThaiX.Client.Models.QuickLinks;
 using ThaiX.Client.Models.Resumes;
 using ThaiX.Client.Models.Trading;
 using ThaiX.Client.Models.Users;
@@ -48,6 +49,11 @@ public sealed class DemoSessionStore
     public List<PostListItemDto> BlogPosts { get; } = [];
     public List<PublishedPostListItemDto> PublishedPosts { get; } = [];
     public List<PublicHtmlPageModel> PublicHtmlPages { get; } = [];
+    public List<QuickLinkDto> QuickLinks { get; } =
+    [
+        new(Guid.NewGuid(), "ThaiX Documentation", "https://github.com/doanson44/ThaiX", "Project repository", 0, true),
+        new(Guid.NewGuid(), "Microsoft Learn", "https://learn.microsoft.com/dotnet/", "Official .NET documentation", 1, true)
+    ];
     public List<TagDto> BlogTags { get; } = [];
     public List<CategoryDto> BlogCategories { get; } = [];
     public List<NotificationScheduleListItemDto> NotificationSchedules { get; } = [];

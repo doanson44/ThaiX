@@ -14,6 +14,8 @@ public sealed class SaveQuickLinkCommandHandler(IApplicationDbContext dbContext)
         if (request.Id is null)
         {
             link = QuickLink.Create(request.Title, request.Url, request.Description);
+            var lastSortOrder = await dbContext.QuickLinks.MaxAsync(x => (int?)x.SortOrder, cancellationToken) ?? -1;
+            link.SetSortOrder(lastSortOrder + 1);
             dbContext.QuickLinks.Add(link);
         }
         else
