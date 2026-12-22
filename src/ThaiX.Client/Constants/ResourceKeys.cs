@@ -427,7 +427,6 @@ public static class ResourceKeys
         public const string SaveSuccess = "QuickLinks.SaveSuccess";
         public const string DeleteSuccess = "QuickLinks.DeleteSuccess";
         public const string DragHint = "QuickLinks.DragHint";
-        public const string OpenLink = "QuickLinks.OpenLink";
     }
 
     public static class PublicHtmlPages
