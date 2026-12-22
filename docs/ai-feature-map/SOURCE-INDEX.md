@@ -35,12 +35,12 @@
 AssetPositions, Authentication, Blog, BotCommands, Contacts, CredentialAccounts,
 DeveloperTools, ExpenseTracker, ExternalData, Files, Games, Identity, JsonBins,
 Lottery, MarketScanner, MasterData, Notes, Notifications, Portfolios, PriceAlerts,
-PublicHtml, Resumes, SystemLogs, TcbsTop10, Trading, Users.
+PublicHtml, QuickLinks, Resumes, SystemLogs, TcbsTop10, Trading, Users.
 
 ## Domain aggregate folders
 ApiClient, AssetPositions, Blog, ChainBroker, ContactImport, Contacts, CredentialAccounts,
 ExpenseTracker, JsonBin, Lottery, MarketData, MarketScanner, MasterData, Notes,
-Notifications, Outbox, Portfolios, PriceAlerts, PublicHtml, Resumes, TcbsTop10,
+Notifications, Outbox, Portfolios, PriceAlerts, PublicHtml, QuickLinks, Resumes, TcbsTop10,
 TradingSuggestions.
 
 Application feature folders and Domain aggregate folders are not one-to-one. Identity is an Infrastructure boundary; do not model ApplicationUser as a Domain aggregate.
@@ -78,6 +78,7 @@ PortfolioEndpoints.cs
 PriceAlertEndpoints.cs
 PublicConfigurationEndpoints.cs
 PublicHtmlEndpoints.cs
+QuickLinkEndpoints.cs
 ResumeAiEndpoints.cs
 ResumeEndpoints.cs
 SavingPositionEndpoints.cs
@@ -108,7 +109,7 @@ MarketResearch, MasterData, Notification, Portfolio, Public, Security and Tools.
 Ai, Api, ApiClients, AssetPositions, Auth, Blog, Breadcrumb, Caching, Contacts,
 CredentialAccounts, ExpenseTracker, ExternalData, Files, Games, Http, JsonBins,
 Lottery, MarketData, MarketScanner, MasterData, Notes, Notifications, Portfolios,
-PriceAlerts, PublicHtml, Resumes, Slack, Tools, Ui and Users.
+PriceAlerts, PublicHtml, QuickLinks, Resumes, Slack, Tools, Ui and Users.
 
 ## Constants and contracts
 - Server permissions: src/ThaiX.Domain/Common/Constants/Permissions.cs.
