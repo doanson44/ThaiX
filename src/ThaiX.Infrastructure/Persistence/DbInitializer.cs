@@ -111,43 +111,55 @@ public static class DbInitializer
             }
 
             logger.LogInformation("Admin user created successfully");
-
-            // Assign Admin role
-            await userManager.AddToRoleAsync(adminUser, "Admin");
-            logger.LogInformation("Admin user assigned to Admin role");
-
-            // Add all permissions as claims
-            var permissions = Domain.Common.Constants.Permissions.GetAdminPermissions();
-            var permissionClaims = permissions.Select(p => new Claim(ClaimTypeConstants.Permission, p));
-
-            await userManager.AddClaimsAsync(adminUser, permissionClaims);
-            logger.LogInformation("Admin user permissions synchronized ({Count} permissions)", permissions.Count);
         }
         else
         {
             logger.LogInformation("Admin user already exists");
-
-            // Update existing admin user permissions
-            var existingClaims = await userManager.GetClaimsAsync(adminUser);
-            var existingPermissions = existingClaims
-                .Where(c => c.Type == ClaimTypeConstants.Permission)
-                .Select(c => c.Value)
-                .ToHashSet();
-
-            var allPermissions = Domain.Common.Constants.Permissions.GetAdminPermissions();
-
-            // Add missing permissions
-            var missingPermissions = allPermissions
-                .Where(p => !existingPermissions.Contains(p))
-                .Select(p => new Claim(ClaimTypeConstants.Permission, p))
-                .ToList();
-
-            if (missingPermissions.Any())
-            {
-                await userManager.AddClaimsAsync(adminUser, missingPermissions);
-                logger.LogInformation("Added {Count} missing permissions to admin user", missingPermissions.Count);
-            }
         }
+
+        // Ensure the configured admin account always has the Admin role.
+        if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+        {
+            var roleResult = await userManager.AddToRoleAsync(adminUser, "Admin");
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to assign Admin role: {string.Join(", ", roleResult.Errors.Select(e => e.Description))}");
+            }
+
+            logger.LogInformation("Admin user assigned to Admin role");
+        }
+
+        // Synchronize all current system permissions for both new and existing admin accounts.
+        var allPermissions = Domain.Common.Constants.Permissions.GetAdminPermissions();
+        var existingClaims = await userManager.GetClaimsAsync(adminUser);
+        var existingPermissions = existingClaims
+            .Where(c => c.Type == ClaimTypeConstants.Permission)
+            .Select(c => c.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var missingPermissions = allPermissions
+            .Where(permission => !existingPermissions.Contains(permission))
+            .Select(permission => new Claim(ClaimTypeConstants.Permission, permission))
+            .ToList();
+
+        if (missingPermissions.Count > 0)
+        {
+            var claimsResult = await userManager.AddClaimsAsync(adminUser, missingPermissions);
+            if (!claimsResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Failed to synchronize admin permissions: {string.Join(", ", claimsResult.Errors.Select(e => e.Description))}");
+            }
+
+            logger.LogInformation(
+                "Added {Count} missing permissions to admin user",
+                missingPermissions.Count);
+        }
+
+        logger.LogInformation(
+            "Admin user permission synchronization completed ({Count} permissions)",
+            allPermissions.Count);
     }
 
     // MariaDB 10.10+ returns NULL for uca1400_* collations (MDEV-27009), which crashes

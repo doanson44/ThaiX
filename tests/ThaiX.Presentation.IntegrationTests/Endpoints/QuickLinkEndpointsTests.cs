@@ -279,6 +279,25 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task ReorderQuickLinks_WithDuplicateIds_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var email = $"quick-links-reorder-duplicate-{Guid.NewGuid():N}@thaix.test";
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkWrite });
+        await AuthenticateAsync(email, "Test@Pass123");
+        var id = await CreateQuickLinkAsync($"Duplicate-{Guid.NewGuid():N}");
+
+        // Act
+        var response = await Client.PutAsJsonAsync("/api/quick-links/reorder", new
+        {
+            OrderedIds = new[] { id, id }
+        });
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task DeleteQuickLink_WhenNotAuthenticated_ShouldReturnUnauthorized()
     {
         // Arrange

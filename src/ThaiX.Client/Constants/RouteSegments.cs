@@ -83,6 +83,9 @@ public static class RouteSegments
     // Games
     public const string Games = "games";
 
+    // Quick Links
+    public const string QuickLinks = "quick-links";
+
     // Administration
     public const string Admin = "admin";
     public const string Users = "admin/users";
@@ -90,6 +93,7 @@ public static class RouteSegments
     public const string AiTester = "admin/ai-tester";
     public const string SystemLogs = "admin/system-logs";
     public const string JsonBins = "admin/json-bins";
+    public const string AdminQuickLinks = "admin/quick-links";
     public const string JsonBinCreate = "admin/json-bins/create";
     public const string JsonBinEdit = "admin/json-bins/{Id:guid}";
     public const string JsonBinSharePublic = "public/json-bins/share/{Token}";
