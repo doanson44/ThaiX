@@ -1,0 +1,81 @@
+@page "/quick-links"
+@using ThaiX.Client.Models.QuickLinks
+@using ThaiX.Client.Services.QuickLinks
+@using RK = ThaiX.Client.Constants.ResourceKeys
+@inject IQuickLinkService QuickLinkService
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L[RK.QuickLinks.Title] - ThaiX</PageTitle>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="h3 mb-1">@L[RK.QuickLinks.Title]</h1>
+        <p class="text-muted mb-0">@L[RK.QuickLinks.Description]</p>
+    </div>
+
+    <div class="mb-3">
+        <input class="form-control" @bind="_searchTerm" @bind:event="oninput"
+               placeholder="@L[RK.QuickLinks.Search]" aria-label="@L[RK.QuickLinks.Search]" />
+    </div>
+
+    @if (_isLoading)
+    {
+        <div class="text-center py-5"><div class="spinner-border" role="status"></div></div>
+    }
+    else if (_loadFailed)
+    {
+        <p class="text-danger">@L[RK.QuickLinks.LoadFailed]</p>
+    }
+    else if (_links.Count == 0)
+    {
+        <p class="text-muted">@L[RK.QuickLinks.Empty]</p>
+    }
+    else if (!FilteredLinks.Any())
+    {
+        <p class="text-muted">@L[RK.QuickLinks.NoResults]</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var link in FilteredLinks)
+            {
+                <a class="list-group-item list-group-item-action py-3" href="@link.Url"
+                   target="_blank" rel="noopener noreferrer">
+                    <div class="fw-semibold">@link.Title</div>
+                    @if (!string.IsNullOrWhiteSpace(link.Description))
+                    {
+                        <div class="small text-muted mt-1">@link.Description</div>
+                    }
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<QuickLinkDto> _links = [];
+    private string _searchTerm = string.Empty;
+    private bool _isLoading = true;
+    private bool _loadFailed;
+
+    private IEnumerable<QuickLinkDto> FilteredLinks =>
+        _links.Where(x => string.IsNullOrWhiteSpace(_searchTerm) ||
+            x.Title.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            (x.Description?.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _links = await QuickLinkService.GetPublicAsync();
+        }
+        catch
+        {
+            _loadFailed = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

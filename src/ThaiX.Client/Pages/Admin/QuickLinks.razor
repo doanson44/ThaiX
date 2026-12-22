@@ -1,0 +1,285 @@
+@page "/admin/quick-links"
+@attribute [Authorize(Policy = PermissionNames.QuickLinkRead)]
+@using System.ComponentModel.DataAnnotations
+@using ThaiX.Client.Constants
+@using ThaiX.Client.Models.QuickLinks
+@using ThaiX.Client.Services.QuickLinks
+@using RK = ThaiX.Client.Constants.ResourceKeys
+@inject IQuickLinkService QuickLinkService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject DialogService DialogService
+@inject NotificationService NotificationService
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L[RK.QuickLinks.Title] - ThaiX</PageTitle>
+
+<div class="container-fluid py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">@L[RK.QuickLinks.Title]</h1>
+            <p class="text-muted mb-0">@L[RK.QuickLinks.Description]</p>
+        </div>
+        <button class="btn btn-primary" type="button" @onclick="BeginCreate">@L[RK.QuickLinks.Add]</button>
+    </div>
+
+    <EditForm Model="_form" OnValidSubmit="SaveAsync" class="card card-body mb-3">
+        <DataAnnotationsValidator />
+        <div class="row g-2">
+            <div class="col-12 col-md-6">
+                <label class="form-label">@L[RK.QuickLinks.TitleLabel]</label>
+                <InputText class="form-control" @bind-Value="_form.Title" maxlength="150" />
+                <ValidationMessage For="@(() => _form.Title)" />
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label">@L[RK.QuickLinks.UrlLabel]</label>
+                <InputText class="form-control" @bind-Value="_form.Url" maxlength="2048" />
+                <ValidationMessage For="@(() => _form.Url)" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">@L[RK.QuickLinks.DescriptionLabel]</label>
+                <InputTextArea class="form-control" @bind-Value="_form.Description" maxlength="500" />
+            </div>
+            <div class="col-12">
+                <label class="form-check-label">
+                    <InputCheckbox class="form-check-input me-2" @bind-Value="_form.IsActive" />
+                    @L[RK.QuickLinks.Active]
+                </label>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit" disabled="@_isSubmitting">@L[RK.QuickLinks.Save]</button>
+                <button class="btn btn-outline-secondary" type="button" @onclick="CancelEdit" disabled="@_isSubmitting">@L[RK.QuickLinks.Cancel]</button>
+            </div>
+        </div>
+    </EditForm>
+
+    <input class="form-control mb-3" @bind="_searchTerm" @bind:event="oninput"
+           placeholder="@L[RK.QuickLinks.Search]" aria-label="@L[RK.QuickLinks.Search]" />
+
+    @if (_isLoading)
+    {
+        <div class="text-center py-4"><div class="spinner-border" role="status"></div></div>
+    }
+    else if (_links.Count == 0)
+    {
+        <p class="text-muted">@L[RK.QuickLinks.Empty]</p>
+    }
+    else if (!FilteredLinks.Any())
+    {
+        <p class="text-muted">@L[RK.QuickLinks.NoResults]</p>
+    }
+    else
+    {
+        <p class="small text-muted">@L[RK.QuickLinks.DragHint]</p>
+        <div class="list-group">
+            @foreach (var link in FilteredLinks)
+            {
+                <article class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2"
+                         draggable="@CanReorder"
+                         @ondragstart="() => StartDrag(link.Id)"
+                         @ondragover:preventDefault
+                         @ondrop="() => DropAsync(link.Id)">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted" aria-hidden="true">⠿</span>
+                        <div>
+                            <div class="fw-semibold">@link.Title</div>
+                            <div class="small text-muted text-break">@link.Url</div>
+                            @if (!string.IsNullOrWhiteSpace(link.Description))
+                            {
+                                <div class="small text-muted">@link.Description</div>
+                            }
+                            <span class="badge @(link.IsActive ? "text-bg-success" : "text-bg-secondary")">
+                                @(link.IsActive ? L[RK.QuickLinks.Active] : L[RK.QuickLinks.Inactive])
+                            </span>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="() => BeginEdit(link)">@L[RK.QuickLinks.Edit]</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="() => ToggleActiveAsync(link)">
+                            @(link.IsActive ? L[RK.QuickLinks.Inactive] : L[RK.QuickLinks.Active])
+                        </button>
+                        @if (_canDelete)
+                        {
+                            <button class="btn btn-sm btn-outline-danger" type="button" @onclick="() => DeleteAsync(link)">@L[RK.QuickLinks.Delete]</button>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly QuickLinkForm _form = new();
+    private List<QuickLinkDto> _links = [];
+    private string _searchTerm = string.Empty;
+    private Guid? _editingId;
+    private Guid? _draggedId;
+    private bool _isLoading = true;
+    private bool _isSubmitting;
+    private bool _canDelete;
+
+    private bool CanReorder => string.IsNullOrWhiteSpace(_searchTerm);
+
+    private IEnumerable<QuickLinkDto> FilteredLinks =>
+        _links.Where(x => string.IsNullOrWhiteSpace(_searchTerm) ||
+            x.Title.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            x.Url.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            (x.Description?.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _canDelete = state.User.HasClaim("scope", PermissionNames.QuickLinkDelete);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            _links = (await QuickLinkService.GetAdminAsync()).ToList();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.QuickLinks.LoadFailed]);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void BeginCreate()
+    {
+        _editingId = null;
+        ResetForm();
+    }
+
+    private void BeginEdit(QuickLinkDto link)
+    {
+        _editingId = link.Id;
+        _form.Title = link.Title;
+        _form.Url = link.Url;
+        _form.Description = link.Description ?? string.Empty;
+        _form.IsActive = link.IsActive;
+    }
+
+    private void CancelEdit()
+    {
+        _editingId = null;
+        ResetForm();
+    }
+
+    private void ResetForm()
+    {
+        _form.Title = string.Empty;
+        _form.Url = string.Empty;
+        _form.Description = string.Empty;
+        _form.IsActive = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        _isSubmitting = true;
+        try
+        {
+            await QuickLinkService.SaveAsync(_editingId,
+                new QuickLinkInput(_form.Title, _form.Url, _form.Description, _form.IsActive));
+            NotificationService.Notify(NotificationSeverity.Success, L[RK.QuickLinks.SaveSuccess]);
+            CancelEdit();
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.QuickLinks.SaveFailed]);
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private async Task ToggleActiveAsync(QuickLinkDto link)
+    {
+        try
+        {
+            await QuickLinkService.SaveAsync(link.Id,
+                new QuickLinkInput(link.Title, link.Url, link.Description, !link.IsActive));
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.QuickLinks.SaveFailed]);
+        }
+    }
+
+    private void StartDrag(Guid id)
+    {
+        if (CanReorder)
+            _draggedId = id;
+    }
+
+    private async Task DropAsync(Guid targetId)
+    {
+        if (!CanReorder || _draggedId is null || _draggedId == targetId)
+            return;
+
+        var sourceIndex = _links.FindIndex(x => x.Id == _draggedId.Value);
+        var targetIndex = _links.FindIndex(x => x.Id == targetId);
+        if (sourceIndex < 0 || targetIndex < 0)
+            return;
+
+        var moved = _links[sourceIndex];
+        _links.RemoveAt(sourceIndex);
+        _links.Insert(targetIndex, moved);
+        _draggedId = null;
+
+        try
+        {
+            await QuickLinkService.ReorderAsync(_links.Select(x => x.Id).ToList());
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.QuickLinks.ReorderFailed]);
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync(QuickLinkDto link)
+    {
+        var confirmed = await DialogService.Confirm(
+            L[RK.QuickLinks.DeleteConfirm].Value,
+            L[RK.QuickLinks.Delete].Value);
+        if (confirmed != true)
+            return;
+
+        try
+        {
+            await QuickLinkService.DeleteAsync(link.Id);
+            NotificationService.Notify(NotificationSeverity.Success, L[RK.QuickLinks.DeleteSuccess]);
+            await LoadAsync();
+        }
+        catch
+        {
+            NotificationService.Notify(NotificationSeverity.Error, L[RK.QuickLinks.DeleteFailed]);
+        }
+    }
+
+    private sealed class QuickLinkForm
+    {
+        [Required]
+        [StringLength(150)]
+        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(2048)]
+        [Url]
+        public string Url { get; set; } = string.Empty;
+
+        [StringLength(500)]
+        public string Description { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; } = true;
+    }
+}
