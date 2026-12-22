@@ -11,6 +11,10 @@ public static class PermissionNames
     public const string UserManageLockout = "User.ManageLockout";
     public const string UserResetPassword = "User.ResetPassword";
 
+    public const string QuickLinkRead = "QuickLink.Read";
+    public const string QuickLinkWrite = "QuickLink.Write";
+    public const string QuickLinkDelete = "QuickLink.Delete";
+
     public const string FileRead = "File.Read";
     public const string FileWrite = "File.Write";
     public const string FileDelete = "File.Delete";
@@ -118,6 +122,9 @@ public static class PermissionNames
             UserManagePermissions,
             UserManageLockout,
             UserResetPassword,
+            QuickLinkRead,
+            QuickLinkWrite,
+            QuickLinkDelete,
             FileRead,
             FileWrite,
             FileDelete,

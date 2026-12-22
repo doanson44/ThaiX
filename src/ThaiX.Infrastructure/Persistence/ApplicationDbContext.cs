@@ -20,6 +20,7 @@ using ThaiX.Domain.Aggregates.Notifications;
 using ThaiX.Domain.Aggregates.Portfolios;
 using ThaiX.Domain.Aggregates.PriceAlerts;
 using ThaiX.Domain.Aggregates.PublicHtml;
+using ThaiX.Domain.Aggregates.QuickLinks;
 using ThaiX.Domain.Aggregates.Resumes;
 using ThaiX.Domain.Aggregates.TcbsTop10;
 using ThaiX.Domain.Aggregates.TradingSuggestions;
@@ -121,6 +122,9 @@ public class ApplicationDbContext : IdentityDbContext<Identity.ApplicationUser, 
 
     // Public HTML pages
     public DbSet<PublicHtmlPage> PublicHtmlPages => Set<PublicHtmlPage>();
+
+    // Quick links
+    public DbSet<QuickLink> QuickLinks => Set<QuickLink>();
 
     // Resumes
     public DbSet<ResumeProfile> ResumeProfiles => Set<ResumeProfile>();

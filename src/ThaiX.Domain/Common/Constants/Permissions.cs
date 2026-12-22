@@ -42,6 +42,11 @@ public static class Permissions
     public const string ContactWrite = "Contact.Write";
     public const string ContactDelete = "Contact.Delete";
 
+    // Quick Links
+    public const string QuickLinkRead = "QuickLink.Read";
+    public const string QuickLinkWrite = "QuickLink.Write";
+    public const string QuickLinkDelete = "QuickLink.Delete";
+
     // File Management
     public const string FileRead = "File.Read";
     public const string FileWrite = "File.Write";

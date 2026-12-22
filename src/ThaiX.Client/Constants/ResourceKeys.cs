@@ -362,6 +362,7 @@ public static class ResourceKeys
         public const string BlogTags = "Menu.BlogTags";
         public const string JsonBins = "Menu.JsonBins";
         public const string PublicHtmlPages = "Menu.PublicHtmlPages";
+        public const string QuickLinks = "Menu.QuickLinks";
         public const string SystemLogs = "Menu.SystemLogs";
         public const string Tools = "Menu.Tools";
     }
@@ -399,6 +400,34 @@ public static class ResourceKeys
         public const string InvalidJson = "CmsxProxyTester.InvalidJson";
         public const string InvalidJsonDetails = "CmsxProxyTester.InvalidJsonDetails";
         public const string RequestFailed = "CmsxProxyTester.RequestFailed";
+    }
+
+    public static class QuickLinks
+    {
+        public const string Title = "QuickLinks.Title";
+        public const string Description = "QuickLinks.Description";
+        public const string Search = "QuickLinks.Search";
+        public const string Empty = "QuickLinks.Empty";
+        public const string NoResults = "QuickLinks.NoResults";
+        public const string Add = "QuickLinks.Add";
+        public const string Edit = "QuickLinks.Edit";
+        public const string Delete = "QuickLinks.Delete";
+        public const string DeleteConfirm = "QuickLinks.DeleteConfirm";
+        public const string TitleLabel = "QuickLinks.TitleLabel";
+        public const string UrlLabel = "QuickLinks.UrlLabel";
+        public const string DescriptionLabel = "QuickLinks.DescriptionLabel";
+        public const string Active = "QuickLinks.Active";
+        public const string Inactive = "QuickLinks.Inactive";
+        public const string Save = "QuickLinks.Save";
+        public const string Cancel = "QuickLinks.Cancel";
+        public const string LoadFailed = "QuickLinks.LoadFailed";
+        public const string SaveFailed = "QuickLinks.SaveFailed";
+        public const string DeleteFailed = "QuickLinks.DeleteFailed";
+        public const string ReorderFailed = "QuickLinks.ReorderFailed";
+        public const string SaveSuccess = "QuickLinks.SaveSuccess";
+        public const string DeleteSuccess = "QuickLinks.DeleteSuccess";
+        public const string DragHint = "QuickLinks.DragHint";
+        public const string OpenLink = "QuickLinks.OpenLink";
     }
 
     public static class PublicHtmlPages
