@@ -311,7 +311,7 @@ public sealed class QuickLinkEndpointsTests : IntegrationTestBase
     {
         // Arrange
         var email = $"quick-links-deleter-{Guid.NewGuid():N}@thaix.test";
-        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkDelete });
+        await CreateUserWithPermissionsAsync(email, "Test@Pass123", new[] { Permissions.QuickLinkDelete, Permissions.QuickLinkWrite });
         await AuthenticateAsync(email, "Test@Pass123");
         var id = await CreateQuickLinkAsync($"Delete-{Guid.NewGuid():N}");
 
