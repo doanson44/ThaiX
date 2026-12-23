@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using ThaiX.Application.Common.Constants;
@@ -22,35 +21,23 @@ public sealed class ContactCsvParser : IContactCsvParser
         Stream csvStream,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var options = new CsvReaderOptions
         {
-            HasHeaderRecord = true,
-            TrimOptions = TrimOptions.Trim,
-            MissingFieldFound = null,
-            HeaderValidated = null
+            TrimWhitespace = true
         };
 
         using var reader = new StreamReader(csvStream);
-        using var csv = new CsvReader(reader, config);
-        await csv.ReadAsync();
-        csv.ReadHeader();
-
-        var isGoogle = IsGoogleContactsFormat(csv.HeaderRecord);
-        if (isGoogle)
-            csv.Context.RegisterClassMap<GoogleCsvRowMap>();
-        else
-            csv.Context.RegisterClassMap<StandardCsvRowMap>();
-
-        ValidateRequiredHeaders(csv.HeaderRecord, isGoogle);
+        using var csv = CsvReader.Create(reader, options);
+        var headers = csv.Headers.ToArray();
+        var isGoogle = IsGoogleContactsFormat(headers);
+        ValidateRequiredHeaders(headers, isGoogle);
 
         var rowNumber = 1;
         while (await csv.ReadAsync())
         {
             rowNumber++;
             cancellationToken.ThrowIfCancellationRequested();
-            var raw = csv.GetRecord<StandardCsvRow>();
-            if (raw is not { } r)
-                continue;
+            var r = ReadCurrentRow(csv, isGoogle);
 
             var emails = CollectEmails(r.Email1, r.Email2, r.Email3);
             var phones = CollectPhones(r.Phone1, r.Phone2, r.Phone3);
@@ -92,6 +79,50 @@ public sealed class ContactCsvParser : IContactCsvParser
         return set.Contains(ContactImportCsvSpec.G_GivenName)
             || set.Contains(ContactImportCsvSpec.G_FamilyName)
             || set.Contains(ContactImportCsvSpec.G_Email1Value);
+    }
+
+    private static StandardCsvRow ReadCurrentRow(CsvReader csv, bool isGoogle)
+    {
+        string? Value(string header) =>
+            csv.Headers.Any(candidate => string.Equals(candidate, header, StringComparison.OrdinalIgnoreCase))
+                ? csv.GetString(header)
+                : null;
+
+        return new StandardCsvRow
+        {
+            FirstName = Value(isGoogle ? ContactImportCsvSpec.G_GivenName : ContactImportCsvSpec.FirstName),
+            LastName = Value(isGoogle ? ContactImportCsvSpec.G_FamilyName : ContactImportCsvSpec.LastName),
+            Email1 = Value(isGoogle ? ContactImportCsvSpec.G_Email1Value : ContactImportCsvSpec.Email1),
+            Email2 = Value(isGoogle ? ContactImportCsvSpec.G_Email2Value : ContactImportCsvSpec.Email2),
+            Email3 = Value(isGoogle ? ContactImportCsvSpec.G_Email3Value : ContactImportCsvSpec.Email3),
+            Phone1 = Value(isGoogle ? ContactImportCsvSpec.G_Phone1Value : ContactImportCsvSpec.Phone1),
+            Phone2 = Value(isGoogle ? ContactImportCsvSpec.G_Phone2Value : ContactImportCsvSpec.Phone2),
+            Phone3 = Value(isGoogle ? ContactImportCsvSpec.G_Phone3Value : ContactImportCsvSpec.Phone3),
+            Company = Value(isGoogle ? ContactImportCsvSpec.G_Org1Name : ContactImportCsvSpec.Company),
+            JobTitle = Value(isGoogle ? ContactImportCsvSpec.G_Org1Title : ContactImportCsvSpec.JobTitle),
+            Birthday = Value(isGoogle ? ContactImportCsvSpec.G_Birthday : ContactImportCsvSpec.Birthday),
+            Notes = Value(isGoogle ? ContactImportCsvSpec.G_Notes : ContactImportCsvSpec.Notes),
+            Tags = Value(isGoogle ? ContactImportCsvSpec.G_GroupMembership : ContactImportCsvSpec.Tags),
+            Street = Value(isGoogle ? ContactImportCsvSpec.G_Addr1Street : ContactImportCsvSpec.Street),
+            CountryCode = Value(isGoogle ? ContactImportCsvSpec.G_Addr1Country : ContactImportCsvSpec.CountryCode),
+            CityCode = Value(isGoogle ? ContactImportCsvSpec.G_Addr1City : ContactImportCsvSpec.CityCode),
+            DistrictCode = Value(isGoogle ? ContactImportCsvSpec.G_Addr1ExtendedAddress : ContactImportCsvSpec.DistrictCode),
+            PostalCode = Value(isGoogle ? ContactImportCsvSpec.G_Addr1PostalCode : ContactImportCsvSpec.PostalCode),
+            DocumentType = Value(ContactImportCsvSpec.DocumentType),
+            DocumentNumber = Value(ContactImportCsvSpec.DocumentNumber),
+            IssuedBy = Value(ContactImportCsvSpec.IssuedBy),
+            IssuedPlace = Value(ContactImportCsvSpec.IssuedPlace),
+            IssuedDate = Value(ContactImportCsvSpec.IssuedDate),
+            ExpiryDate = Value(ContactImportCsvSpec.ExpiryDate),
+            SocialPlatform1 = Value(isGoogle ? ContactImportCsvSpec.G_Web1Type : ContactImportCsvSpec.SocialPlatform1),
+            SocialUrl1 = Value(isGoogle ? ContactImportCsvSpec.G_Web1Value : ContactImportCsvSpec.SocialUrl1),
+            SocialPlatform2 = Value(isGoogle ? ContactImportCsvSpec.G_Web2Type : ContactImportCsvSpec.SocialPlatform2),
+            SocialUrl2 = Value(isGoogle ? ContactImportCsvSpec.G_Web2Value : ContactImportCsvSpec.SocialUrl2),
+            BankCode = Value(ContactImportCsvSpec.BankCode),
+            BankAccountNumber = Value(ContactImportCsvSpec.BankAccountNumber),
+            BankAccountName = Value(ContactImportCsvSpec.BankAccountName),
+            BankCurrencyCode = Value(ContactImportCsvSpec.BankCurrencyCode)
+        };
     }
 
     private static void ValidateRequiredHeaders(string[]? headerRecord, bool isGoogle)
@@ -298,89 +329,4 @@ public sealed class ContactCsvParser : IContactCsvParser
         public string? BankCurrencyCode { get; set; }
     }
 
-    /// <summary>Map standard column names only (no aliases).</summary>
-    private sealed class StandardCsvRowMap : ClassMap<StandardCsvRow>
-    {
-        public StandardCsvRowMap()
-        {
-            Map(m => m.FirstName).Name(ContactImportCsvSpec.FirstName);
-            Map(m => m.LastName).Name(ContactImportCsvSpec.LastName);
-            Map(m => m.Email1).Name(ContactImportCsvSpec.Email1).Optional();
-            Map(m => m.Email2).Name(ContactImportCsvSpec.Email2).Optional();
-            Map(m => m.Email3).Name(ContactImportCsvSpec.Email3).Optional();
-            Map(m => m.Phone1).Name(ContactImportCsvSpec.Phone1).Optional();
-            Map(m => m.Phone2).Name(ContactImportCsvSpec.Phone2).Optional();
-            Map(m => m.Phone3).Name(ContactImportCsvSpec.Phone3).Optional();
-            Map(m => m.Company).Name(ContactImportCsvSpec.Company).Optional();
-            Map(m => m.JobTitle).Name(ContactImportCsvSpec.JobTitle).Optional();
-            Map(m => m.Birthday).Name(ContactImportCsvSpec.Birthday).Optional();
-            Map(m => m.Notes).Name(ContactImportCsvSpec.Notes).Optional();
-            Map(m => m.Tags).Name(ContactImportCsvSpec.Tags).Optional();
-            Map(m => m.Street).Name(ContactImportCsvSpec.Street).Optional();
-            Map(m => m.CountryCode).Name(ContactImportCsvSpec.CountryCode).Optional();
-            Map(m => m.CityCode).Name(ContactImportCsvSpec.CityCode).Optional();
-            Map(m => m.DistrictCode).Name(ContactImportCsvSpec.DistrictCode).Optional();
-            Map(m => m.PostalCode).Name(ContactImportCsvSpec.PostalCode).Optional();
-            Map(m => m.DocumentType).Name(ContactImportCsvSpec.DocumentType).Optional();
-            Map(m => m.DocumentNumber).Name(ContactImportCsvSpec.DocumentNumber).Optional();
-            Map(m => m.IssuedBy).Name(ContactImportCsvSpec.IssuedBy).Optional();
-            Map(m => m.IssuedPlace).Name(ContactImportCsvSpec.IssuedPlace).Optional();
-            Map(m => m.IssuedDate).Name(ContactImportCsvSpec.IssuedDate).Optional();
-            Map(m => m.ExpiryDate).Name(ContactImportCsvSpec.ExpiryDate).Optional();
-            Map(m => m.SocialPlatform1).Name(ContactImportCsvSpec.SocialPlatform1).Optional();
-            Map(m => m.SocialUrl1).Name(ContactImportCsvSpec.SocialUrl1).Optional();
-            Map(m => m.SocialPlatform2).Name(ContactImportCsvSpec.SocialPlatform2).Optional();
-            Map(m => m.SocialUrl2).Name(ContactImportCsvSpec.SocialUrl2).Optional();
-            Map(m => m.BankCode).Name(ContactImportCsvSpec.BankCode).Optional();
-            Map(m => m.BankAccountNumber).Name(ContactImportCsvSpec.BankAccountNumber).Optional();
-            Map(m => m.BankAccountName).Name(ContactImportCsvSpec.BankAccountName).Optional();
-            Map(m => m.BankCurrencyCode).Name(ContactImportCsvSpec.BankCurrencyCode).Optional();
-        }
-    }
-
-    /// <summary>
-    /// Map Google Contacts CSV column names to StandardCsvRow.
-    /// ThaiX extension columns (DocumentType, BankCode, etc.) keep their own names and are optional.
-    /// The DocumentNumberLast4 / BankAccountLast4 columns (from ThaiX export) are intentionally
-    /// NOT mapped to DocumentNumber / BankAccountNumber — masked values cannot be re-imported.
-    /// </summary>
-    private sealed class GoogleCsvRowMap : ClassMap<StandardCsvRow>
-    {
-        public GoogleCsvRowMap()
-        {
-            Map(m => m.FirstName).Name(ContactImportCsvSpec.G_GivenName);
-            Map(m => m.LastName).Name(ContactImportCsvSpec.G_FamilyName);
-            Map(m => m.Email1).Name(ContactImportCsvSpec.G_Email1Value).Optional();
-            Map(m => m.Email2).Name(ContactImportCsvSpec.G_Email2Value).Optional();
-            Map(m => m.Email3).Name(ContactImportCsvSpec.G_Email3Value).Optional();
-            Map(m => m.Phone1).Name(ContactImportCsvSpec.G_Phone1Value).Optional();
-            Map(m => m.Phone2).Name(ContactImportCsvSpec.G_Phone2Value).Optional();
-            Map(m => m.Phone3).Name(ContactImportCsvSpec.G_Phone3Value).Optional();
-            Map(m => m.Company).Name(ContactImportCsvSpec.G_Org1Name).Optional();
-            Map(m => m.JobTitle).Name(ContactImportCsvSpec.G_Org1Title).Optional();
-            Map(m => m.Birthday).Name(ContactImportCsvSpec.G_Birthday).Optional();
-            Map(m => m.Notes).Name(ContactImportCsvSpec.G_Notes).Optional();
-            Map(m => m.Tags).Name(ContactImportCsvSpec.G_GroupMembership).Optional();
-            Map(m => m.Street).Name(ContactImportCsvSpec.G_Addr1Street).Optional();
-            Map(m => m.CountryCode).Name(ContactImportCsvSpec.G_Addr1Country).Optional();
-            Map(m => m.CityCode).Name(ContactImportCsvSpec.G_Addr1City).Optional();
-            Map(m => m.DistrictCode).Name(ContactImportCsvSpec.G_Addr1ExtendedAddress).Optional();
-            Map(m => m.PostalCode).Name(ContactImportCsvSpec.G_Addr1PostalCode).Optional();
-            Map(m => m.SocialPlatform1).Name(ContactImportCsvSpec.G_Web1Type).Optional();
-            Map(m => m.SocialUrl1).Name(ContactImportCsvSpec.G_Web1Value).Optional();
-            Map(m => m.SocialPlatform2).Name(ContactImportCsvSpec.G_Web2Type).Optional();
-            Map(m => m.SocialUrl2).Name(ContactImportCsvSpec.G_Web2Value).Optional();
-            // ThaiX extension columns (same name in both template and Google format)
-            Map(m => m.DocumentType).Name(ContactImportCsvSpec.DocumentType).Optional();
-            Map(m => m.DocumentNumber).Name(ContactImportCsvSpec.DocumentNumber).Optional();
-            Map(m => m.IssuedBy).Name(ContactImportCsvSpec.IssuedBy).Optional();
-            Map(m => m.IssuedPlace).Name(ContactImportCsvSpec.IssuedPlace).Optional();
-            Map(m => m.IssuedDate).Name(ContactImportCsvSpec.IssuedDate).Optional();
-            Map(m => m.ExpiryDate).Name(ContactImportCsvSpec.ExpiryDate).Optional();
-            Map(m => m.BankCode).Name(ContactImportCsvSpec.BankCode).Optional();
-            Map(m => m.BankAccountNumber).Name(ContactImportCsvSpec.BankAccountNumber).Optional();
-            Map(m => m.BankAccountName).Name(ContactImportCsvSpec.BankAccountName).Optional();
-            Map(m => m.BankCurrencyCode).Name(ContactImportCsvSpec.BankCurrencyCode).Optional();
-        }
-    }
 }

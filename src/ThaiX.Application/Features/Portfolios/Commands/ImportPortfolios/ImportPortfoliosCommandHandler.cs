@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -32,30 +31,13 @@ public sealed class ImportPortfoliosCommandHandler : IRequestHandler<ImportPortf
             .Where(x => !x.IsDeleted && x.OwnerId == _currentUser.UserId)
             .ToDictionaryAsync(x => NormalizeName(x.Name), cancellationToken);
 
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var csvOptions = new CsvReaderOptions
         {
-            HasHeaderRecord = true,
-            HeaderValidated = null,
-            MissingFieldFound = null,
-            TrimOptions = TrimOptions.Trim
+            TrimWhitespace = true
         };
 
         using var reader = new StreamReader(request.CsvStream, leaveOpen: true);
-        using var csv = new CsvReader(reader, csvConfig);
-
-        if (!await csv.ReadAsync())
-        {
-            return new ImportResult
-            {
-                TotalRows = 0,
-                InsertedCount = 0,
-                UpdatedCount = 0,
-                SkippedCount = 0,
-                Errors = [new ImportRowError { RowNumber = 0, Error = "CSV file is empty or missing header." }]
-            };
-        }
-
-        csv.ReadHeader();
+        using var csv = CsvReader.Create(reader, csvOptions);
 
         var rowNumber = 1;
         while (await csv.ReadAsync())
@@ -63,9 +45,9 @@ public sealed class ImportPortfoliosCommandHandler : IRequestHandler<ImportPortf
             rowNumber++;
             totalRows++;
 
-            var name = (csv.GetField("Name") ?? string.Empty).Trim();
-            var typeRaw = (csv.GetField("PortfolioType") ?? string.Empty).Trim();
-            var description = (csv.GetField("Description") ?? string.Empty).Trim();
+            var name = csv.GetString("Name").Trim();
+            var typeRaw = csv.GetString("PortfolioType").Trim();
+            var description = csv.GetString("Description").Trim();
             if (string.IsNullOrWhiteSpace(description))
             {
                 description = null;
