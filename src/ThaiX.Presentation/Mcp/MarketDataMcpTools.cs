@@ -7,6 +7,7 @@ using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetCurrencies;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetInvestingVnIndexAnalysis;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMarketDashboard;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcContractTickerBySymbol;
+using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcSpotTicker24Hr;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetMexcSpotTicker24HrBySymbol;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetVnDirectChangePrices;
 using ThaiX.Application.Features.ExternalData.MarketData.Queries.GetYahooFinanceVix;
@@ -91,6 +92,17 @@ public static class MarketDataMcpTools
         IMediator mediator,
         CancellationToken cancellationToken) =>
         mediator.Send(new GetMexcContractTickerBySymbolQuery { Symbol = symbol }, cancellationToken);
+
+    [McpServerTool(Name = "get_mexc_spot_market_ranking", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
+    [Description("Get the highest-ranked MEXC USDT spot markets using ThaiX CompositeScore. The score combines liquidity, momentum, broker/security quality, social activity, fundraising, circulating supply, token unlocks, and valuation overhang. Results are ordered by score descending; this is a research signal, not a trade recommendation.")]
+    public static async Task<MexcSpotTicker24HrResponse> GetMexcSpotMarketRanking(
+        IMediator mediator,
+        CancellationToken cancellationToken,
+        [Description("Number of top-ranked markets to return (1-50).")] int limit = 20)
+    {
+        var response = await mediator.Send(new GetMexcSpotTicker24HrQuery(), cancellationToken);
+        return response with { Data = response.Data.Take(Math.Clamp(limit, 1, 50)).ToList() };
+    }
 
     [McpServerTool(Name = "get_mexc_spot_ticker", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get a single MEXC spot-market 24-hour ticker, including last price, bid/ask, high/low, volume, and price change.")]
