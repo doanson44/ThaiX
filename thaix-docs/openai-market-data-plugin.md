@@ -36,6 +36,16 @@ Do not add permission-protected market data tools to this anonymous surface. If 
 stock-level research or account-specific data is required, implement the MCP OAuth 2.1 authorization
 contract and map validated OAuth scopes to ThaiX permissions before exposing those queries.
 
+## Host and origin protection
+
+The MCP endpoint rejects requests unless the request host is present in `Mcp:AllowedHosts`.
+Development defaults to `localhost` and `127.0.0.1`. Production must configure the actual API host,
+for example with `Mcp__AllowedHosts__0=api.your-domain.com`. Do not use a wildcard.
+
+Requests that include an `Origin` header are rejected unless that exact origin is listed in
+`Mcp:AllowedOrigins`. The development defaults include the local MCP Inspector origins.
+Server-to-server ChatGPT requests normally do not need a browser origin allowlist.
+
 ## Local testing
 
 1. Start the Presentation application using the repository-pinned .NET SDK.
