@@ -39,16 +39,19 @@ contract and map validated OAuth scopes to ThaiX permissions before exposing tho
 
 ## Host and origin protection
 
+The production API host for this deployment is `thaix.duckdns.org`. The MCP endpoint URL is:
+
+`https://thaix.duckdns.org/mcp`
+
 The MCP endpoint rejects requests unless the request host is present in `Mcp:AllowedHosts`.
-Development defaults to `localhost` and `127.0.0.1`. Production must configure the actual API host,
-for example with `Mcp__AllowedHosts__0=api.your-domain.com`. Do not use a wildcard. The current
-production deployment mounts `/srv/thaix/appsettings.Production.json`; the equivalent JSON setting
-can be added there without committing a deployment-specific hostname:
+Development defaults to `localhost` and `127.0.0.1`. Configure the production host in the
+mounted `/srv/thaix/appsettings.Production.json` file (or the equivalent environment variable
+`Mcp__AllowedHosts__0`). Do not use a wildcard:
 
 ```json
 {
   "Mcp": {
-    "AllowedHosts": ["api.your-domain.com"],
+    "AllowedHosts": ["thaix.duckdns.org"],
     "AllowedOrigins": []
   }
 }
@@ -68,11 +71,11 @@ Server-to-server ChatGPT requests normally do not need a browser origin allowlis
 
 ## ChatGPT connection
 
-1. Deploy ThaiX Presentation behind a stable HTTPS host.
-2. Open ChatGPT Plugins and add a custom MCP server.
-3. Set the server URL to `https://<api-host>/mcp`.
+1. Deploy ThaiX Presentation behind the HTTPS host `thaix.duckdns.org`.
+2. Open ChatGPT's MCP connector setup and add a custom MCP server.
+3. Set the server URL to `https://thaix.duckdns.org/mcp`.
 4. Select no authentication for this public read-only release.
-5. Create the plugin, inspect the discovered tools, install it, and test direct and indirect prompts.
+5. Create the connector, inspect the discovered tools, install it, and test direct and indirect prompts.
 
 The public MCP connection is suitable only while every exposed tool remains non-sensitive and
 read-only. Reassess authentication before adding new tools.
