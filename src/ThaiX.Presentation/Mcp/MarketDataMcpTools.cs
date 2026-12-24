@@ -21,10 +21,20 @@ public static class MarketDataMcpTools
 {
     [McpServerTool(Name = "get_market_overview", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get a combined market overview containing VIX, VNINDEX, Bitcoin, and gold analysis. Use this for a broad market snapshot before drilling into an individual market.")]
-    public static Task<MarketDashboardResponse> GetMarketOverview(
+    public static async Task<MarketDashboardResponse> GetMarketOverview(
         IMediator mediator,
-        CancellationToken cancellationToken) =>
-        mediator.Send(new GetMarketDashboardQuery(), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetMarketDashboardQuery(), cancellationToken);
+
+        return response with
+        {
+            Vix = response.Vix with { History = response.Vix.History.TakeLast(30).ToArray() },
+            VnIndex = response.VnIndex with { History = response.VnIndex.History.TakeLast(30).ToArray() },
+            Bitcoin = response.Bitcoin with { History = response.Bitcoin.History.TakeLast(30).ToArray() },
+            Gold = response.Gold with { History = response.Gold.History.TakeLast(30).ToArray() }
+        };
+    }
 
     [McpServerTool(Name = "get_vietnam_market_indices", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get Vietnam market index price changes for VNINDEX, HNX, UPCOM, VN30, and VN30F1M. This is an index snapshot, not an individual-stock quote.")]
@@ -35,17 +45,23 @@ public static class MarketDataMcpTools
 
     [McpServerTool(Name = "get_vn_index_technical_analysis", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get VNINDEX daily technical analysis, including OHLC, volume, EMA, RSI, ATR, trend, momentum, setup, signal, and historical closes.")]
-    public static Task<InvestingVnIndexAnalysisResponse> GetVnIndexTechnicalAnalysis(
+    public static async Task<InvestingVnIndexAnalysisResponse> GetVnIndexTechnicalAnalysis(
         IMediator mediator,
-        CancellationToken cancellationToken) =>
-        mediator.Send(new GetInvestingVnIndexAnalysisQuery(), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetInvestingVnIndexAnalysisQuery(), cancellationToken);
+        return response with { History = response.History.TakeLast(60).ToArray() };
+    }
 
     [McpServerTool(Name = "get_volatility_index", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get CBOE VIX volatility-index data, history, momentum, percentile, and regime analysis from the existing Yahoo Finance integration.")]
-    public static Task<YahooFinanceVixResponse> GetVolatilityIndex(
+    public static async Task<YahooFinanceVixResponse> GetVolatilityIndex(
         IMediator mediator,
-        CancellationToken cancellationToken) =>
-        mediator.Send(new GetYahooFinanceVixQuery(), cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetYahooFinanceVixQuery(), cancellationToken);
+        return response with { History = response.History.TakeLast(60).ToArray() };
+    }
 
     [McpServerTool(Name = "get_cryptocurrency_prices", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get the current cryptocurrency market list from ThaiX's CafeF integration, including price, market cap, 24-hour volume, and 24-hour/7-day changes.")]
