@@ -18,7 +18,7 @@ namespace ThaiX.Presentation.Mcp;
 /// Read-only MCP tools backed by existing public market-data queries.
 /// </summary>
 [McpServerToolType]
-public static class MarketDataMcpTools
+public sealed class MarketDataMcpTools
 {
     [McpServerTool(Name = "get_market_overview", ReadOnly = true, OpenWorld = true, Destructive = false, UseStructuredContent = true)]
     [Description("Get a combined market overview containing VIX, VNINDEX, Bitcoin, and gold analysis. Use this for a broad market snapshot before drilling into an individual market.")]
