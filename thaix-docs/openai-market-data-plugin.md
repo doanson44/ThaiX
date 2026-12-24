@@ -17,6 +17,7 @@ Streamable HTTP at `/mcp`.
 | `get_cryptocurrency_prices` | CafeF cryptocurrency prices, market cap, volume, and changes |
 | `get_commodity_prices` | Commodity prices |
 | `get_currency_rates` | Currency exchange rates |
+| `get_mexc_spot_market_ranking` | Top MEXC USDT spot markets by ThaiX CompositeScore (maximum 50) |
 | `get_mexc_contract_ticker` | One MEXC perpetual-contract ticker |
 | `get_mexc_spot_ticker` | One MEXC spot-market 24-hour ticker |
 
