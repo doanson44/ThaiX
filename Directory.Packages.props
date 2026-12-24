@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
@@ -7,6 +8,7 @@
     <!-- UPDATABLE PACKAGES -->
     <PackageVersion Include="DiffPlex" Version="1.9.0" />
     <PackageVersion Include="Markdig" Version="1.8.0" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageVersion Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
