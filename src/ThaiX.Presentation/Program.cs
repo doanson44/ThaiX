@@ -135,6 +135,46 @@ try
     app.ConfigureMiddlewarePipeline();
     app.UseRateLimiter();
 
+    // Validate MCP host and browser origin to mitigate DNS rebinding.
+    app.Use(async (context, next) =>
+    {
+        if (!context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            await next();
+            return;
+        }
+
+        var allowedHosts = app.Configuration.GetSection("Mcp:AllowedHosts").Get<string[]>() ?? [];
+        if (allowedHosts.Length == 0 && app.Environment.IsDevelopment())
+        {
+            allowedHosts = ["localhost", "127.0.0.1"];
+        }
+
+        if (!allowedHosts.Contains(context.Request.Host.Host, StringComparer.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode = StatusCodes.Status421MisdirectedRequest;
+            return;
+        }
+
+        var origin = context.Request.Headers.Origin;
+        if (origin.Count > 0)
+        {
+            var allowedOrigins = app.Configuration.GetSection("Mcp:AllowedOrigins").Get<string[]>() ?? [];
+            if (app.Environment.IsDevelopment())
+            {
+                allowedOrigins = [.. allowedOrigins, "http://localhost:6274", "http://127.0.0.1:6274"];
+            }
+
+            if (origin.Count != 1 || !allowedOrigins.Contains(origin[0]!, StringComparer.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+        }
+
+        await next();
+    });
+
     app.MapStaticAssets();
 
     // Map all API endpoints
