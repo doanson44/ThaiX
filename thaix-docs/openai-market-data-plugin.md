@@ -41,7 +41,18 @@ contract and map validated OAuth scopes to ThaiX permissions before exposing tho
 
 The MCP endpoint rejects requests unless the request host is present in `Mcp:AllowedHosts`.
 Development defaults to `localhost` and `127.0.0.1`. Production must configure the actual API host,
-for example with `Mcp__AllowedHosts__0=api.your-domain.com`. Do not use a wildcard.
+for example with `Mcp__AllowedHosts__0=api.your-domain.com`. Do not use a wildcard. The current
+production deployment mounts `/srv/thaix/appsettings.Production.json`; the equivalent JSON setting
+can be added there without committing a deployment-specific hostname:
+
+```json
+{
+  "Mcp": {
+    "AllowedHosts": ["api.your-domain.com"],
+    "AllowedOrigins": []
+  }
+}
+```
 
 Requests that include an `Origin` header are rejected unless that exact origin is listed in
 `Mcp:AllowedOrigins`. The development defaults include the local MCP Inspector origins.
