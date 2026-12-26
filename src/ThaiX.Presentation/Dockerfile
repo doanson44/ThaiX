@@ -47,7 +47,12 @@ WORKDIR /app
 # in the NuGet package, so no extra base image is needed. --only-shell requires Headless=true.
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 COPY --from=build /app/build/.playwright /opt/pw-driver
-RUN /opt/pw-driver/node/linux-x64/node /opt/pw-driver/package/cli.js install --with-deps --only-shell chromium \
+
+# Playwright's bundled Node.js requires libatomic.so.1 on Linux.
+# Install it before invoking the Playwright CLI; --with-deps handles Chromium dependencies.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && /opt/pw-driver/node/linux-x64/node /opt/pw-driver/package/cli.js install --with-deps --only-shell chromium \
     && rm -rf /opt/pw-driver /var/lib/apt/lists/* /ms-playwright/ffmpeg-*
 
 COPY --from=publish /app/publish .
