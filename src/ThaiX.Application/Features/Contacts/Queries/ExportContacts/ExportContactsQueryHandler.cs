@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -62,22 +61,17 @@ public sealed class ExportContactsQueryHandler : IRequestHandler<ExportContactsQ
             .ThenBy(c => c.FullName.FirstName)
             .ToListAsync(cancellationToken);
 
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
-        {
-            HasHeaderRecord = true
-        };
-
         using var memoryStream = new MemoryStream();
         // Write UTF-8 BOM for Excel compatibility
         memoryStream.Write([0xEF, 0xBB, 0xBF]);
 
         await using var writer = new StreamWriter(memoryStream, leaveOpen: true);
-        await using var csv = new CsvWriter(writer, csvConfig);
+        await using var csv = CsvWriter.Create(writer);
 
         // Write Google Contacts export headers
         foreach (var header in ContactImportCsvSpec.GoogleExportHeaders)
             csv.WriteField(header);
-        await csv.NextRecordAsync();
+        await csv.EndRecordAsync();
 
         foreach (var contact in contacts)
         {
@@ -113,7 +107,7 @@ public sealed class ExportContactsQueryHandler : IRequestHandler<ExportContactsQ
             csv.WriteField(address?.Street);
             csv.WriteField(address?.CountryCode);
             csv.WriteField(address?.CityCode);
-            csv.WriteField(null); // Address 1 - Region (not mapped; district stored in Extended Address)
+            csv.WriteField((string?)null); // Address 1 - Region (not mapped; district stored in Extended Address)
             csv.WriteField(address?.PostalCode);
             csv.WriteField(address?.DistrictCode); // Address 1 - Extended Address
 
@@ -136,10 +130,10 @@ public sealed class ExportContactsQueryHandler : IRequestHandler<ExportContactsQ
             csv.WriteField(bank?.AccountName);
             csv.WriteField(bank?.CurrencyCode);
 
-            await csv.NextRecordAsync();
+            await csv.EndRecordAsync();
         }
 
-        await writer.FlushAsync(cancellationToken);
+        await csv.FlushAsync(cancellationToken);
 
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
 

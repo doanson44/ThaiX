@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -36,23 +35,18 @@ public sealed class ExportPortfoliosQueryHandler : IRequestHandler<ExportPortfol
             .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
-        {
-            HasHeaderRecord = true
-        };
-
         using var memoryStream = new MemoryStream();
         memoryStream.Write([0xEF, 0xBB, 0xBF]);
 
         await using var writer = new StreamWriter(memoryStream, leaveOpen: true);
-        await using var csv = new CsvWriter(writer, csvConfig);
+        await using var csv = CsvWriter.Create(writer);
 
         csv.WriteField("Name");
         csv.WriteField("PortfolioType");
         csv.WriteField("Description");
         csv.WriteField("CreatedAt");
         csv.WriteField("UpdatedAt");
-        await csv.NextRecordAsync();
+        await csv.EndRecordAsync();
 
         foreach (var item in items)
         {
@@ -61,10 +55,10 @@ public sealed class ExportPortfoliosQueryHandler : IRequestHandler<ExportPortfol
             csv.WriteField(item.Description);
             csv.WriteField(item.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
             csv.WriteField(item.UpdatedAt?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-            await csv.NextRecordAsync();
+            await csv.EndRecordAsync();
         }
 
-        await writer.FlushAsync(cancellationToken);
+        await csv.FlushAsync(cancellationToken);
 
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
 

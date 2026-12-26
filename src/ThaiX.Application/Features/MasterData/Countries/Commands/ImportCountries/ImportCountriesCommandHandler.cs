@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -24,19 +23,23 @@ public sealed class ImportCountriesCommandHandler : IRequestHandler<ImportCountr
 
     public async Task<ImportResult> Handle(ImportCountriesCommand request, CancellationToken cancellationToken)
     {
-        var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
+        var csvOptions = new CsvReaderOptions
         {
-            HasHeaderRecord = true,
-            TrimOptions = TrimOptions.Trim,
-            MissingFieldFound = null,
-            HeaderValidated = null
+            TrimWhitespace = true
         };
 
-        List<CsvRow> rows;
+        var rows = new List<CsvRow>();
         using (var reader = new StreamReader(request.CsvStream))
-        using (var csv = new CsvReader(reader, csvConfig))
+        using (var csv = CsvReader.Create(reader, csvOptions))
         {
-            rows = csv.GetRecords<CsvRow>().ToList();
+            while (csv.Read())
+            {
+                rows.Add(new CsvRow
+                {
+                    Code = csv.GetString("Code"),
+                    Name = csv.GetString("Name")
+                });
+            }
         }
 
         // Load existing countries for upsert
