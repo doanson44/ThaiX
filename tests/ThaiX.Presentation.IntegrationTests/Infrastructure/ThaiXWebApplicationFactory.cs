@@ -56,7 +56,8 @@ public sealed class ThaiXWebApplicationFactory : WebApplicationFactory<Program>,
             // Override connection string with Testcontainers-provided one
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:DefaultConnection"] = _dbContainer.GetConnectionString()
+                ["ConnectionStrings:DefaultConnection"] = _dbContainer.GetConnectionString(),
+                ["Mcp:AllowedHosts:0"] = "localhost"
             });
         });
 
